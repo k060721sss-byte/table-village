@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- 방문자 집계: Google Analytics 4 (화면에는 영향 없음) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NMXTZ56Z"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2b211c">
+<title>[3D] 탁자위의 마을 · 5분만</title>
+<meta name="claude:search" content="탁자 위 작은 디오라마 세상을 내려다보는 신 시뮬레이션 게임. 마을 사람들이 스스로 나무를 베고 집과 밭을 짓고 아이를 낳는 동안, 플레이어는 비, 축복, 번개, 늑대, 운석 같은 권능을 쓰거나 사람을 집어 던진다. 나무 탁자 위 커피잔과 메모가 놓인 귀여운 탑다운 2D 화면에 낮과 밤이 흐르고, 5분이 지나면 신의 칭호와 연대기가 나온다. 갓 게임, 샌드박스 장르.">
+<meta name="description" content="탁자 위에 작은 세상이 생겼다. 당신은 그 위의 신이다. 비를 내리고, 번개를 치고, 가끔은 사람을 집어 던진다.">
+<meta property="og:title" content="탁자위의 마을 · 5분만">
+<meta property="og:description" content="탁자 위 작은 세상의 신이 되어 5분만 지켜보세요. 아마도.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://5bunman.kr/table-village/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="g"></canvas>
+<canvas id="c"></canvas>
+
+<header id="hud">
+  <a class="pill home" href="/" aria-label="5분만 홈으로">5분만</a>
+  <div class="pill vill"><b id="vName">식탁리</b><span id="vDay">1일째 ☀️</span></div>
+  <div class="pill stats">
+    <span title="인구">👥 <b id="sPop">2</b><small>/<i id="sCap">2</i></small></span>
+    <span title="집">🏠 <b id="sHouse">0</b></span>
+    <span title="식량">🍞 <b id="sFood">0</b></span>
+    <span title="나무">🪵 <b id="sWood">0</b></span>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill timer" id="timerPill"><span>⏳</span><b id="tm">5:00</b></div>
+  <div class="pill faith" id="faithPill" title="신앙: 권능을 쓰는 데 필요해요"><span>🙏</span><div class="bar"><i id="fBar"></i></div><b id="fVal">0</b></div>
+  <button class="pill icon" id="snd" aria-label="소리">🔊</button>
+</header>
+
+<div id="log" aria-live="polite"></div>
+<div id="tip"></div>
+<div id="toast"></div>
+<button class="pill icon" id="zoomReset">⤢ 전체 보기</button>
+<button class="pill icon" id="rotL" aria-label="왼쪽으로 돌리기">⟲</button><button class="pill icon" id="rotR" aria-label="오른쪽으로 돌리기">⟳</button>
+<nav id="tools" aria-label="권능"><div class="row" id="toolRow"></div></nav>
+
+<div class="ov" id="start">
+  <div class="card">
+    <p class="kicker">5분만 · 신 놀이</p>
+    <h1>탁자위의<br><span>마을</span></h1>
+    <p class="lead">탁자 위에 작은 세상이 생겼다.<br>당신은 그것을 내려다보는 <b>신</b>이다.</p>
+    <ul class="how"><li>✋ 집어서 던지고</li><li>🌧️ 비를 내리고</li><li>⚡ 가끔은 화도 내고</li></ul>
+    <button class="btn" id="go">세상 시작하기</button>
+    <p class="fine">딱 5분만 지켜봅시다. 아마도.</p>
+  </div>
+</div>
+<div class="ov hide" id="end"><div class="card" id="endCard"></div></div>
+<div class="ov hide" id="memo"><div class="card">
+  📝 할 일<br>1. <s>세상 만들기</s><br>2. 우유 사기<br>3. 5분만 쉬기<br>4. 커피 식기 전에 마시기
+</div></div>
+
+<script type="module">
+// three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
+const FILES = ['core', 'world', 'camera', 'ui', 'life', 'powers', 'sprites', 'render3d', 'input', 'main'];
+try {
+  window.THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  for (const f of FILES) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js`; s.onload = ok; s.onerror = () => no(new Error(f)); document.body.appendChild(s); });
+} catch (e) {
+  console.error(e);
+  const g = document.querySelector('#go'); g.textContent = '불러오기에 실패했어요 · 새로고침'; g.onclick = () => location.reload();
+}
+</script>
+</body>
+</html>
