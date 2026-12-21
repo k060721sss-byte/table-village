@@ -74,11 +74,15 @@ async function shareLink() {
   if (SRV) { const id = await uploadMine(); return `${location.origin}${location.pathname}?t=${id}`; }
   return `${location.origin}${location.pathname}#v=${await pack(shareData())}`;
 }
+// 창을 열어 둔 동안은 시간이 멈춘다
+const overlayOpen = () => !$('#galOv').classList.contains('hide') || !$('#shareOv').classList.contains('hide');
+function overlay(id, on) { $(id).classList.toggle('hide', !on); paused = document.hidden || overlayOpen(); }
 function openShare() {
   if (window.VISIT) return;
+  overlay('#galOv', false);
   $('#godName').value = godName();
   $('#shMsg').textContent = tr(SRV ? '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요. 다른 사람들의 구경하기 목록에도 올라가요.' : '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.');
-  $('#shareOv').classList.remove('hide');
+  overlay('#shareOv', true);
 }
 async function doShare() {
   const nm = $('#godName').value.trim().slice(0, 12);
@@ -97,7 +101,8 @@ async function doShare() {
 /* ───────── 구경하기 목록 ───────── */
 async function openGallery(order = 'top') {
   if (!SRV) return;
-  const ov = $('#galOv'), list = $('#galList'); ov.classList.remove('hide');
+  const ov = $('#galOv'), list = $('#galList'); overlay('#galOv', true);
+  $('#galShare').classList.toggle('hide', !!window.VISIT);
   ov.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b.dataset.order === order));
   list.innerHTML = `<p class="empty">${tr('불러오는 중…')}</p>`;
   try {
@@ -145,8 +150,8 @@ async function likeIt() {
 }
 function initShareUI() {
   $('#shGo').addEventListener('click', doShare);
-  $('#shClose').addEventListener('click', () => $('#shareOv').classList.add('hide'));
-  $('#galClose').addEventListener('click', () => $('#galOv').classList.add('hide'));
+  $('#shClose').addEventListener('click', () => overlay('#shareOv', false));
+  $('#galClose').addEventListener('click', () => overlay('#galOv', false));
   document.querySelectorAll('#galOv [data-order]').forEach(b => b.addEventListener('click', () => openGallery(b.dataset.order)));
   document.querySelectorAll('[data-gallery]').forEach(b => { b.classList.toggle('hide', !SRV); b.addEventListener('click', () => openGallery()); });
   document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', openShare));

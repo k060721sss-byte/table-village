@@ -44,6 +44,7 @@
   <div class="spacer"></div>
   <div class="pill timer" id="timerPill"><span>⏳</span><b id="tm">5:00</b></div>
   <div class="pill faith" id="faithPill" title="신앙: 권능을 쓰는 데 필요해요" data-ta><span>🙏</span><div class="bar"><i id="fBar"></i></div><b id="fVal">0</b></div>
+  <button class="pill icon hide" id="galBtn" data-gallery aria-label="다른 탁자 구경하기" title="다른 탁자 구경하기" data-ta>🌍</button>
   <button class="pill icon" id="snd" aria-label="소리" data-ta>🔊</button>
 </header>
 
@@ -64,8 +65,6 @@
     <button class="btn" id="go">세상 시작하기</button>
     <div class="startbtns">
       <button class="btn sub sm hide" id="fresh" data-t>새 세상 만들기</button>
-      <button class="btn sub sm hide" id="startShare" data-share data-t>📮 내 탁자 자랑하기</button>
-      <button class="btn sub sm hide" data-gallery data-t>🌍 다른 탁자 구경하기</button>
       <a class="btn sub sm hide" id="goHome" href="./" data-t>🏠 내 탁자로</a>
     </div>
     <p class="fine" data-t>딱 5분만 지켜봅시다. 아마도.</p>
@@ -84,6 +83,7 @@
 </div></div>
 <div class="ov hide" id="galOv"><div class="card wide">
   <p class="kicker" data-t>다른 탁자 구경하기</p>
+  <button class="btn sub sm" id="galShare" data-share data-t>📮 내 탁자 자랑하기</button>
   <div class="tabs"><button data-order="top" data-t>발전한 마을</button><button data-order="recent" data-t>최근에 자랑한 마을</button></div>
   <div class="glist" id="galList"></div>
   <button class="linkbtn" id="galClose" data-t>닫기</button>

@@ -150,4 +150,4 @@ $('#memo').addEventListener('click', () => $('#memo').classList.add('hide'));
 $('#snd').addEventListener('click', () => { AU.on = !AU.on; localStorage.setItem('tv_snd', AU.on ? '1' : '0'); $('#snd').textContent = AU.on ? '🔊' : '🔇'; auInit(); if (AU.master) AU.master.gain.value = AU.on ? .55 : 0; });
 $('#snd').textContent = AU.on ? '🔊' : '🔇';
 addEventListener('resize', () => layout());
-document.addEventListener('visibilitychange', () => { paused = document.hidden; if (AU.ctx) { if (paused) AU.ctx.suspend(); else AU.ctx.resume(); } });
+document.addEventListener('visibilitychange', () => { paused = document.hidden || (typeof overlayOpen === 'function' && overlayOpen()); if (AU.ctx) { if (paused) AU.ctx.suspend(); else AU.ctx.resume(); } });

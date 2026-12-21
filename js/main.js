@@ -149,7 +149,7 @@ function newGame(fresh, data) {
 function showStart() {
   const has = !window.VISIT && (W.sessions > 1 || !!loadSave());
   const ci = $('#contInfo');
-  $('#startShare').classList.toggle('hide', !has); $('#goHome').classList.toggle('hide', !window.VISIT);
+  $('#goHome').classList.toggle('hide', !window.VISIT);
   if (window.VISIT) {
     ci.innerHTML = `<b>${K('{n}의 탁자', { n: VISIT.god })}</b><span class="lvb">${K('{n}단계', { n: W.level + 1 })} · ${LEVELS[W.level].name}</span><br>${qt(V.name)} ${K('사람 {p}명 · 집 {h}채 · {d}일째', { p: W.people.filter(p => !p.gone).length, h: W.houses.filter(h => h.built).length, d: W.dayNum })}<br><small>${tr('놀러 온 손님은 무엇을 해도 주인의 마을이 바뀌지 않아요.')}</small>`;
     $('#go').textContent = tr('놀러 들어가기'); ci.classList.remove('hide'); $('#fresh').classList.add('hide');

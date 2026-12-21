@@ -142,7 +142,7 @@ button{font-family:inherit}
 @media (max-width:640px){
   #hud{row-gap:5px}
   .vill{display:none!important}
-  .home{order:1}.lv{order:2;font-size:13px}.spacer{order:3}.timer{order:4}#snd{order:5}
+  .home{order:1}.lv{order:2;font-size:13px}.spacer{order:3}.timer{order:4}#galBtn{order:5}#snd{order:5}
   #hud::after{content:'';order:6;flex-basis:100%;height:0}
   .stats{order:7}.faith{order:8;flex:1}.faith .bar{flex:1;width:auto;min-width:30px}
   .lv i{min-width:18px;height:18px;font-size:11px}
@@ -157,6 +157,7 @@ button{font-family:inherit}
 .field{display:block;text-align:left;font-size:14px;color:#7a6a5a;margin:0 0 14px}
 .field input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid #e3d6bf;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 .card.wide{max-width:720px}
+#galShare{margin:2px 0 4px}
 .tabs{display:flex;gap:6px;justify-content:center;margin:8px 0 12px}
 .tabs button{border:0;background:#efe5d3;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
 .tabs button.on{background:var(--accent);color:#fff}
