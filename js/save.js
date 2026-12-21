@@ -13,13 +13,13 @@ function snapshot() {
   for (const [k, [lo, hi]] of Object.entries(TILE_ENC)) tiles[k] = b64(Uint8Array.from(w[k], v => clamp(Math.round((v - lo) / (hi - lo) * 255), 0, 255)));
   tiles.hgt = b64(new Uint8Array(Uint16Array.from(w.hgt, v => clamp(Math.round(v * 65535), 0, 65535)).buffer));
   const houses = w.houses.filter(h => !h.gone);
-  const site = s => ({ x: r1(s.x), y: r1(s.y), b: s.built ? 1 : 0, p: r2(s.progress), wi: s.woodIn, si: s.stoneIn || 0 });
+  const site = s => ({ x: r1(s.x), y: r1(s.y), b: s.built ? 1 : 0, p: r2(s.progress), wi: s.woodIn, si: s.stoneIn || 0, ask: s.ask ? 1 : 0 });
   return {
     v: 1, GW: w.GW, GH: w.GH, seed: w.seed, ox: w.ox, oy: w.oy, wT: w.wT, sT: w.sT, hT: w.hT, tiles,
     time: r1(w.time), dayNum: w.dayNum, faith: r1(w.faith), level: w.level, lakeTiles: w.lakeTiles, rock0: w.rock0, bellDay: w.bellDay || 0,
     total: Math.round(w.total + w.clock - (w.savedClock || 0)), sessions: w.sessions, created: w.created, saved: Date.now(),
     st: w.st, chron: w.chron.slice(-80), popHist: w.popHist.slice(-300),
-    V: { name: V.name, cx: r1(V.cx), cy: r1(V.cy), wood: Math.floor(V.wood), food: Math.floor(V.food), stone: Math.floor(V.stone) },
+    V: { name: V.name, cx: r1(V.cx), cy: r1(V.cy), wood: Math.floor(V.wood), food: Math.floor(V.food), stone: Math.floor(V.stone), known: V.known || {} },
     trees: w.trees.map(t => [r1(t.x), r1(t.y), r2(t.growth), t.pine ? 1 : 0, t.charred ? 1 : 0]),
     bushes: w.bushes.map(b => [r1(b.x), r1(b.y), b.berries]),
     rocks: w.rocks.map(r => [r1(r.x), r1(r.y), r1(r.s)]),
@@ -43,18 +43,18 @@ function restore(d) {
   for (const [k, [lo, hi]] of Object.entries(TILE_ENC)) if (d.tiles[k]) { const u = unb64(d.tiles[k]); for (let i = 0; i < w.n; i++) w[k][i] = lo + u[i] / 255 * (hi - lo); }
   const hb = unb64(d.tiles.hgt), h16 = new Uint16Array(hb.buffer, hb.byteOffset, hb.byteLength / 2);
   for (let i = 0; i < w.n; i++) w.hgt[i] = h16[i] / 65535;
-  V = Object.assign({ sites: [], shrine: null }, d.V);
+  V = Object.assign({ sites: [], shrine: null, known: {}, cool: {} }, d.V); V.cool = {};
   const site = (s, kind, extra) => {
     const B = BUILD[kind];
     const o = Object.assign({ kind, x: s.x, y: s.y, built: !!s.b, progress: s.p, woodIn: s.wi, woodNeed: B.wood, stoneIn: s.si || 0, stoneNeed: B.stone, buildTime: B.time, gone: false, res: null }, extra);
-    if (!o.built) V.sites.push(o);
+    if (!o.built) { V.sites.push(o); if (s.ask) { o.ask = true; o.askT = 0; o.askAge = 0; } }
     return o;
   };
   w.trees = d.trees.map(([x, y, g, pine, ch]) => { const t = newTree(x, y, g, !!pine); t.charred = !!ch; return t; });
   w.bushes = d.bushes.map(([x, y, b]) => ({ x, y, berries: b, t: 0 }));
   w.rocks = d.rocks.map(([x, y, s]) => { const r = newRock(x, y); r.s = s; return r; });
   w.fields = d.fields.map(f => site(f, 'field', { growth: f.g }));
-  w.houses = d.houses.map(h => { const o = site(h, 'house', { roof: h.roof, tier: h.tier || 0, hp: h.hp || 1, burning: false }); if (h.upg) { o.tier = Math.max(0, o.tier); startUpgrade(o); } return o; });
+  w.houses = d.houses.map(h => { const o = site(h, 'house', { roof: h.roof, tier: h.tier || 0, hp: h.hp || 1, burning: false }); if (h.upg) { const kn = V.known.upgrade; V.known.upgrade = false; startUpgrade(o); V.known.upgrade = kn; if (h.ask) Object.assign(o, { ask: true, askT: 0, askAge: 0 }); } return o; });
   w.blds = (d.blds || []).map(b => site(b, b.k, { rot: b.rot || 0 }));
   if (d.shrine) V.shrine = site(d.shrine, 'shrine');
   w.people = d.people.map(q => {
@@ -75,6 +75,12 @@ function saveGame() {
 function loadSave() {
   try { const s = localStorage.getItem(SAVE_KEY); if (!s) return null; const d = JSON.parse(s); return d && d.v === 1 ? d : null; }
   catch (e) { return null; }
+}
+// HUD 💾: 저장하고 5분만 홈으로
+function saveAndExit() {
+  const ok = saveGame();
+  toast(ok ? '💾 저장했어요<small>다음에 와서 이어서 다스리세요</small>' : '저장하지 못했어요 🥲', 1400);
+  if (ok) setTimeout(() => { location.href = '/'; }, 900);
 }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 let saveT = 20;

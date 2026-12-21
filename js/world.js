@@ -40,7 +40,7 @@ function baseWorld(GW, GH) {
   }, newArrays(n));
 }
 function genWorld() {
-  const portrait = innerHeight > innerWidth * 1.05;
+  const portrait = false; // 화면 방향과 상관없이 탁자는 항상 가로
   const GW = portrait ? 24 : 52, GH = portrait ? 36 : 32, n = GW * GH;
   const w = W = baseWorld(GW, GH);
   w.seed = (R() * 1e9) | 0;
@@ -63,7 +63,7 @@ function genWorld() {
     if (s < bs) { bs = s; best = i; }
   }
   const cx = ((best % GW) + .5) * TS, cy = (((best / GW) | 0) + .5) * TS;
-  V = { name: pick(VNAMES), cx, cy, wood: 0, food: 8, stone: 0, sites: [], shrine: null };
+  V = { name: pick(VNAMES), cx, cy, wood: 0, food: 8, stone: 0, sites: [], shrine: null, known: {}, cool: {} };
   populate(() => true, portrait ? 10 : 15);
   // 처음 두 사람
   w.people.push(newPerson(cx - 14, cy + 8, false));

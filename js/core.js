@@ -51,10 +51,10 @@ const TOOLS = [
   { id: 'hand', ico: '✋', name: '손', cost: 0, desc: '✋ 사람이나 동물을 집어 들어요. 휙 놓으면 던져져요.' },
   { id: 'rain', ico: '🌧️', name: '비', cost: 6, per: '/초', desc: '🌧️ 누르고 있는 동안 비가 내려요. 불을 끄고, 나무와 곡식을 키워요.' },
   { id: 'seed', ico: '🌱', name: '씨앗', cost: 1, desc: '🌱 문지르면 나무가 심어져요. 마을엔 장작이 필요해요.' },
-  { id: 'bless', ico: '✨', name: '축복', cost: 20, desc: '✨ 치유하고 곡식을 영글게 해요. 사람들이 당신을 사랑하게 돼요.' },
+  { id: 'bless', ico: '✨', name: '축복', cost: 20, desc: '✨ 치유하고 곡식을 영글게 해요. 사람들의 충성심이 올라가요.' },
   { id: 'sheep', ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 마을의 고기가 되어요.' },
   { id: 'human', ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
-  { id: 'bolt', ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 두려움도 믿음이에요. 마른 땅엔 불이 붙어요.' },
+  { id: 'bolt', ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
   { id: 'wolf', ico: '🐺', name: '늑대', cost: 15, desc: '🐺 시련을 내려요. 사람들이 뭉치면 이겨낼지도.' },
   { id: 'meteor', ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
 ];
@@ -65,32 +65,35 @@ const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 const BUILD = {
   house:    { name: '집',     wood: 5,  stone: 0,  time: 9,   r: 11, ring: [40, 220] },
   field:    { name: '밭',     wood: 2,  stone: 0,  time: 5,   r: 15, ring: [40, 260] },
-  shrine:   { name: '신전',   wood: 10, stone: 0,  time: 16,  r: 11, ring: [34, 200] },
+  shrine:   { name: '영주님 깃발', wood: 10, stone: 0,  time: 16,  r: 11, ring: [34, 200] },
   well:     { name: '우물',   wood: 3,  stone: 6,  time: 14,  r: 8,  ring: [26, 90] },
-  granary:  { name: '곳간',   wood: 14, stone: 4,  time: 24,  r: 12, ring: [40, 160] },
+  granary:  { name: '창고',   wood: 14, stone: 4,  time: 24,  r: 12, ring: [40, 160] },
   windmill: { name: '풍차',   wood: 16, stone: 10, time: 40,  r: 10, ring: [90, 260] },
   market:   { name: '장터',   wood: 20, stone: 14, time: 50,  r: 15, ring: [34, 130] },
   bell:     { name: '종탑',   wood: 10, stone: 24, time: 60,  r: 9,  ring: [40, 150] },
-  statue:   { name: '신의 손', wood: 4,  stone: 36, time: 80,  r: 9,  ring: [36, 160] },
+  statue:   { name: '영주님 동상', wood: 4,  stone: 36, time: 80,  r: 9,  ring: [36, 160] },
   castle:   { name: '성',     wood: 40, stone: 70, time: 220, r: 26, ring: [110, 320] },
 };
 const UPGRADE = [null, { wood: 8, stone: 4, time: 12 }, { wood: 10, stone: 10, time: 16 }]; // 집 고치기 (기와집, 이층집)
 const LEVELS = [
   { name: '야영지' },
   { name: '움막촌', need: { house: 1 } },
-  { name: '작은 마을', need: { days: 6, pop: 8, house: 3 }, unlock: ['well', 'granary'], msg: '사람들이 돌을 캐기 시작했다. 우물과 곳간을 지을 수 있다.' },
+  { name: '작은 마을', need: { days: 6, pop: 8, house: 3 }, unlock: ['well', 'granary'], msg: '사람들이 돌을 캐기 시작했다. 우물과 창고를 지을 수 있다.' },
   { name: '마을', need: { days: 20, pop: 16, shrine: 1, well: 1 }, unlock: ['windmill'], tier: 1, expand: true, msg: '탁자보가 한 뼘 펼쳐졌다. 기와집과 풍차를 지을 수 있다.' },
   { name: '큰 마을', need: { days: 50, pop: 30, granary: 1, windmill: 1 }, unlock: ['market', 'bell'], msg: '장터가 서면 탁자 끝에서 나그네가 찾아온다.' },
-  { name: '읍내', need: { days: 120, pop: 45, market: 1, bell: 1 }, unlock: ['statue'], tier: 2, expand: true, msg: '탁자보가 또 펼쳐졌다. 사람들이 당신의 손을 돌로 새기려 한다.' },
+  { name: '읍내', need: { days: 120, pop: 45, market: 1, bell: 1 }, unlock: ['statue'], tier: 2, expand: true, msg: '탁자보가 또 펼쳐졌다. 사람들이 영주님 동상을 세우려 한다.' },
   { name: '고을', need: { days: 240, pop: 60, statue: 1 }, unlock: ['castle'], expand: true, msg: '탁자 끝까지 땅이 넓어졌다. 이제 성을 쌓을 차례다.' },
   { name: '탁자 왕국', need: { days: 400, pop: 80, castle: 1 }, msg: '탁자 위에 왕국이 섰다.' },
 ];
 // days: 마을 나이(일). 하루 45초라 80일 ≈ 1시간. 손 안 대고 두면 탁자 왕국까지 5시간쯤
-const NEEDNAME = { days: '📅', pop: '인구', house: '집', shrine: '신전', well: '우물', granary: '곳간', windmill: '풍차', market: '장터', bell: '종탑', statue: '신의 손', castle: '성' };
+const NEEDNAME = { days: '📅', pop: '인구', house: '집', shrine: '깃발', well: '우물', granary: '창고', windmill: '풍차', market: '장터', bell: '종탑', statue: '동상', castle: '성' };
 
 const DISC = [
   ['baby', '첫 울음', '첫 아기가 태어났다'],
-  ['shrine', '신전', '사람들이 당신의 신전을 지었다'],
+  ['shrine', '영주님 깃발', '사람들이 영주님 깃발을 세웠다'],
+  ['well', '마을 우물', '사람들이 우물을 팠다'],
+  ['storage', '든든한 창고', '사람들이 창고를 지었다'],
+  ['floor2', '2층집', '집들이 2층으로 올라갔다'],
   ['pop20', '북적북적', '인구 20명을 넘겼다'],
   ['fireman', '소방관', '비로 산불을 잠재웠다'],
   ['wolfslain', '늑대 사냥꾼', '사람들이 힘을 합쳐 늑대를 물리쳤다'],
@@ -99,8 +102,8 @@ const DISC = [
   ['lake', '운석 호수', '운석 구덩이에 비를 채워 호수를 만들었다'],
   ['survivor', '피뢰침', '번개를 맞고도 살아남은 사람이 나왔다'],
   ['cannon', '인간 대포', '아주 세게 던졌는데 살아남았다'],
-  ['idle', '신은 어디에', '한참 동안 아무것도 하지 않았다'],
-  ['memo', '신의 메모', '탁자 위 메모를 읽었다'],
+  ['idle', '영주는 어디에', '한참 동안 아무것도 하지 않았다'],
+  ['memo', '영주의 메모', '탁자 위 메모를 읽었다'],
   ['bucket', '양동이 릴레이', '사람들이 우물물로 불을 껐다'],
   ['traveler', '나그네', '탁자 끝에서 나그네가 찾아왔다'],
   ['expand', '탁자보', '탁자 위 땅이 넓어졌다'],
@@ -110,20 +113,23 @@ let found = {};
 try { found = JSON.parse(localStorage.getItem('tv_disc_v1') || '{}') || {}; } catch (e) { found = {}; }
 
 const L = {
-  held: ['으아아!', '내려주세요!', '높아요!!', '신이시여?!', '나 날고 있어!', '엄마아!', '살려줘!'],
+  thanks: ['감사합니다 영주님!', '영주님 만세!', '역시 영주님!', '성은이 망극하옵니다~', '영주님 최고!', '열심히 짓겠습니다!'],
+  denied: ['아… 알겠습니다', '다음엔 허락해 주세요…', '영주님 뜻이라면…', '끙…'],
+  cheer: ['만세!', '영주님 만세!', '와아아!', '드디어!', '우리가 해냈어!', '야호!', '잘 지었다!'],
+  held: ['으아아!', '내려주세요!', '높아요!!', '영주님?!', '나 날고 있어!', '엄마아!', '살려줘!'],
   sheepHeld: ['메에에!', '메에?!', '음메에에'],
   landOk: ['휴…', '다시는 안 해', '재밌…었다?', '어지러워', '살았다'],
   landHard: ['아이고…', '허리야…', '별이 보여', '으윽'],
-  day: ['오늘 날씨 좋네', '장작이 모자라', '하늘에 누가 있는 것 같아', '저 커다란 컵은 뭘까', '탁자 끝엔 뭐가 있을까', '배부르다', '신님, 보고 계세요?', '오늘도 평화롭다', '저 나무 좋다', '흥얼흥얼~'],
-  fear: ['하늘을 화나게 하지 말자', '조용히 일하자…', '방금 하늘 봤어?', '무릎이 저절로 꿇어져', '착하게 살자…'],
-  love: ['신님 감사합니다', '오늘도 축복을!', '하늘이 우릴 지켜줘', '우리 신님 최고'],
-  kid: ['술래잡기 하자!', '까르르', '하늘은 왜 손 모양이야?', '나도 집 지을래', '헤헤'],
+  day: ['오늘 날씨 좋네', '장작이 모자라', '영주님이 보고 계실까', '저 커다란 컵은 뭘까', '탁자 끝엔 뭐가 있을까', '배부르다', '세금 낼 날이 다가온다', '오늘도 평화롭다', '저 나무 좋다', '흥얼흥얼~'],
+  fear: ['영주님 화나게 하지 말자', '조용히 일하자…', '방금 하늘 봤어?', '무릎이 저절로 꿇어져', '세금 꼬박꼬박 내자…'],
+  love: ['영주님 감사합니다', '영주님 만세!', '영주님이 지켜주셔', '우리 영주님 최고'],
+  kid: ['술래잡기 하자!', '까르르', '영주님 손은 왜 이렇게 커?', '나도 집 지을래', '헤헤'],
   rain: ['비다!', '농사 잘 되겠다', '시원하다~', '우산 없는데'],
   fire: ['불이야!!', '뜨거워!', '도망쳐!'],
   poke: ['?', '누구세요?', '하늘에서 뭔가…', '!', '방금 뭐였지?'],
   hungry: ['배고파…', '꼬르륵', '먹을 것 좀…'],
 };
-const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', hunt: '사냥하는 중', build: '짓는 중', pray: '기도하는 중',
+const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', hunt: '사냥하는 중', build: '짓는 중', water: '물 긷는 중', pray: '경례하는 중',
   quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중' };
 
 // 영어일 때 데이터 표를 영어로 바꿔 끼운다 (en.js의 EN_DATA)

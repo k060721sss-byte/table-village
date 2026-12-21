@@ -1,7 +1,7 @@
-/* 탁자위의 마을 3D — 권능 · 비 · 매 프레임 업데이트 */
+/* 탁자위의 마을 3D — 명령 · 비 · 매 프레임 업데이트 */
 'use strict';
 
-/* ───────── 권능 ───────── */
+/* ───────── 명령 ───────── */
 function grab(e) {
   e.held = true; e.air = false; e.daze = 0; e.kneel = 0; e.inside = false; releaseTask(e);
   e.z = 22; SFX.grab();
@@ -19,7 +19,7 @@ function poke(w) {
 function plantSeed(x, y) {
   if (!onBoard(x, y, 6) || !groundOk(x, y)) return;
   if (W.trees.some(t => hyp(t.x - x, t.y - y) < 10) || W.houses.some(h => hyp(h.x - x, h.y - y) < 16) || W.fields.some(f => Math.abs(f.x - x) < 18 && Math.abs(f.y - y) < 13) || hyp(x - V.cx, y - V.cy) < 24) return;
-  if (W.faith < 1) { toast('🙏 신앙이 부족해요'); return; }
+  if (W.faith < 1) { toast('👑 충성심이 부족해요'); return; }
   W.faith -= 1; W.st.seeds++;
   if (R() < .14 && !W.bushes.some(b => hyp(b.x - x, b.y - y) < 14)) W.bushes.push({ x, y, berries: 1, t: 0 });
   else W.trees.push(newTree(x, y, .08, R() < .3));
@@ -61,7 +61,7 @@ function bless(x, y) {
   let n = 0;
   for (const p of W.people) if (!p.gone && hyp(p.x - x, p.y - y) < r) {
     n++; p.hp = 1; p.hunger = Math.max(0, p.hunger - .5); p.love = Math.min(1, p.love + .45); p.fear = Math.max(0, p.fear - .15); p.daze = 0; p.char = 0;
-    if (R() < .7) say(p, pick(['따뜻하다…', '신이시여 감사합니다!', '몸이 가벼워!', '❤']), 2.2, R() < .4);
+    if (R() < .7) say(p, pick(['따뜻하다…', '영주님 감사합니다!', '몸이 가벼워!', '❤']), 2.2, R() < .4);
     part('heart', p.x, p.y, { z: 14, vz: 25, max: 1.4, s: 2.2, c: '#ff6b8a' });
   }
   for (const t of W.trees) if (hyp(t.x - x, t.y - y) < r) { t.growth = 1; if (t.burning) { t.burning = 0; } }
@@ -109,7 +109,7 @@ function lightning(x, y) {
   for (const a of W.animals) if (!a.gone && !a.held && hyp(a.x - gx, a.y - gy) < 10) { a.gone = true; part('ghost', a.x, a.y, { z: 6, vz: 14, max: 1.6, c: '#fff' }); if (a.kind === 'wolf') log('번개가 늑대를 쓰러뜨렸다.', 'good', 'wbolt', 5); }
   for (const p of W.people) if (!p.gone && !p.inside && hyp(p.x - gx, p.y - gy) < 150) {
     p.fear = Math.min(1, p.fear + .35);
-    if (R() < .6) { p.kneel = rand(1.2, 2.2); releaseTask(p); say(p, pick(['하늘이 노하셨다!', '잘못했어요!', '히익!', '무, 무서워…']), 2); }
+    if (R() < .6) { p.kneel = rand(1.2, 2.2); releaseTask(p); say(p, pick(['영주님이 노하셨다!', '잘못했어요!', '히익!', '무, 무서워…']), 2); }
   }
   if (!killed) log(night ? '어두운 밤하늘이 갈라졌다.' : '맑은 하늘에 번개가 쳤다.', '', 'bolt', 25);
 }
@@ -139,7 +139,7 @@ function meteorImpact(m) {
   W.blds = W.blds.filter(b => !b.gone);
   W.fields = W.fields.filter(f => { if (inR(f)) { f.gone = true; return false; } return true; });
   V.sites = V.sites.filter(s => !s.gone);
-  if (V.shrine && inR(V.shrine)) { V.shrine.gone = true; if (V.shrine.built) log('신전이 무너졌다. 사람들은 할 말을 잃었다.', 'big'); V.sites = V.sites.filter(s => s !== V.shrine); V.shrine = null; }
+  if (V.shrine && inR(V.shrine)) { V.shrine.gone = true; if (V.shrine.built) log('영주님 깃발이 쓰러졌다. 다들 못 본 척했다.', 'big'); V.sites = V.sites.filter(s => s !== V.shrine); V.shrine = null; }
   for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + rand(-.3, .3); W.rocks.push(newRock(x + Math.cos(a) * (r + 4), y + Math.sin(a) * (r + 4) * .8)); }
   // 모닥불
   if (hyp(V.cx - x, V.cy - y) < r + 10) {
@@ -188,7 +188,7 @@ function updMeteors(dt) {
 function updCloud(dt) {
   const c = W.cloud;
   if (c.on) {
-    if (W.faith < 6 * dt) { c.on = false; toast('🙏 신앙이 부족해서 비가 그쳤어요'); }
+    if (W.faith < 6 * dt) { c.on = false; toast('👑 충성심이 부족해서 비가 그쳤어요'); }
     else { W.faith -= 6 * dt; W.st.rain += dt; W.lastAct = W.clock; W.idleWarned = false; }
   }
   c.a = clamp(c.a + (c.on ? 2.5 : -1.2) * dt, 0, 1);
@@ -254,7 +254,7 @@ function update(dt) {
     }
   }
   updMeteors(dt); updParts(dt);
-  // 신앙
+  // 충성심
   let gain = 1.1, pr = 0;
   for (const p of W.people) { gain += .1 + .22 * (p.love + p.fear); if (p.praying) pr++; }
   gain += pr * .7;
@@ -268,8 +268,8 @@ function update(dt) {
   // 방관
   if (!W.idleWarned && W.clock - W.lastAct > 45 && pop > 0 && !W.cloud.on) {
     W.idleWarned = true; discover('idle');
-    log('사람들이 신의 존재를 의심하기 시작했다.', '');
-    for (const p of W.people) { p.love *= .6; p.fear *= .6; if (R() < .4) say(p, pick(['신은 어디 계시지?', '하늘이 조용하네', '신 같은 건 없나 봐']), 2.4); }
+    log('사람들이 영주님이 계시긴 한지 의심하기 시작했다.', '');
+    for (const p of W.people) { p.love *= .6; p.fear *= .6; if (R() < .4) say(p, pick(['영주님은 어디 계시지?', '요즘 조용하네', '영주 같은 건 없나 봐']), 2.4); }
   }
   for (const s of W.shadows) { s.x += s.v * dt; if (s.x - s.r > W.BW + W.M) { s.x = -W.M - s.r; s.y = rand(0, W.BH); } }
   // 소리

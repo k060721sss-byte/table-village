@@ -57,7 +57,7 @@ function thumbnail() {
 
 /* ───────── 내 탁자 올리기 ───────── */
 function godName() { return (store.get(GOD_KEY) || '').trim(); }
-function shareData() { const d = snapshot(); d.god = godName() || tr('이름 없는 신'); return d; }
+function shareData() { const d = snapshot(); d.god = godName() || tr('이름 없는 영주'); return d; }
 async function uploadMine(withThumb = true) {
   if (!SRV || window.VISIT) return null;
   const d = shareData(), id = await rpc('save_table', {
@@ -86,7 +86,7 @@ function openShare() {
 }
 async function doShare() {
   const nm = $('#godName').value.trim().slice(0, 12);
-  if (!nm) { $('#shMsg').textContent = tr('신의 이름을 적어 주세요.'); $('#godName').focus(); return; }
+  if (!nm) { $('#shMsg').textContent = tr('영주의 이름을 적어 주세요.'); $('#godName').focus(); return; }
   store.set(GOD_KEY, nm);
   const btn = $('#shGo'); btn.disabled = true; $('#shMsg').textContent = tr('탁자를 포장하는 중…');
   try {
@@ -131,7 +131,7 @@ async function readVisit() {
       if (q === store.get(MYID_KEY)) return { mine: true };
       return { data: d, info: { god: r.god, name: r.name, id: r.id, likes: r.likes, visits: r.visits } };
     }
-    if (h) { const d = await unpack(h); return { data: d, info: { god: d.god || tr('이름 없는 신'), name: d.V.name } }; }
+    if (h) { const d = await unpack(h); return { data: d, info: { god: d.god || tr('이름 없는 영주'), name: d.V.name } }; }
   } catch (e) { console.warn(e); return { error: tr('탁자를 펼치지 못했어요. 링크가 잘렸을 수 있어요.') }; }
   return null;
 }
