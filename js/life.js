@@ -614,7 +614,7 @@ function planner() {
 function levelNeeds(lv) {
   const L = LEVELS[lv]; if (!L || !L.need) return [];
   const pop = W.people.filter(p => !p.gone && !p.falling).length;
-  return Object.entries(L.need).map(([k, v]) => ({ k, v, have: k === 'pop' ? pop : countBld(k) }));
+  return Object.entries(L.need).map(([k, v]) => ({ k, v, have: k === 'pop' ? pop : k === 'days' ? W.dayNum : countBld(k) }));
 }
 function checkLevel() {
   const nx = W.level + 1; if (nx >= LEVELS.length) return;
@@ -641,7 +641,7 @@ function growTable() {
 function travelers(dt) {
   if (!hasBld('market')) return;
   travelT -= dt; if (travelT > 0) return;
-  travelT = rand(35, 65);
+  travelT = rand(360, 600); // 6~10분에 한 명
   const pop = W.people.filter(p => !p.gone).length;
   if (pop >= capacity() + 2) return;
   const side = (R() * 4) | 0, m = W.M * .6;
@@ -651,10 +651,12 @@ function travelers(dt) {
   log(K('탁자 끝에서 나그네 <b>{n}</b>{n:이/가} 찾아왔다.', { n: p.name }), 'good', 'trav', 20); discover('traveler');
   V.food = Math.min(foodCap(), V.food + 4); V.wood += 3;
 }
+// 1초마다 아기가 태어날 확률. 사람이 많을수록 느려진다 (손 안 대면 16명 ≈ 10분, 30명 ≈ 30분, 45명 ≈ 1시간 15분, 60명 ≈ 2시간 반, 80명 ≈ 5시간)
+const birthRate = n => n < 8 ? .03 : 1.3 / Math.pow(n, 1.5);
 function births() {
   const alive = W.people.filter(p => !p.gone && !p.falling);
   const adults = alive.filter(p => p.age >= 1).length;
-  if (alive.length < capacity() && V.food >= 4 + alive.length * .3 && adults >= 2 && R() < (alive.length < 8 ? .14 : .09 * Math.min(1, 14 / alive.length + .35))) {
+  if (alive.length < capacity() && V.food >= 4 + alive.length * .3 && adults >= 2 && R() < birthRate(alive.length)) {
     const hs = W.houses.filter(h => h.built && !h.burning);
     const h = hs.length ? pick(hs) : null;
     const x = h ? h.x : V.cx + rand(-10, 10), y = h ? h.y + 6 : V.cy + 10;

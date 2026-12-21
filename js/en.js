@@ -277,7 +277,7 @@ window.EN_DATA = {
     ['Shire', 'The land now reaches the edge of the table. Time to build a castle.'],
     ['Table Kingdom', 'A kingdom stands on the table.'],
   ],
-  NEEDNAME: { pop: 'Population', house: 'Houses', shrine: 'Shrine', well: 'Well', granary: 'Granary', windmill: 'Windmill', market: 'Market', bell: 'Bell tower', statue: 'God\'s Hand', castle: 'Castle' },
+  NEEDNAME: { days: '📅', pop: 'Population', house: 'Houses', shrine: 'Shrine', well: 'Well', granary: 'Granary', windmill: 'Windmill', market: 'Market', bell: 'Bell tower', statue: 'God\'s Hand', castle: 'Castle' },
   DISC: {
     baby: ['First Cry', 'The first baby was born'],
     shrine: ['Shrine', 'The people built you a shrine'],

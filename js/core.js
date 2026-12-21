@@ -78,14 +78,15 @@ const UPGRADE = [null, { wood: 8, stone: 4, time: 12 }, { wood: 10, stone: 10, t
 const LEVELS = [
   { name: '야영지' },
   { name: '움막촌', need: { house: 1 } },
-  { name: '작은 마을', need: { pop: 8, house: 3 }, unlock: ['well', 'granary'], msg: '사람들이 돌을 캐기 시작했다. 우물과 곳간을 지을 수 있다.' },
-  { name: '마을', need: { pop: 16, shrine: 1, well: 1 }, unlock: ['windmill'], tier: 1, expand: true, msg: '탁자보가 한 뼘 펼쳐졌다. 기와집과 풍차를 지을 수 있다.' },
-  { name: '큰 마을', need: { pop: 26, granary: 1, windmill: 1 }, unlock: ['market', 'bell'], msg: '장터가 서면 탁자 끝에서 나그네가 찾아온다.' },
-  { name: '읍내', need: { pop: 38, market: 1, bell: 1 }, unlock: ['statue'], tier: 2, expand: true, msg: '탁자보가 또 펼쳐졌다. 사람들이 당신의 손을 돌로 새기려 한다.' },
-  { name: '고을', need: { pop: 52, statue: 1 }, unlock: ['castle'], expand: true, msg: '탁자 끝까지 땅이 넓어졌다. 이제 성을 쌓을 차례다.' },
-  { name: '탁자 왕국', need: { pop: 70, castle: 1 }, msg: '탁자 위에 왕국이 섰다.' },
+  { name: '작은 마을', need: { days: 6, pop: 8, house: 3 }, unlock: ['well', 'granary'], msg: '사람들이 돌을 캐기 시작했다. 우물과 곳간을 지을 수 있다.' },
+  { name: '마을', need: { days: 20, pop: 16, shrine: 1, well: 1 }, unlock: ['windmill'], tier: 1, expand: true, msg: '탁자보가 한 뼘 펼쳐졌다. 기와집과 풍차를 지을 수 있다.' },
+  { name: '큰 마을', need: { days: 50, pop: 30, granary: 1, windmill: 1 }, unlock: ['market', 'bell'], msg: '장터가 서면 탁자 끝에서 나그네가 찾아온다.' },
+  { name: '읍내', need: { days: 120, pop: 45, market: 1, bell: 1 }, unlock: ['statue'], tier: 2, expand: true, msg: '탁자보가 또 펼쳐졌다. 사람들이 당신의 손을 돌로 새기려 한다.' },
+  { name: '고을', need: { days: 240, pop: 60, statue: 1 }, unlock: ['castle'], expand: true, msg: '탁자 끝까지 땅이 넓어졌다. 이제 성을 쌓을 차례다.' },
+  { name: '탁자 왕국', need: { days: 400, pop: 80, castle: 1 }, msg: '탁자 위에 왕국이 섰다.' },
 ];
-const NEEDNAME = { pop: '인구', house: '집', shrine: '신전', well: '우물', granary: '곳간', windmill: '풍차', market: '장터', bell: '종탑', statue: '신의 손', castle: '성' };
+// days: 마을 나이(일). 하루 45초라 80일 ≈ 1시간. 손 안 대고 두면 탁자 왕국까지 5시간쯤
+const NEEDNAME = { days: '📅', pop: '인구', house: '집', shrine: '신전', well: '우물', granary: '곳간', windmill: '풍차', market: '장터', bell: '종탑', statue: '신의 손', castle: '성' };
 
 const DISC = [
   ['baby', '첫 울음', '첫 아기가 태어났다'],
