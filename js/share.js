@@ -20,9 +20,11 @@ async function pack(obj) { return b64u(await streamBytes(new TextEncoder().encod
 async function unpack(s) { return JSON.parse(new TextDecoder().decode(await streamBytes(unb64u(s), new DecompressionStream('deflate-raw')))); }
 
 /* ───────── 서버 ───────── */
+// 새 publishable 키(sb_publishable_…)는 apikey 머리말에만, 옛 anon 키(eyJ…)는 Authorization에도 넣는다
+const hdr = () => CFG.SUPA_KEY.startsWith('eyJ') ? { apikey: CFG.SUPA_KEY, Authorization: `Bearer ${CFG.SUPA_KEY}` } : { apikey: CFG.SUPA_KEY };
 async function rpc(fn, body) {
   const res = await fetch(`${CFG.SUPA_URL.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
-    method: 'POST', headers: { apikey: CFG.SUPA_KEY, Authorization: `Bearer ${CFG.SUPA_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { ...hdr(), 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`${fn} ${res.status}`);
   return res.json();
@@ -30,7 +32,7 @@ async function rpc(fn, body) {
 async function listTables(order) {
   const q = order === 'recent' ? 'updated_at.desc' : 'level.desc,pop.desc,updated_at.desc';
   const res = await fetch(`${CFG.SUPA_URL.replace(/\/$/, '')}/rest/v1/table_list?select=id,god,name,level,pop,days,thumb,visits,likes&order=${q}&limit=40`, {
-    headers: { apikey: CFG.SUPA_KEY, Authorization: `Bearer ${CFG.SUPA_KEY}` },
+    headers: hdr(),
   });
   if (!res.ok) throw new Error('list ' + res.status);
   return res.json();
