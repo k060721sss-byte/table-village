@@ -56,7 +56,11 @@ function updateHud() {
   $('#vDay').textContent = `${W.dayNum}일째 ${isNight() ? '🌙' : '☀️'}`;
   $('#sPop').textContent = alive.length; $('#sCap').textContent = capacity();
   $('#sHouse').textContent = W.houses.filter(h => h.built).length;
-  $('#sFood').textContent = Math.floor(V.food); $('#sWood').textContent = Math.floor(V.wood);
+  $('#sFood').textContent = Math.floor(V.food); $('#sWood').textContent = Math.floor(V.wood); $('#sStone').textContent = Math.floor(V.stone);
+  $('#sStoneW').style.display = W.level >= 2 || V.stone > 0 ? '' : 'none';
+  $('#lvName').textContent = LEVELS[W.level].name; $('#lvNum').textContent = W.level + 1;
+  const nd = levelNeeds(W.level + 1);
+  $('#lvNext').innerHTML = nd.length ? nd.map(n => `<span class="${n.have >= n.v ? 'ok' : ''}">${NEEDNAME[n.k]} ${Math.min(n.have, n.v)}/${n.v}</span>`).join('') : '<span class="ok">최고 단계</span>';
   const left = Math.max(0, W.limit - W.clock), m = Math.floor(left / 60), s = Math.floor(left % 60);
   $('#tm').textContent = `${m}:${String(s).padStart(2, '0')}`;
   $('#timerPill').classList.toggle('hurry', left < 20 && started && !ended);
@@ -74,8 +78,8 @@ function darkness() {
   return .62;
 }
 const isNight = () => darkness() > .3;
-const maxFaith = () => (V.shrine && V.shrine.built) ? 300 : 200;
-const capacity = () => 2 + W.houses.filter(h => h.built).length * 3;
+const maxFaith = () => ((V.shrine && V.shrine.built) ? 300 : 200) + (hasBld('statue') ? 200 : 0);
+const capacity = () => { let c = 2; for (const h of W.houses) if (h.built) c += 3 + (h.tier || 0); if (hasBld('castle')) c += 12; return c; };
 
 /* ───────── 파티클 ───────── */
 function part(t, x, y, o = {}) {

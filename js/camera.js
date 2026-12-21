@@ -73,7 +73,7 @@ function hAt(x, y) {
 }
 const groundH = (x, y) => onBoard(x, y) ? hAt(x, y) : -BOARD_T;
 function computeHeights() {
-  if (!W.th) W.th = new Float32Array(W.n);
+  if (!W.th || W.th.length !== W.n) W.th = new Float32Array(W.n);
   for (let i = 0; i < W.n; i++) {
     const t = W.type[i]; let h;
     if (t === 2) h = -3.6 - clamp((W.wT - W.hgt[i]) * 50, 0, 5);

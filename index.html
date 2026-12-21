@@ -30,11 +30,13 @@
 <header id="hud">
   <a class="pill home" href="/" aria-label="5분만 홈으로">5분만</a>
   <div class="pill vill"><b id="vName">식탁리</b><span id="vDay">1일째 ☀️</span></div>
+  <button class="pill lv" id="lvPill" aria-label="마을 등급"><i id="lvNum">1</i><b id="lvName">야영지</b><span class="next" id="lvNext"></span></button>
   <div class="pill stats">
     <span title="인구">👥 <b id="sPop">2</b><small>/<i id="sCap">2</i></small></span>
     <span title="집">🏠 <b id="sHouse">0</b></span>
     <span title="식량">🍞 <b id="sFood">0</b></span>
     <span title="나무">🪵 <b id="sWood">0</b></span>
+    <span title="돌" id="sStoneW">🪨 <b id="sStone">0</b></span>
   </div>
   <div class="spacer"></div>
   <div class="pill timer" id="timerPill"><span>⏳</span><b id="tm">5:00</b></div>
@@ -55,7 +57,9 @@
     <h1>탁자위의<br><span>마을</span></h1>
     <p class="lead">탁자 위에 작은 세상이 생겼다.<br>당신은 그것을 내려다보는 <b>신</b>이다.</p>
     <ul class="how"><li>✋ 집어서 던지고</li><li>🌧️ 비를 내리고</li><li>⚡ 가끔은 화도 내고</li></ul>
+    <div class="cont hide" id="contInfo"></div>
     <button class="btn" id="go">세상 시작하기</button>
+    <div><button class="btn sub sm hide" id="fresh">새 세상 만들기</button></div>
     <p class="fine">딱 5분만 지켜봅시다. 아마도.</p>
   </div>
 </div>
@@ -66,9 +70,9 @@
 
 <script type="module">
 // three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
-const FILES = ['core', 'world', 'camera', 'ui', 'life', 'powers', 'sprites', 'render3d', 'input', 'main'];
+const FILES = ['core', 'world', 'camera', 'ui', 'life', 'powers', 'sprites', 'render3d', 'input', 'save', 'main'];
 try {
-  window.THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  window.THREE = await import('./vendor/three.module.min.js');
   for (const f of FILES) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js`; s.onload = ok; s.onerror = () => no(new Error(f)); document.body.appendChild(s); });
 } catch (e) {
   console.error(e);

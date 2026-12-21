@@ -20,6 +20,13 @@ button{font-family:inherit}
 .vill b{font-size:15px}
 .vill span{color:#6c5c4c;font-size:13px}
 .stats span{display:inline-flex;gap:3px;align-items:center}
+.lv{border:0;cursor:pointer;color:var(--ink);font-size:14px}
+.lv i{font-style:normal;background:var(--accent);color:#fff;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.lv .next{display:flex;gap:4px}
+.lv .next span{font-size:11px;background:#efe5d3;color:#7a6a5a;border-radius:8px;padding:3px 6px}
+.lv .next span.ok{background:#d8f0c4;color:#3a6a2a}
+.lv:not(.open) .next{display:none}
+@media (min-width:1100px){.lv .next{display:flex!important}}
 .spacer{flex:1}
 .timer b{font-variant-numeric:tabular-nums;font-size:17px;min-width:40px;text-align:center}
 .timer.hurry{background:#ffe07a;animation:pulse 1s infinite}
@@ -122,3 +129,23 @@ button{font-family:inherit}
 #memo{font-family:var(--hand);font-weight:700}
 #memo .card{background:#fff27a;border-radius:4px;transform:rotate(-2deg);max-width:320px;text-align:left;font-size:22px;line-height:1.5}
 #memo s{color:#8a7a3a}
+.hide{display:none!important}
+.cont{background:#f3eadb;border-radius:16px;padding:12px 14px;margin:0 0 14px;text-align:left;font-size:14px;line-height:1.5;color:#4a3e36}
+.cont b{font-size:17px;color:var(--ink)}
+.cont .lvb{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;margin-left:4px;vertical-align:2px}
+#fresh{margin-top:10px}
+.lvbar{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:4px 0 0}
+.lvbar span{font-size:12px;background:#efe5d3;color:#7a6a5a;border-radius:8px;padding:4px 8px}
+.lvbar span.ok{background:#d8f0c4;color:#3a6a2a}
+.lvline{margin:0;font-size:15px;text-align:left}
+.linkbtn{background:none;border:0;color:#a0896c;text-decoration:underline;font-size:13px;margin-top:6px;cursor:pointer}
+@media (max-width:640px){
+  #hud{row-gap:5px}
+  .vill{display:none!important}
+  .home{order:1}.lv{order:2;font-size:13px}.spacer{order:3}.timer{order:4}#snd{order:5}
+  #hud::after{content:'';order:6;flex-basis:100%;height:0}
+  .stats{order:7}.faith{order:8;flex:1}.faith .bar{flex:1;width:auto;min-width:30px}
+  .lv i{min-width:18px;height:18px;font-size:11px}
+  .lv.open .next{position:absolute;top:100%;left:0;margin-top:6px;background:rgba(255,250,240,.96);padding:6px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.25);flex-wrap:wrap;width:max-content;max-width:80vw}
+  .lv{position:relative}
+}

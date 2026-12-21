@@ -135,6 +135,8 @@ function meteorImpact(m) {
   W.rocks = W.rocks.filter(b => !inR(b));
   W.graves = W.graves.filter(b => !inR(b));
   for (const h of W.houses.slice()) if (inR(h)) destroyHouse(h, 'meteor');
+  for (const b of W.blds) if (hyp(b.x - x, b.y - y) < r + BUILD[b.kind].r * .5) { b.gone = true; if (b.built) log(`<b>${BUILD[b.kind].name}</b>${batchim(BUILD[b.kind].name) ? '이' : '가'} 운석에 무너졌다.`, 'big'); }
+  W.blds = W.blds.filter(b => !b.gone);
   W.fields = W.fields.filter(f => { if (inR(f)) { f.gone = true; return false; } return true; });
   V.sites = V.sites.filter(s => !s.gone);
   if (V.shrine && inR(V.shrine)) { V.shrine.gone = true; if (V.shrine.built) log('신전이 무너졌다. 사람들은 할 말을 잃었다.', 'big'); V.sites = V.sites.filter(s => s !== V.shrine); V.shrine = null; }
@@ -159,6 +161,13 @@ function meteorImpact(m) {
   }
   for (const p of W.people) if (!p.gone) p.fear = Math.min(1, p.fear + .6);
 }
+function mugHit(m) {
+  const mg = W.mug; W.shake = 14; W.flash = .5; SFX.boom(); SFX.splash();
+  burst(mg.x, mg.y, 60, 'debris', () => { const a = rand(0, TAU), v = rand(60, 260); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vz: rand(80, 300), z: 40, g: 520, max: rand(1, 2), c: pick(['#3a2010', '#5a3520', '#7a4a28']), s: rand(1.5, 3.5) }; });
+  log('운석이 <b>커피잔</b>에 꽂혔다. 커피가 사방으로 튀었다.', 'big'); W.st.coffee++; discover('coffee');
+  forTiles(mg.x - 30, mg.y, 90, (i, d) => { W.moist[i] = Math.min(1, W.moist[i] + .4 * (1 - d / 90)); if (W.fire[i] > 0) W.fire[i] = 0; });
+  W.dirty = true;
+}
 function updMeteors(dt) {
   for (const m of W.meteors) {
     m.t += dt;
@@ -166,6 +175,8 @@ function updMeteors(dt) {
     m.x = lerp(m.tx + 260, m.tx, e); m.y = lerp(m.ty - 140, m.ty, e); m.z = lerp(520, 0, e);
     if (R() < .9) part('flame', m.x + rand(-3, 3), m.y + rand(-3, 3), { z: m.z, max: rand(.3, .6), s: rand(2, 4.5), vx: rand(-15, 15), vy: rand(-15, 15) });
     if (R() < .5) part('smoke', m.x, m.y, { z: m.z, max: 1.6, s: 4, c: '#6a6460' });
+    const mg = W.mug;
+    if (!m.done && hyp(m.x - mg.x, m.y - mg.y) < mg.r + 6 && m.z < 44 + BOARD_T) { m.done = true; mugHit(m); continue; }
     if (m.t >= m.dur) { m.done = true; meteorImpact(m); }
   }
   W.meteors = W.meteors.filter(m => !m.done);
@@ -223,6 +234,9 @@ function update(dt) {
   W.people = W.people.filter(p => !p.gone);
   W.animals = W.animals.filter(a => !a.gone);
   planT -= dt; if (planT <= 0) { planT = 1.5; planner(); }
+  lvlT -= dt; if (lvlT <= 0) { lvlT = 2; checkLevel(); }
+  travelers(dt);
+  if (hasBld('bell')) { const ph = phase(); if (W.bellDay !== W.dayNum && ph > .07 && ph < .2) { W.bellDay = W.dayNum; SFX.bell(); log('종탑에서 아침 종이 울렸다.', '', 'bellLog', 140); for (const p of W.people) if (!p.gone && R() < .3) p.love = Math.min(1, p.love + .1); } }
   birthT -= dt; if (birthT <= 0) { birthT = 1; births(); }
   breedT -= dt; if (breedT <= 0) {
     breedT = 9; const sh = W.animals.filter(a => a.kind === 'sheep' && !a.air && !a.held);
@@ -244,6 +258,8 @@ function update(dt) {
   let gain = 1.1, pr = 0;
   for (const p of W.people) { gain += .1 + .22 * (p.love + p.fear); if (p.praying) pr++; }
   gain += pr * .7;
+  if (hasBld('bell')) gain += .8;
+  if (hasBld('statue')) gain *= 1.2;
   W.faith = Math.min(maxFaith(), W.faith + gain * dt);
   const pop = W.people.filter(p => !p.falling).length;
   W.st.maxPop = Math.max(W.st.maxPop, pop);
@@ -260,6 +276,6 @@ function update(dt) {
   birdT -= dt;
   if (birdT <= 0) { birdT = rand(2, 6); if (isNight()) { if (R() < .7) SFX.cricket(); } else if (R() < .6) SFX.bird(); }
   W.redrawT -= dt;
-  if (W.dirty && W.redrawT <= 0) { renderTerrain(); W.redrawT = .2; }
+  if (W.dirty && W.redrawT <= 0) { renderTerrain(); W.redrawT = W.fireCount || W.cloud.a > .05 || W.meteors.length ? .25 : 1.2; }
   if (W.clock >= W.limit && !ended) endGame();
 }

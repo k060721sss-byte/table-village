@@ -51,6 +51,33 @@ const TOOLS = [
 ];
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 
+/* ───────── 건물 · 마을 등급 ───────── */
+// wood·stone: 필요한 재료, time: 짓는 시간(초, 한 사람 기준), r: 차지하는 반지름, ring: 모닥불에서의 거리 [최소, 최대]
+const BUILD = {
+  house:    { name: '집',     wood: 5,  stone: 0,  time: 9,   r: 11, ring: [40, 220] },
+  field:    { name: '밭',     wood: 2,  stone: 0,  time: 5,   r: 15, ring: [40, 260] },
+  shrine:   { name: '신전',   wood: 10, stone: 0,  time: 16,  r: 11, ring: [34, 200] },
+  well:     { name: '우물',   wood: 3,  stone: 6,  time: 14,  r: 8,  ring: [26, 90] },
+  granary:  { name: '곳간',   wood: 14, stone: 4,  time: 24,  r: 12, ring: [40, 160] },
+  windmill: { name: '풍차',   wood: 16, stone: 10, time: 40,  r: 10, ring: [90, 260] },
+  market:   { name: '장터',   wood: 20, stone: 14, time: 50,  r: 15, ring: [34, 130] },
+  bell:     { name: '종탑',   wood: 10, stone: 24, time: 60,  r: 9,  ring: [40, 150] },
+  statue:   { name: '신의 손', wood: 4,  stone: 36, time: 80,  r: 9,  ring: [36, 160] },
+  castle:   { name: '성',     wood: 40, stone: 70, time: 220, r: 26, ring: [110, 320] },
+};
+const UPGRADE = [null, { wood: 8, stone: 4, time: 12 }, { wood: 10, stone: 10, time: 16 }]; // 집 고치기 (기와집, 이층집)
+const LEVELS = [
+  { name: '야영지' },
+  { name: '움막촌', need: { house: 1 } },
+  { name: '작은 마을', need: { pop: 8, house: 3 }, unlock: ['well', 'granary'], msg: '사람들이 돌을 캐기 시작했다. 우물과 곳간을 지을 수 있다.' },
+  { name: '마을', need: { pop: 16, shrine: 1, well: 1 }, unlock: ['windmill'], tier: 1, expand: true, msg: '탁자보가 한 뼘 펼쳐졌다. 기와집과 풍차를 지을 수 있다.' },
+  { name: '큰 마을', need: { pop: 26, granary: 1, windmill: 1 }, unlock: ['market', 'bell'], msg: '장터가 서면 탁자 끝에서 나그네가 찾아온다.' },
+  { name: '읍내', need: { pop: 38, market: 1, bell: 1 }, unlock: ['statue'], tier: 2, expand: true, msg: '탁자보가 또 펼쳐졌다. 사람들이 당신의 손을 돌로 새기려 한다.' },
+  { name: '고을', need: { pop: 52, statue: 1 }, unlock: ['castle'], expand: true, msg: '탁자 끝까지 땅이 넓어졌다. 이제 성을 쌓을 차례다.' },
+  { name: '탁자 왕국', need: { pop: 70, castle: 1 }, msg: '탁자 위에 왕국이 섰다.' },
+];
+const NEEDNAME = { pop: '인구', house: '집', shrine: '신전', well: '우물', granary: '곳간', windmill: '풍차', market: '장터', bell: '종탑', statue: '신의 손', castle: '성' };
+
 const DISC = [
   ['baby', '첫 울음', '첫 아기가 태어났다'],
   ['shrine', '신전', '사람들이 당신의 신전을 지었다'],
@@ -64,6 +91,10 @@ const DISC = [
   ['cannon', '인간 대포', '아주 세게 던졌는데 살아남았다'],
   ['idle', '신은 어디에', '한참 동안 아무것도 하지 않았다'],
   ['memo', '신의 메모', '탁자 위 메모를 읽었다'],
+  ['bucket', '양동이 릴레이', '사람들이 우물물로 불을 껐다'],
+  ['traveler', '나그네', '탁자 끝에서 나그네가 찾아왔다'],
+  ['expand', '탁자보', '탁자 위 땅이 넓어졌다'],
+  ['kingdom', '탁자 왕국', '마을이 왕국이 되었다'],
 ];
 let found = {};
 try { found = JSON.parse(localStorage.getItem('tv_disc_v1') || '{}') || {}; } catch (e) { found = {}; }
@@ -83,7 +114,7 @@ const L = {
   hungry: ['배고파…', '꼬르륵', '먹을 것 좀…'],
 };
 const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', hunt: '사냥하는 중', build: '짓는 중', pray: '기도하는 중',
-  wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중' };
+  quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중' };
 
 /* ───────── 오디오 ───────── */
 const AU = { ctx: null, on: localStorage.getItem('tv_snd') !== '0' };
@@ -139,4 +170,7 @@ const SFX = {
   bird() { const f = rand(2300, 3400); tone(f, .09, 'sine', .025, f * 1.3); tone(f * 1.1, .08, 'sine', .02, f * .9, .12); },
   cricket() { for (let i = 0; i < 3; i++) tone(4200, .03, 'square', .006, 0, i * .06); },
   crackle() { nz(.03, 3000, .06, 'highpass'); },
+  bell() { [523, 1046, 1568].forEach((f, i) => tone(f, 2.2 - i * .5, 'sine', .09 / (i + 1))); tone(659, 1.6, 'sine', .03, 0, .02); },
+  fanfare() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 1.1 : .28, 'triangle', .1, 0, i * .14)); tone(1318, 1.2, 'sine', .05, 0, .56); },
+  stone() { tone(1900, .04, 'square', .03); nz(.06, 2600, .1, 'bandpass'); },
 };

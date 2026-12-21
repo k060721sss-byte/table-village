@@ -59,6 +59,7 @@ function drawPerson(p) {
   if (p.love > .5 && !p.held) { ctx.fillStyle = 'rgba(255,120,140,.5)'; circ(-1.9, -11.2 + by, .7); circ(1.9, -11.2 + by, .7); }
   // 짐
   if (p.carry === 'wood') { ctx.fillStyle = '#8a5a30'; rr(-4.5, -17.3 + by, 9, 2.5, 1.2); ctx.fill(); ctx.fillStyle = '#d8aa70'; circ(4.3, -16 + by, 1.1); }
+  if (p.carry === 'stone') { ctx.fillStyle = '#9a968e'; rr(-3.6, -17.6 + by, 7.2, 3.4, 1.4); ctx.fill(); ctx.fillStyle = '#c4c0b6'; circ(-1, -16.8 + by, 1.1); }
   if (p.carry === 'food') { ctx.fillStyle = '#d8433a'; circ(-1.3, -16.8 + by, 1.7); ctx.fillStyle = '#f0b030'; circ(1.5, -16.6 + by, 1.6); }
   if (p.daze > 0 && !p.held) for (let i = 0; i < 3; i++) { const an = T * 6 + i * 2.1; ctx.fillStyle = '#ffd34a'; circ(Math.cos(an) * 4.5, -17 + Math.sin(an) * 1.5, .9); }
   ctx.restore();
