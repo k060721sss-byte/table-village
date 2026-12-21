@@ -177,7 +177,7 @@ function chooseTask(p) {
   if (p.age < 1) { const c = p.home && p.home.built ? p.home : { x: V.cx, y: V.cy }; const g = randGround(c.x, c.y, 50); setTask(p, 'play', null, { x: g.x, y: g.y, wait: rand(1, 3) }); return; }
   const pop = W.people.filter(q => !q.gone).length;
   const foodNeed = V.food < pop * 2 + 3;
-  const site = V.sites.filter(s => !s.gone && (s.woodIn >= s.woodNeed || V.wood > 0) && W.people.filter(q => q.task && q.task.t === s).length < 2)
+  const site = V.sites.filter(s => !s.gone && !s.ask && (s.woodIn >= s.woodNeed || V.wood > 0) && W.people.filter(q => q.task && q.task.t === s).length < 2)
     .sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0];
   const woodNeed = V.wood < 4 || V.sites.some(s => s.woodIn + V.wood < s.woodNeed);
   const r = R();
@@ -185,6 +185,9 @@ function chooseTask(p) {
   if (foodNeed && R() < .75) { const f = findFood(p); if (f) return setTask(p, f[0], f[1]); }
   if (woodNeed || R() < .3) { const t = nearest(W.trees, p, o => o.growth > .7 && !o.burning && !o.charred && freeRes(o, p)); if (t && hyp(t.x - p.x, t.y - p.y) < 420) return setTask(p, 'chop', t); }
   if (R() < .3) { const f = findFood(p); if (f) return setTask(p, f[0], f[1]); }
+  if (V.well && V.well.built && !V.well.gone && R() < .12) {
+    const a = rand(0, TAU); return setTask(p, 'water', V.well, { ox: Math.cos(a) * rand(9, 13), oy: Math.sin(a) * rand(6, 9) + 5, wait: rand(2, 4) });
+  }
   if (V.shrine && V.shrine.built && R() < .2 + p.fear * .6 + p.love * .4) {
     const a = rand(0, TAU); return setTask(p, 'pray', V.shrine, { ox: Math.cos(a) * rand(14, 22), oy: Math.sin(a) * rand(9, 14) + 6, wait: rand(4, 7) });
   }
@@ -193,8 +196,10 @@ function chooseTask(p) {
 }
 function runTask(p, dt) {
   const k = p.task; if (!k) return;
-  const ret = () => { // 모닥불로 돌아가 내려놓기
-    if (moveTo(p, V.cx + 8 * p.face, V.cy + 6, 24, dt)) {
+  const ret = () => { // 모닥불(식량은 창고가 있으면 창고)로 돌아가 내려놓기
+    const st = p.carry === 'food' && V.storage && V.storage.built && !V.storage.gone ? V.storage : null;
+    if (st ? moveTo(p, st.x + 4 * p.face, st.y + 12, 24, dt) : moveTo(p, V.cx + 8 * p.face, V.cy + 6, 24, dt)) {
+      if (st) part('dust', st.x, st.y + 10, { z: 6, vz: 15, vx: rand(-8, 8), max: .6, s: 2, c: 'rgba(230,210,170,.8)' });
       if (p.carry === 'wood') V.wood += k.amt || 2;
       if (p.carry === 'food') V.food += k.amt || 2;
       p.carry = null; releaseTask(p);
@@ -232,7 +237,7 @@ function runTask(p, dt) {
     case 'harvest': {
       const f = k.t;
       if (k.ph === 0) { if (!W.fields.includes(f) || f.growth < 1) return releaseTask(p); if (moveTo(p, f.x + rand(-2, 2), f.y + 2, 24, dt)) k.ph = 1; }
-      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 2) { f.growth = 0; p.carry = 'food'; k.amt = 6; k.ph = 2; SFX.pop(); } }
+      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 2) { f.growth = 0; p.carry = 'food'; k.amt = V.storage && V.storage.built ? 8 : 6; k.ph = 2; SFX.pop(); } }
       else ret();
       break;
     }
@@ -250,7 +255,7 @@ function runTask(p, dt) {
     }
     case 'build': {
       const s = k.t;
-      if (s.gone || s.built) return releaseTask(p);
+      if (s.gone || s.built || s.ask) return releaseTask(p);
       if (s.woodIn < s.woodNeed && !p.carry) { // 나무 가지러
         if (V.wood <= 0) return releaseTask(p);
         if (moveTo(p, V.cx - 8, V.cy + 6, 24, dt)) { const take = Math.min(3, V.wood, s.woodNeed - s.woodIn); V.wood -= take; k.amt = take; p.carry = 'wood'; }
@@ -263,6 +268,17 @@ function runTask(p, dt) {
           if (R() < dt * 4) { SFX.tick(); part('chip', s.x + rand(-6, 6), s.y, { z: 6, vz: 40, vx: rand(-20, 20), g: 200, max: .5, c: '#d6a868', s: 1.2 }); }
           if (s.progress >= 1) completeSite(s);
         }
+      }
+      break;
+    }
+    case 'water': {
+      const s = k.t;
+      if (!s.built || s.gone) return releaseTask(p);
+      if (k.ph === 0) { if (moveTo(p, s.x + k.ox, s.y + k.oy, 20, dt)) k.ph = 1; }
+      else {
+        p.moving = false; p.face = p.x < s.x ? 1 : -1; k.wait -= dt;
+        if (R() < dt * 3) part('drop', s.x + rand(-2, 2), s.y, { z: 8, vz: rand(20, 40), vx: rand(-6, 6), g: 160, max: .7, c: '#7fc4ee', s: 1.4 });
+        if (k.wait <= 0) { p.love = Math.min(1, p.love + .01); p.hunger = Math.max(0, p.hunger - .03); releaseTask(p); }
       }
       break;
     }
@@ -282,7 +298,9 @@ function runTask(p, dt) {
 function updatePerson(p, dt) {
   if (p.bubble) { p.bubble.t -= dt; if (p.bubble.t <= 0) p.bubble = null; }
   if (p.char > 0) p.char -= dt;
+  if (p.cheer > 0) p.cheer -= dt;
   p.praying = p.task && p.task.type === 'pray' && p.task.ph === 1;
+  p.drawing = !!(p.task && p.task.type === 'water' && p.task.ph === 1);
   if (p.held) { p.walk += dt * 25; p.moving = true; return; }
   if (p.falling) return updFalling(p, dt);
   if (p.air) { airPhysics(p, dt); return; }
@@ -423,29 +441,82 @@ function okArea(x, y, r) {
   return true;
 }
 function placeSite(kind) {
-  const need = { house: 5, field: 2, shrine: 10 }[kind];
+  if (V.cool[kind] && V.cool[kind] > W.time) return null;
+  const need = { house: 5, field: 2, shrine: 10, well: 6, storage: 8 }[kind];
+  const big = kind === 'storage' ? 14 : 11, single = ['shrine', 'well', 'storage'];
   for (let k = 0; k < 90; k++) {
-    const r = (kind === 'shrine' ? 34 : 40) + k * 2 + rand(0, 22), a = rand(0, TAU);
+    const r = (kind === 'shrine' || kind === 'well' ? 34 : 40) + k * 2 + rand(0, 22), a = rand(0, TAU);
     const x = V.cx + Math.cos(a) * r, y = V.cy + Math.sin(a) * r * .85;
     if (x < 22 || y < 30 || x > W.BW - 22 || y > W.BH - 14) continue;
-    if (!okArea(x, y, kind === 'field' ? 15 : 11)) continue;
+    if (!okArea(x, y, kind === 'field' ? 15 : big)) continue;
     if (hyp(x - V.cx, y - V.cy) < 30) continue;
     const near = (arr, d) => arr.some(o => !o.gone && hyp(o.x - x, o.y - y) < d);
-    if (near(W.houses, 27) || near(W.fields, kind === 'field' ? 36 : 30) || (V.shrine && near([V.shrine], 32))) continue;
+    if (near(W.houses, 27) || near(W.fields, kind === 'field' ? 36 : 30) || near(single.map(n => V[n]).filter(Boolean), 32)) continue;
     if (W.trees.some(t => t.growth > .5 && hyp(t.x - x, t.y - y) < (kind === 'field' ? 18 : 12))) continue;
     if (near(W.bushes, 13) || near(W.rocks, 12)) continue;
     W.trees = W.trees.filter(t => hyp(t.x - x, t.y - y) > (kind === 'field' ? 18 : 12));
-    const s = { kind, x, y, progress: 0, woodIn: 0, woodNeed: need, built: false, buildTime: { house: 9, field: 5, shrine: 16 }[kind], gone: false, res: null };
+    const s = { kind, x, y, progress: 0, woodIn: 0, woodNeed: need, built: false, buildTime: { house: 9, field: 5, shrine: 16, well: 10, storage: 13 }[kind], gone: false, res: null };
     if (kind === 'house') { s.roof = pick(ROOFS); s.hp = 1; s.burning = false; W.houses.push(s); }
     if (kind === 'field') { s.growth = 0; W.fields.push(s); }
-    if (kind === 'shrine') V.shrine = s;
+    if (single.includes(kind)) V[kind] = s;
     V.sites.push(s);
+    if (V.known[kind] && kind !== 'field') askPermit(s);   // 이미 아는 건물은 영주님 허락을 받고 짓는다 (처음 한 번은 스스로 발견)
     return s;
   }
   return null;
 }
+function placeUpgrade(h) {
+  const s = { kind: 'upgrade', house: h, x: h.x, y: h.y, progress: 0, woodIn: 0, woodNeed: 3, built: false, buildTime: 7, gone: false, res: null };
+  h.upg = s; V.sites.push(s);
+  if (V.known.upgrade) askPermit(s);
+  return s;
+}
+const KIND = {
+  house: ['🏠', '집', '여기에 집을 지어도 될까요?', '집 짓는 일'],
+  field: ['🌾', '밭', '이 땅을 밭으로 일궈도 될까요?', '밭 일구는 일'],
+  shrine: ['🚩', '영주님 깃발', '여기에 영주님 깃발을 세워도 될까요?', '깃발 세우는 일'],
+  well: ['🪣', '우물', '여기에 우물을 파도 될까요?', '우물 파는 일'],
+  storage: ['📦', '창고', '여기에 창고를 지어도 될까요?', '창고 짓는 일'],
+  upgrade: ['🏘', '2층', '이 집을 2층으로 올려도 될까요?', '집 2층 올리는 일'],
+};
+function askPermit(s) {
+  s.ask = true; s.askT = 0;
+  const p = nearest(W.people, s, o => !o.gone && !o.falling && !o.held && !o.inside && o.age >= 1);
+  if (p) say(p, '영주님, ' + KIND[s.kind][2], 4.5, true);
+  log(`사람들이 영주님께 ${KIND[s.kind][3]}의 허락을 구한다.`, '', 'ask' + s.kind, 6);
+  SFX.tick(); updPermit();
+}
+const pendingAsks = () => V.sites.filter(s => s.ask && !s.gone);
+function updPermit() {
+  const q = pendingAsks(), el = $('#permit');
+  if (!q.length || !started || ended) { el.classList.add('hide'); document.body.classList.remove('permitOn'); return; }
+  const s = q[0], k = KIND[s.kind];
+  $('#pq').innerHTML = `${k[0]} <b>영주님, ${k[2]}</b><small>${q.length > 1 ? `대기 중 ${q.length}건 · ` : ''}눌러서 위치 보기 📍</small>`;
+  el.classList.remove('hide'); document.body.classList.add('permitOn');
+}
+function focusAsk() {
+  const s = pendingAsks()[0]; if (!s) return;
+  camTween = { t: 0, from: { ...C3 }, to: { tx: s.x, ty: s.y + 6, dist: Math.min(C3.dist, C3.fitD * .42), pitch: C3.pitch, yaw: C3.yaw }, dur: .7 };
+}
+function approve(s) {
+  s.ask = false; W.lastAct = W.clock; W.idleWarned = false; W.st.permits = (W.st.permits || 0) + 1;
+  log(`영주님이 ${KIND[s.kind][3]}을 허락하셨다.`, 'good');
+  W.faith = Math.min(maxFaith(), W.faith + 4);
+  celebrate(s, L.thanks); SFX.chime(); updPermit();
+}
+function deny(s) {
+  s.gone = true; V.sites = V.sites.filter(o => o !== s); W.lastAct = W.clock; W.idleWarned = false; W.st.denies = (W.st.denies || 0) + 1;
+  if (s.kind === 'house') W.houses = W.houses.filter(o => o !== s);
+  if (s.kind === 'field') W.fields = W.fields.filter(o => o !== s);
+  if (s.kind === 'upgrade' && s.house) s.house.upg = null;
+  if (['shrine', 'well', 'storage'].includes(s.kind) && V[s.kind] === s) V[s.kind] = null;
+  V.cool[s.kind] = W.time + 90;
+  log(`영주님이 ${KIND[s.kind][3]}을 허락하지 않으셨다.`, '');
+  for (const p of W.people) if (!p.gone && hyp(p.x - s.x, p.y - s.y) < 120 && R() < .5) say(p, pick(L.denied), 2.4);
+  updPermit();
+}
 function completeSite(s) {
-  s.built = true; s.progress = 1; V.sites = V.sites.filter(o => o !== s);
+  s.built = true; s.progress = 1; V.sites = V.sites.filter(o => o !== s); V.known[s.kind] = true;
   burst(s.x, s.y, 12, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
   for (const p of W.people) if (p.task && p.task.t === s) releaseTask(p);
   if (s.kind === 'house') {
@@ -454,12 +525,33 @@ function completeSite(s) {
     SFX.pop();
   } else if (s.kind === 'field') { log('밭을 일구었다.', '', 'field', 20); }
   else if (s.kind === 'shrine') {
-    log('사람들이 당신을 위한 <b>신전</b>을 지었다!', 'gold'); discover('shrine'); SFX.chime();
+    log('사람들이 <b>영주님 깃발</b>을 세웠다!', 'gold'); discover('shrine'); SFX.chime();
     burst(s.x, s.y, 20, 'mote', () => ({ z: rand(0, 20), vz: rand(20, 50), vx: rand(-20, 20), max: 2, c: '#ffd34a', s: 2 }));
+    celebrate(s);
+  } else if (s.kind === 'well') {
+    log('마을에 <b>우물</b>이 생겼다!', 'gold'); discover('well'); SFX.chime();
+    burst(s.x, s.y, 14, 'drop', () => ({ z: rand(2, 10), vz: rand(30, 60), vx: rand(-16, 16), g: 200, max: 1, c: '#7fc4ee', s: 1.6 }));
+    celebrate(s);
+  } else if (s.kind === 'storage') {
+    log('<b>창고</b>가 완성됐다!', 'gold'); discover('storage'); SFX.chime();
+    celebrate(s);
+    V.twoFloor = true;   // 2층 짓는 법을 알게 됨 → 이후 집을 하나씩 올림
+  } else if (s.kind === 'upgrade') {
+    s.house.floors = 2; s.house.upg = null; discover('floor2');
+    log('집 한 채가 <b>2층</b>으로 올라갔다!', 'good', 'floor2', 6); SFX.pop(); celebrate(s);
   }
+}
+// 건물이 완성되면 사람들이 기뻐함 (팔 번쩍 + 만세)
+function celebrate(s, lines = L.cheer) {
+  for (const p of W.people) if (!p.gone && !p.falling && !p.held) {
+    p.cheer = rand(3, 5); p.love = Math.min(1, p.love + .1);
+    if (R() < .45) say(p, pick(lines), 2.4);
+  }
+  burst(s.x, s.y, 14, 'heart', () => ({ z: rand(10, 30), vz: rand(15, 35), vx: rand(-14, 14), max: 1.6, s: 2.2, c: '#ff6b8a' }));
 }
 function destroyHouse(h, cause) {
   h.gone = true; W.houses = W.houses.filter(o => o !== h); V.sites = V.sites.filter(o => o !== h);
+  if (h.upg) { h.upg.gone = true; V.sites = V.sites.filter(o => o !== h.upg); h.upg = null; updPermit(); }
   for (const p of W.people) {
     if (p.home === h) { if (p.inside && !p.gone) { p.inside = false; kill(p, cause === 'meteor' ? 'meteor' : 'fire'); } p.home = null; }
   }
@@ -493,7 +585,7 @@ function updWorldObjs(dt) {
   for (const f of W.fields) {
     const i = tileAt(f.x, f.y);
     if (i >= 0 && W.fire[i] > .3) { f.growth = 0; if (!f.built) f.progress *= .5; }
-    if (f.built && f.growth < 1) f.growth = Math.min(1, f.growth + dt * (.012 + (i >= 0 ? W.moist[i] : .3) * .04));
+    if (f.built && f.growth < 1) f.growth = Math.min(1, f.growth + dt * (.012 + (i >= 0 ? W.moist[i] : .3) * .04) * (V.well && V.well.built ? 1.6 : 1));
   }
   for (const h of W.houses.slice()) {
     const i = tileAt(h.x, h.y);
@@ -516,6 +608,7 @@ function updWorldObjs(dt) {
 /* ───────── 마을 계획 ───────── */
 let planT = 0, birthT = 0, breedT = 0, spreadT = 0, sampleT = 0;
 function planner() {
+  for (const s of pendingAsks()) { s.askT += 1.5; if (s.askT > 40) { s.askT = 0; const p = nearest(W.people, s, o => !o.gone && !o.falling && !o.held && !o.inside && o.age >= 1); if (p) say(p, pick(['영주님…? 허락해 주세요!', '영주님~ 저희 기다리고 있어요', '여기 지어도 되죠, 영주님?']), 3); } }
   const alive = W.people.filter(p => !p.gone && !p.falling);
   const pop = alive.length, cap = capacity();
   const builtH = W.houses.filter(h => h.built);
@@ -523,11 +616,23 @@ function planner() {
   if (pop >= 1 && pop >= cap + pendH * 3 - 1 && pendH < (pop > 10 ? 2 : 1)) placeSite('house');
   const fields = W.fields.length, pendF = V.sites.filter(s => s.kind === 'field').length;
   if (builtH.length >= 1 && fields < Math.min(9, Math.ceil(builtH.length * .8) + 1) && pendF === 0) placeSite('field');
-  if (!V.shrine && pop >= 6 && builtH.length >= 2) { if (placeSite('shrine')) log('사람들이 하늘을 위한 무언가를 짓기 시작했다.', '', 'shrineStart', 999); }
+  // 마을 단계: 날짜 + 인구 + 집 수가 차면 올라간다 (한 번 오르면 유지)
+  if (V.stage === 1 && W.dayNum >= 5 && pop >= 10 && builtH.length >= 3) {
+    V.stage = 2;
+  }
+  if (V.stage === 2 && W.dayNum >= 10 && pop >= 20 && builtH.length >= 6) {
+    V.stage = 3;
+  }
+  if (V.stage >= 2 && !V.shrine && placeSite('shrine')) log('사람들이 긴 나무 기둥을 세우기 시작했다.', '', 'shrineStart', 999);
+  if (V.stage >= 2 && !V.well) placeSite('well');
+  if (V.twoFloor && !V.sites.some(s => s.kind === 'upgrade' && !s.gone) && !(V.cool.upgrade > W.time)) {
+    const hs = builtH.filter(h => !h.burning && h.floors !== 2); if (hs.length) placeUpgrade(pick(hs));
+  }
+  if (V.stage >= 3 && !V.storage) placeSite('storage');
   // 집 배정
   const cnt = new Map(); for (const h of builtH) cnt.set(h, 0);
   for (const p of alive) if (p.home && cnt.has(p.home)) cnt.set(p.home, cnt.get(p.home) + 1); else p.home = null;
-  for (const p of alive) if (!p.home) { for (const h of builtH) if (cnt.get(h) < 3) { p.home = h; cnt.set(h, cnt.get(h) + 1); break; } }
+  for (const p of alive) if (!p.home) { for (const h of builtH) if (cnt.get(h) < hcap(h)) { p.home = h; cnt.set(h, cnt.get(h) + 1); break; } }
 }
 function births() {
   const alive = W.people.filter(p => !p.gone && !p.falling);

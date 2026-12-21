@@ -30,19 +30,20 @@ function buildTools() {
   const row = $('#toolRow');
   TOOLS.forEach((t, i) => {
     const b = document.createElement('button'); b.className = 'tool' + (t.sep ? ' sep' : ''); b.dataset.id = t.id;
-    b.innerHTML = `<span class="key">${i + 1}</span><span class="ic">${t.ico}</span><span class="nm">${t.name}</span><span class="co">${t.cost ? '🙏' + t.cost + (t.per || '') : '무료'}</span>`;
+    b.innerHTML = `<span class="key">${i + 1}</span><span class="ic">${t.ico}</span><span class="nm">${t.name}</span><span class="co">${t.cost ? '👑' + t.cost + (t.per || '') : '무료'}</span>`;
     b.addEventListener('click', () => selectTool(t.id));
     row.appendChild(b); t.el = b;
   });
   selectTool('hand', true);
 }
 function selectTool(id, quiet) {
+  if (!quiet && id === tool) { tool = null; TOOLS.forEach(t => t.el.classList.remove('on')); SFX.tick(); return; }
   tool = id; TOOLS.forEach(t => t.el.classList.toggle('on', t.id === id));
   if (!quiet) { tip(TOOL[id].desc, 3200); SFX.tick(); }
 }
 function spend(c, toolId) {
   if (W.faith < c) {
-    toast('🙏 신앙이 부족해요<small>사람이 많을수록, 당신을 믿을수록 빨리 차요</small>');
+    toast('👑 충성심이 부족해요<small>사람이 많을수록, 영주님을 따를수록 빨리 차요</small>');
     $('#faithPill').classList.remove('flash'); void $('#faithPill').offsetWidth; $('#faithPill').classList.add('flash');
     const el = toolId && TOOL[toolId].el; if (el) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); }
     return false;
@@ -58,6 +59,7 @@ function updateHud() {
   $('#sHouse').textContent = W.houses.filter(h => h.built).length;
   $('#sFood').textContent = Math.floor(V.food); $('#sWood').textContent = Math.floor(V.wood);
   const left = Math.max(0, W.limit - W.clock), m = Math.floor(left / 60), s = Math.floor(left % 60);
+  updPermit();
   $('#tm').textContent = `${m}:${String(s).padStart(2, '0')}`;
   $('#timerPill').classList.toggle('hurry', left < 20 && started && !ended);
   $('#fBar').style.width = (W.faith / maxFaith() * 100) + '%'; $('#fVal').textContent = Math.floor(W.faith);
@@ -75,7 +77,8 @@ function darkness() {
 }
 const isNight = () => darkness() > .3;
 const maxFaith = () => (V.shrine && V.shrine.built) ? 300 : 200;
-const capacity = () => 2 + W.houses.filter(h => h.built).length * 3;
+const hcap = h => h.floors === 2 ? 5 : 3;
+const capacity = () => 2 + W.houses.filter(h => h.built).reduce((a, h) => a + hcap(h), 0);
 
 /* ───────── 파티클 ───────── */
 function part(t, x, y, o = {}) {

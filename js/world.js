@@ -3,7 +3,7 @@
 
 /* ───────── 월드 생성 ───────── */
 function genWorld() {
-  const portrait = innerHeight > innerWidth * 1.05;
+  const portrait = false; // 화면 방향과 상관없이 탁자는 항상 가로
   const GW = portrait ? 24 : 52, GH = portrait ? 36 : 32, n = GW * GH;
   const w = W = {
     GW, GH, n, BW: GW * TS, BH: GH * TS, M: 64,
@@ -49,7 +49,7 @@ function genWorld() {
     if (s < bs) { bs = s; best = i; }
   }
   const cx = ((best % GW) + .5) * TS, cy = (((best / GW) | 0) + .5) * TS;
-  V = { name: pick(VNAMES), cx, cy, wood: 0, food: 8, sites: [], shrine: null };
+  V = { name: pick(VNAMES), cx, cy, wood: 0, food: 8, sites: [], shrine: null, well: null, storage: null, stage: 1, twoFloor: false, known: {}, cool: {} };
 
   // 나무
   for (let i = 0; i < n; i++) {

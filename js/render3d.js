@@ -163,35 +163,76 @@ function updFireMap() {
   fireX.putImageData(id, 0, 0); fireTex.needsUpdate = true;
 }
 
-/* 집 / 신전 */
+/* 집 / 깃발 */
 function makeHouse(h) {
   const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group();
   const wallM = lam(0xecd6a8), roofM = lam(h.roof, { flatShading: true }), winM = lam(0x8fb0c4, { emissive: 0xffc860, emissiveIntensity: 0 }), dark = lam(0x6b4428);
   built.add(mesh(new THREE.BoxGeometry(20, 12, 15), wallM, 0, 6, 0));
   const sh = new THREE.Shape(); sh.moveTo(-13, 0); sh.lineTo(0, 10.5); sh.lineTo(13, 0); sh.lineTo(-13, 0);
-  built.add(mesh(new THREE.ExtrudeGeometry(sh, { depth: 19, bevelEnabled: false }).translate(0, 0, -9.5), roofM, 0, 12, 0));
+  const top = new THREE.Group(); top.position.y = 12; built.add(top);
+  top.add(mesh(new THREE.ExtrudeGeometry(sh, { depth: 19, bevelEnabled: false }).translate(0, 0, -9.5), roofM, 0, 0, 0));
   built.add(mesh(new THREE.BoxGeometry(5, 8, .8), dark, 0, 4, 7.6, false));
   built.add(mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, -6, 7, 7.6, false), mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, 6, 7, 7.6, false));
   built.add(mesh(new THREE.BoxGeometry(.8, 3.4, 4), winM, 10.1, 7, 0, false));
-  built.add(mesh(new THREE.BoxGeometry(3, 7, 3), lam(0x7d6a5e), 5, 19, -3));
+  top.add(mesh(new THREE.BoxGeometry(3, 7, 3), lam(0x7d6a5e), 5, 7, -3));
+  // 2층 (창고가 지어지면 올라옴)
+  const upper = new THREE.Group(); upper.position.y = 12; upper.scale.y = .01; upper.visible = false; built.add(upper);
+  upper.add(mesh(new THREE.BoxGeometry(20, 10, 15).translate(0, 5, 0), wallM, 0, 0, 0), mesh(new THREE.BoxGeometry(20.6, 1, 15.6), lam(0x8a6a46), 0, 0, 0));
+  upper.add(mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, -5, 5, 7.6, false), mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, 5, 5, 7.6, false), mesh(new THREE.BoxGeometry(.8, 3.4, 4), winM, 10.1, 5, 0, false));
   site.add(mesh(new THREE.BoxGeometry(22, 1, 16), lam(0x9a7a56), 0, .5, 0));
   const posts = [];
   for (const [px, pz] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) { const p = mesh(new THREE.BoxGeometry(1.5, 1, 1.5).translate(0, .5, 0), dark, px, 1, pz); site.add(p); posts.push(p); }
   const wp = mesh(new THREE.BoxGeometry(18, 1, 13).translate(0, .5, 0), lam(0xecd6a8), 0, 1, 0); site.add(wp);
   g.add(built, site); world3.R.add(g);
-  return { g, built, site, posts, wp, wallM, roofM, winM, roofC: new THREE.Color(h.roof) };
+  return { g, built, site, posts, wp, wallM, roofM, winM, top, upper, up: h.floors === 2 ? 1 : 0, roofC: new THREE.Color(h.roof) };
 }
 function makeShrine() {
-  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group(), stone = lam(0xcfc8bb, { flatShading: true });
-  built.add(mesh(new THREE.BoxGeometry(22, 4, 16), lam(0xa39c90), 0, 2, 0), mesh(new THREE.BoxGeometry(15, 3, 11), lam(0xb8b1a5), 0, 5.5, 0));
-  built.add(mesh(new THREE.CylinderGeometry(2.2, 4.2, 22, 4).rotateY(Math.PI / 4), stone, 0, 18, 0));
-  built.add(mesh(new THREE.ConeGeometry(3.1, 5, 4).rotateY(Math.PI / 4), stone, 0, 31.5, 0));
-  const orbM = new THREE.MeshBasicMaterial({ color: 0xffe28a }), orb = mesh(new THREE.SphereGeometry(3, 14, 10), orbM, 0, 39, 0, false); built.add(orb);
-  const halo = mesh(new THREE.SphereGeometry(5.5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd050, transparent: true, opacity: .3, depthWrite: false }), 0, 39, 0, false); built.add(halo);
-  site.add(mesh(new THREE.BoxGeometry(22, 2, 16), lam(0xa39c90), 0, 1, 0));
-  const stub = mesh(new THREE.BoxGeometry(5, 1, 5).translate(0, .5, 0), stone, 0, 2, 0); site.add(stub);
+  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group();
+  const stone = lam(0xa39c90, { flatShading: true }), wood = lam(0x7a4e2a);
+  built.add(mesh(new THREE.CylinderGeometry(7, 8.5, 3, 8), stone, 0, 1.5, 0), mesh(new THREE.CylinderGeometry(4.5, 5.5, 2.5, 8), lam(0xb8b1a5, { flatShading: true }), 0, 4.2, 0));
+  built.add(mesh(new THREE.CylinderGeometry(.9, 1.1, 46, 8), wood, 0, 28, 0));
+  built.add(mesh(new THREE.SphereGeometry(1.8, 12, 8), lam(0xffd24a, { emissive: 0x6a4a00 }), 0, 51.5, 0));
+  // 깃발 천 (왕관 무늬)
+  const c = document.createElement('canvas'); c.width = 128; c.height = 80; const x = c.getContext('2d');
+  x.fillStyle = '#c8392b'; x.fillRect(0, 0, 128, 80); x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(0, 0, 10, 80);
+  x.fillStyle = '#ffd24a'; x.beginPath(); x.moveTo(36, 56); x.lineTo(36, 26); x.lineTo(50, 40); x.lineTo(64, 20); x.lineTo(78, 40); x.lineTo(92, 26); x.lineTo(92, 56); x.closePath(); x.fill();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const FW = 22, FH = 14, fgeo = new THREE.PlaneGeometry(FW, FH, 12, 2).translate(FW / 2, 0, 0);
+  const flag = mesh(fgeo, lam(0xffffff, { map: tex, side: THREE.DoubleSide }), .8, 42, 0); built.add(flag);
+  const base = Float32Array.from(fgeo.attributes.position.array);
+  site.add(mesh(new THREE.CylinderGeometry(7, 8.5, 2, 8), stone, 0, 1, 0));
+  const stub = mesh(new THREE.CylinderGeometry(.9, 1.1, 1, 8).translate(0, .5, 0), wood, 0, 2, 0); site.add(stub);
   g.add(built, site); world3.R.add(g);
-  return { g, built, site, stub, orb, halo };
+  return { g, built, site, stub, flag, base, FW };
+}
+
+function makeWell() {
+  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group();
+  const stone = lam(0xa39c90, { flatShading: true }), wood = lam(0x7a4e2a), water = lam(0x4a90c8, { emissive: 0x143a5a });
+  built.add(mesh(new THREE.CylinderGeometry(5.2, 5.6, 5, 12), stone, 0, 2.5, 0), mesh(new THREE.CylinderGeometry(3.8, 3.8, .4, 12), water, 0, 4.6, 0, false));
+  for (const px of [-4.6, 4.6]) built.add(mesh(new THREE.BoxGeometry(1, 11, 1), wood, px, 10, 0));
+  built.add(mesh(new THREE.BoxGeometry(11, 1, 1), wood, 0, 15.5, 0));
+  const sh = new THREE.Shape(); sh.moveTo(-7.5, 0); sh.lineTo(0, 4.5); sh.lineTo(7.5, 0); sh.lineTo(-7.5, 0);
+  built.add(mesh(new THREE.ExtrudeGeometry(sh, { depth: 9, bevelEnabled: false }).translate(0, 0, -4.5), lam(0xa04a38, { flatShading: true }), 0, 15.8, 0));
+  built.add(mesh(new THREE.CylinderGeometry(.3, .3, 5, 6), lam(0xd8c8a0), 0, 12.5, 0, false), mesh(new THREE.CylinderGeometry(1, .8, 1.8, 8), wood, 0, 9.6, 0));
+  const ring = mesh(new THREE.CylinderGeometry(5.2, 5.6, 1, 12).translate(0, .5, 0), stone, 0, 0, 0); site.add(ring);
+  g.add(built, site); world3.R.add(g);
+  return { g, built, site, grow: ring, growMax: 5 };
+}
+function makeStorage() {
+  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group();
+  const wall = lam(0xc9a06a), wood = lam(0x7a4e2a), roof = lam(0x8a4a30, { flatShading: true });
+  built.add(mesh(new THREE.BoxGeometry(28, 13, 20), wall, 0, 6.5, 0));
+  const sh = new THREE.Shape(); sh.moveTo(-17, 0); sh.lineTo(0, 11); sh.lineTo(17, 0); sh.lineTo(-17, 0);
+  built.add(mesh(new THREE.ExtrudeGeometry(sh, { depth: 24, bevelEnabled: false }).translate(0, 0, -12), roof, 0, 13, 0));
+  built.add(mesh(new THREE.BoxGeometry(10, 10, .8), wood, 0, 5, 10.2, false), mesh(new THREE.BoxGeometry(.8, 10, .6), lam(0x5a3a22), 0, 5, 10.7, false));
+  for (const [bx, bz] of [[-10, 12], [10, 13]]) built.add(mesh(new THREE.CylinderGeometry(2.4, 2.4, 4, 10), wood, bx, 2, bz));
+  built.add(mesh(new THREE.BoxGeometry(4, 3, 4), lam(0xe0c070), 10, 1.5, 11));
+  site.add(mesh(new THREE.BoxGeometry(30, 1, 22), lam(0x9a7a56), 0, .5, 0));
+  const posts = [];
+  for (const [px, pz] of [[-13, -9], [13, -9], [-13, 9], [13, 9]]) { const p = mesh(new THREE.BoxGeometry(1.6, 1, 1.6).translate(0, .5, 0), wood, px, 1, pz); site.add(p); posts.push(p); }
+  g.add(built, site); world3.R.add(g);
+  return { g, built, site, posts };
 }
 
 /* 스프라이트 (2D 인물) */
@@ -296,7 +337,7 @@ function render3D(dt) {
   }
   for (const gv of W.graves) { const gh = groundH(gv.x, gv.y), a = gv.t > 40 ? 1 - (gv.t - 40) / 10 : 1; setI(w3.box, nx++, gv.x, gh, gv.y, 4.6, 7 * a, 2.4, 0, 0x9a958e); setI(w3.box, nx++, gv.x, gh, gv.y + 3, 5, 1 * a, 4, 0, 0x7a5a3a); }
   for (const h of W.houses) if (!h.built) for (let k = 0; k < Math.min(h.woodIn, 6); k++) setI(w3.log, nl++, h.x - 17 + (k % 3) * .5, groundH(h.x, h.y) + 1.1 + Math.floor(k / 3) * 2.1, h.y + 9 - (k % 3) * 2.2, 4, 1, 1, 0, 0x9c6a3c);
-  if (V.shrine && !V.shrine.built) for (let k = 0; k < Math.min(V.shrine.woodIn, 10); k++) setI(w3.log, nl++, V.shrine.x - 18 + (k % 4) * .5, groundH(V.shrine.x, V.shrine.y) + 1.1 + Math.floor(k / 4) * 2.1, V.shrine.y + 10 - (k % 4) * 2.2, 4, 1, 1, 0, 0x9c6a3c);
+  for (const s of [V.shrine, V.well, V.storage, ...V.sites.filter(q => q.kind === 'upgrade')]) if (s && !s.built) for (let k = 0; k < Math.min(s.woodIn, 10); k++) setI(w3.log, nl++, s.x - 18 + (k % 4) * .5, groundH(s.x, s.y) + 1.1 + Math.floor(k / 4) * 2.1, s.y + 10 - (k % 4) * 2.2, 4, 1, 1, 0, 0x9c6a3c);
   // 모닥불
   for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; setI(w3.rock, nr++, V.cx + Math.cos(a) * 7, cgh + .8, V.cy + Math.sin(a) * 7, 2.1, 1.6, 2.1, a, k % 2 ? 0x8d8a86 : 0xa5a19a); }
   setI(w3.log, nl++, V.cx, cgh + 1.5, V.cy, 6, 1.3, 1.3, .6, 0x5a3a22); setI(w3.log, nl++, V.cx, cgh + 1.8, V.cy, 6, 1.3, 1.3, -.6, 0x5a3a22);
@@ -325,16 +366,28 @@ function render3D(dt) {
       o.roofM.color.copy(o.roofC).lerp(col2.set(0x2a1a12), h.burning ? .4 + b * .5 : 0);
       const lit = dk > .15 && W.people.some(p => p.home === h && p.inside);
       o.winM.emissiveIntensity = lit ? 1.4 : 0;
+      const tu = h.floors === 2 ? 1 : (h.upg && !h.upg.ask ? h.upg.progress : 0); o.up += (tu - o.up) * Math.min(1, dt * 2.2); if (Math.abs(tu - o.up) < .005) o.up = tu;
+      o.upper.visible = o.up > .02; o.upper.scale.y = Math.max(.01, o.up); o.top.position.y = 12 + 10 * o.up;
     }
   }
   for (const [h, o] of w3.houses) if (!live.has(h)) { o.g.removeFromParent(); w3.houses.delete(h); }
-  // 신전
+  // 영주님 깃발
   if (V.shrine) {
     if (!w3.shrine || w3.shrineOf !== V.shrine) { if (w3.shrine) w3.shrine.g.removeFromParent(); w3.shrine = makeShrine(); w3.shrineOf = V.shrine; }
     const s = V.shrine, o = w3.shrine; o.g.position.set(s.x, groundH(s.x, s.y), s.y);
-    o.built.visible = s.built; o.site.visible = !s.built; o.stub.scale.y = Math.max(.01, 24 * s.progress);
-    const pu = Math.sin(T * 3) * .5 + .5; o.halo.scale.setScalar(1 + pu * .35); o.halo.material.opacity = .2 + pu * .2;
+    o.built.visible = s.built; o.site.visible = !s.built; o.stub.scale.y = Math.max(.01, 44 * s.progress);
+    if (s.built) { const pa = o.flag.geometry.attributes.position, b = o.base; for (let i = 0; i < pa.count; i++) { const u = b[i * 3] / o.FW; pa.array[i * 3 + 2] = Math.sin(T * 5 - u * 4) * 2.2 * u; } pa.needsUpdate = true; o.flag.geometry.computeVertexNormals(); }
   } else if (w3.shrine) { w3.shrine.g.removeFromParent(); w3.shrine = null; }
+  // 우물 · 창고
+  for (const [key, s, make] of [['well', V.well, makeWell], ['storage', V.storage, makeStorage]]) {
+    const k = 'm_' + key;
+    if (s) {
+      if (!w3[k] || w3[k].of !== s) { if (w3[k]) w3[k].g.removeFromParent(); w3[k] = make(); w3[k].of = s; }
+      const o = w3[k]; o.g.position.set(s.x, groundH(s.x, s.y), s.y);
+      o.built.visible = s.built; o.site.visible = !s.built;
+      if (!s.built) { if (o.grow) o.grow.scale.y = Math.max(.01, o.growMax * s.progress); if (o.posts) for (const q of o.posts) q.scale.y = Math.max(.01, 13 * Math.min(1, s.progress * 1.6)); }
+    } else if (w3[k]) { w3[k].g.removeFromParent(); w3[k] = null; }
+  }
   // 구름
   const c = W.cloud;
   w3.cloud.visible = c.a > .02;
@@ -462,17 +515,28 @@ function drawUI() {
   };
   for (const p of W.people) bub(p);
   for (const a of W.animals) bub(a);
+  // 영주님 허락을 기다리는 터: 물음표 (화면 밖이면 가장자리에 표시)
+  for (const s of V.sites) if (s.ask && !s.gone) {
+    const q = toScreen(s.x, s.y, groundH(s.x, s.y) + 34);
+    let qx = q.x, qy = q.y; const m = 24, off = q.behind || qx < m || qx > VW - m || qy < 70 || qy > VH - 90;
+    if (off) { qx = clamp(q.behind ? VW / 2 : qx, m, VW - m); qy = clamp(q.behind ? VH - 100 : qy, 78, VH - 100); }
+    const by = qy + Math.sin(T * 4) * 2, r = off ? 15 : 14;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(qx + 1, by + 2, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffd34a'; ctx.beginPath(); ctx.arc(qx, by, r, 0, TAU); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = '#2a2220'; ctx.font = `bold ${fs + 6}px Jua, sans-serif`; ctx.fillText('?', qx, by + 1); ctx.font = `${fs}px Jua, "Apple SD Gothic Neo", sans-serif`;
+  }
   if (hoverE && !hoverE.gone && hoverE.kind === 'p' && !hoverE.inside && !hoverE.bubble) {
     const e = hoverE, s = toScreen(e.x, e.y, baseY(e) + headH(e));
     const job = e.held ? '하늘을 나는 중' : e.daze > 0 ? '어질어질' : e.kneel > 0 ? '엎드린 중' : TASKNAME[e.task && e.task.type] || '멍때리는 중';
     const txt = `${e.name}${e.age < 1 ? ' (아기)' : ''} · ${job}`;
-    const sub = `배고픔 ${Math.round(e.hunger * 100)}% · ${e.love > e.fear ? '❤ 신을 사랑함' : e.fear > .4 ? '😨 신을 두려워함' : '🙂 그럭저럭'}`;
+    const sub = `배고픔 ${Math.round(e.hunger * 100)}% · ${e.love > e.fear ? '❤ 영주님을 따름' : e.fear > .4 ? '😨 영주님을 두려워함' : '🙂 그럭저럭'}`;
     const w1 = Math.max(ctx.measureText(txt).width, ctx.measureText(sub).width * .9) + 18;
     ctx.fillStyle = 'rgba(32,24,20,.88)'; rr(s.x - w1 / 2, s.y - 48, w1, 38, 10); ctx.fill();
     ctx.fillStyle = '#ffe9b8'; ctx.fillText(txt, s.x, s.y - 37);
     ctx.font = `${fs - 2}px Jua, sans-serif`; ctx.fillStyle = '#d9c7ad'; ctx.fillText(sub, s.x, s.y - 21);
   }
-  if (ptr && ptr.fine && started && !ended && !gest) {
+  if (ptr && ptr.fine && tool && started && !ended && !gest) {
     ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const holding = tool === 'hand' && act && act.type === 'hold';
     const ic = tool === 'hand' ? (holding ? '🤏' : '✋') : TOOL[tool].ico;
