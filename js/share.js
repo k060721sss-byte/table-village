@@ -1,0 +1,152 @@
+/* 탁자위의 마을 3D — 탁자 자랑하기 · 다른 탁자 구경하기
+   - 링크 공유: 마을을 압축해 주소 뒤(#v=…)에 담는다. 서버가 없어도 된다.
+   - 서버(Supabase, js/config.js): 짧은 주소(?t=아이디), 구경하기 목록, 좋아요, 끝날 때마다 내 탁자 갱신 */
+'use strict';
+
+const CFG = window.TV_CONFIG || {};
+const SRV = !!(CFG.SUPA_URL && CFG.SUPA_KEY);
+const GOD_KEY = 'tv_god', TOKEN_KEY = 'tv_token', MYID_KEY = 'tv_table_id';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+window.VISIT = null; // 남의 탁자에 놀러 와 있으면 { god, name, id }
+
+/* ───────── 압축 ───────── */
+const b64u = u8 => b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+async function streamBytes(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function pack(obj) { return b64u(await streamBytes(new TextEncoder().encode(JSON.stringify(obj)), new CompressionStream('deflate-raw'))); }
+async function unpack(s) { return JSON.parse(new TextDecoder().decode(await streamBytes(unb64u(s), new DecompressionStream('deflate-raw')))); }
+
+/* ───────── 서버 ───────── */
+async function rpc(fn, body) {
+  const res = await fetch(`${CFG.SUPA_URL.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { apikey: CFG.SUPA_KEY, Authorization: `Bearer ${CFG.SUPA_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${fn} ${res.status}`);
+  return res.json();
+}
+async function listTables(order) {
+  const q = order === 'recent' ? 'updated_at.desc' : 'level.desc,pop.desc,updated_at.desc';
+  const res = await fetch(`${CFG.SUPA_URL.replace(/\/$/, '')}/rest/v1/table_list?select=id,god,name,level,pop,days,thumb,visits,likes&order=${q}&limit=40`, {
+    headers: { apikey: CFG.SUPA_KEY, Authorization: `Bearer ${CFG.SUPA_KEY}` },
+  });
+  if (!res.ok) throw new Error('list ' + res.status);
+  return res.json();
+}
+function token() {
+  let t = store.get(TOKEN_KEY);
+  if (!t) { const a = new Uint8Array(18); crypto.getRandomValues(a); t = b64u(a); store.set(TOKEN_KEY, t); }
+  return t;
+}
+
+/* ───────── 미리보기 그림 ───────── */
+function thumbnail() {
+  try {
+    const keep = { ...C3 }; Object.assign(C3, { tx: V.cx, ty: V.cy + 10, dist: C3.fitD * (.3 + Math.min(.35, W.level * .05)), pitch: .82 }); camApply();
+    renderer.render(scene, camera); Object.assign(C3, keep); camApply();
+    const src = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 200;
+    const k = Math.max(c.width / src.width, c.height / src.height), w = src.width * k, h = src.height * k;
+    c.getContext('2d').drawImage(src, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    return c.toDataURL('image/jpeg', .72);
+  } catch (e) { return null; }
+}
+
+/* ───────── 내 탁자 올리기 ───────── */
+function godName() { return (store.get(GOD_KEY) || '').trim(); }
+function shareData() { const d = snapshot(); d.god = godName() || '이름 없는 신'; return d; }
+async function uploadMine(withThumb = true) {
+  if (!SRV || window.VISIT) return null;
+  const d = shareData(), id = await rpc('save_table', {
+    p_id: store.get(MYID_KEY) || null, p_token: token(), p_god: d.god.slice(0, 12), p_name: V.name.slice(0, 20), p_level: W.level,
+    p_pop: W.people.filter(p => !p.gone).length, p_days: W.dayNum, p_data: await pack(d), p_thumb: withThumb ? thumbnail() : null,
+  });
+  store.set(MYID_KEY, id);
+  return id;
+}
+// 판이 끝날 때마다 (한 번이라도 자랑했으면) 서버의 내 탁자를 최신으로
+function autoUpload() { if (SRV && store.get(MYID_KEY) && !window.VISIT) uploadMine().catch(e => console.warn('탁자 올리기 실패', e)); }
+
+async function shareLink() {
+  if (SRV) { const id = await uploadMine(); return `${location.origin}${location.pathname}?t=${id}`; }
+  return `${location.origin}${location.pathname}#v=${await pack(shareData())}`;
+}
+function openShare() {
+  if (window.VISIT) return;
+  $('#godName').value = godName();
+  $('#shMsg').textContent = SRV ? '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요. 다른 사람들의 구경하기 목록에도 올라가요.' : '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.';
+  $('#shareOv').classList.remove('hide');
+}
+async function doShare() {
+  const nm = $('#godName').value.trim().slice(0, 12);
+  if (!nm) { $('#shMsg').textContent = '신의 이름을 적어 주세요.'; $('#godName').focus(); return; }
+  store.set(GOD_KEY, nm);
+  const btn = $('#shGo'); btn.disabled = true; $('#shMsg').textContent = '탁자를 포장하는 중…';
+  try {
+    const url = await shareLink();
+    const text = `🏝️ ${nm}의 탁자 「${V.name}」에 놀러 오세요 (${LEVELS[W.level].name} · 인구 ${W.people.length}명)`;
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: '탁자위의 마을', text, url }).catch(() => {}); $('#shMsg').textContent = '보냈어요!'; }
+    else { await navigator.clipboard.writeText(`${text}\n${url}`); $('#shMsg').textContent = '📋 링크를 복사했어요. 친구에게 붙여 넣어 보세요.'; }
+  } catch (e) { console.warn(e); $('#shMsg').textContent = '포장하다 실패했어요. 잠시 뒤 다시 눌러 주세요.'; }
+  btn.disabled = false;
+}
+
+/* ───────── 구경하기 목록 ───────── */
+async function openGallery(order = 'top') {
+  if (!SRV) return;
+  const ov = $('#galOv'), list = $('#galList'); ov.classList.remove('hide');
+  ov.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b.dataset.order === order));
+  list.innerHTML = '<p class="empty">불러오는 중…</p>';
+  try {
+    const rows = await listTables(order), me = store.get(MYID_KEY);
+    list.innerHTML = rows.length ? '' : '<p class="empty">아직 아무도 탁자를 자랑하지 않았어요.</p>';
+    for (const r of rows) {
+      const a = document.createElement('a'); a.className = 'gcard' + (r.id === me ? ' me' : ''); a.href = `?t=${encodeURIComponent(r.id)}`;
+      const img = document.createElement('div'); img.className = 'gimg'; if (r.thumb && /^data:image\/jpeg;base64,/.test(r.thumb)) img.style.backgroundImage = `url("${r.thumb}")`;
+      const lv = document.createElement('span'); lv.className = 'glv'; lv.textContent = `${r.level + 1}단계 ${LEVELS[r.level] ? LEVELS[r.level].name : ''}`; img.appendChild(lv);
+      const b = document.createElement('b'); b.textContent = r.name;
+      const s = document.createElement('small'); s.textContent = `${r.god}의 탁자 · 인구 ${r.pop} · 👀 ${r.visits} · ❤️ ${r.likes}`;
+      a.append(img, b, s); list.appendChild(a);
+    }
+  } catch (e) { list.innerHTML = '<p class="empty">목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; }
+}
+
+/* ───────── 놀러 가기 (주소 읽기) ───────── */
+async function readVisit() {
+  const q = new URLSearchParams(location.search).get('t');
+  const h = location.hash.startsWith('#v=') ? location.hash.slice(3) : null;
+  try {
+    if (q && SRV) {
+      const r = await rpc('visit_table', { p_id: q });
+      if (!r) return { error: '그런 탁자는 없어요. 주인이 치웠나 봐요.' };
+      const d = await unpack(r.data);
+      if (q === store.get(MYID_KEY)) return { mine: true };
+      return { data: d, info: { god: r.god, name: r.name, id: r.id, likes: r.likes, visits: r.visits } };
+    }
+    if (h) { const d = await unpack(h); return { data: d, info: { god: d.god || '이름 없는 신', name: d.V.name } }; }
+  } catch (e) { console.warn(e); return { error: '탁자를 펼치지 못했어요. 링크가 잘렸을 수 있어요.' }; }
+  return null;
+}
+function enterVisit(info) {
+  window.VISIT = info;
+  $('#vbName').textContent = `${info.god}의 탁자 「${info.name}」`;
+  $('#visitBar').classList.remove('hide');
+  $('#vbLike').classList.toggle('hide', !(SRV && info.id));
+  document.body.classList.add('visiting');
+}
+async function likeIt() {
+  const v = window.VISIT; if (!v || !v.id || v.liked) return;
+  v.liked = true; $('#vbLike').classList.add('done');
+  try { const n = await rpc('like_table', { p_id: v.id }); toast(`❤️ 마음을 남겼어요<small>${v.god}님의 탁자 좋아요 ${n}개</small>`); } catch (e) { toast('마음이 전해지지 않았어요 🥲'); }
+  for (const p of W.people) if (!p.gone && !p.inside && R() < .4) say(p, pick(['손님이 하트를 줬어!', '고마워요~', '❤']), 2);
+}
+function initShareUI() {
+  $('#shGo').addEventListener('click', doShare);
+  $('#shClose').addEventListener('click', () => $('#shareOv').classList.add('hide'));
+  $('#galClose').addEventListener('click', () => $('#galOv').classList.add('hide'));
+  document.querySelectorAll('#galOv [data-order]').forEach(b => b.addEventListener('click', () => openGallery(b.dataset.order)));
+  document.querySelectorAll('[data-gallery]').forEach(b => { b.classList.toggle('hide', !SRV); b.addEventListener('click', () => openGallery()); });
+  document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', openShare));
+  $('#vbLike').addEventListener('click', likeIt);
+}

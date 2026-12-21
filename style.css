@@ -149,3 +149,28 @@ button{font-family:inherit}
   .lv.open .next{position:absolute;top:100%;left:0;margin-top:6px;background:rgba(255,250,240,.96);padding:6px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.25);flex-wrap:wrap;width:max-content;max-width:80vw}
   .lv{position:relative}
 }
+
+/* 자랑하기 · 구경하기 · 놀러 온 중 */
+.startbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.startbtns .btn{text-decoration:none}
+.ttl{font-family:var(--title);font-size:26px;margin:6px 0 14px;font-weight:400}
+.field{display:block;text-align:left;font-size:14px;color:#7a6a5a;margin:0 0 14px}
+.field input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid #e3d6bf;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+.card.wide{max-width:720px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:8px 0 12px}
+.tabs button{border:0;background:#efe5d3;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--accent);color:#fff}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;text-align:left}
+.glist .empty{grid-column:1/-1;text-align:center;color:#a0896c}
+.gcard{display:block;background:#f3eadb;border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none;padding-bottom:8px}
+.gcard.me{outline:3px solid var(--gold)}
+.gimg{height:110px;background:#3a2c22 center/cover;position:relative}
+.glv{position:absolute;left:6px;top:6px;background:var(--accent);color:#fff;border-radius:8px;padding:2px 7px;font-size:12px}
+.gcard b{display:block;padding:6px 10px 0;font-size:16px}
+.gcard small{display:block;padding:2px 10px 0;color:#7a6a5a;font-size:12px}
+#visitBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));z-index:6;background:rgba(40,30,24,.9);color:#fff3dc;
+  border-radius:999px;padding:6px 8px 6px 14px;font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap;max-width:96vw}
+#visitBar b{overflow:hidden;text-overflow:ellipsis}
+#visitBar .vb{border:0;background:#fff3dc;color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+#visitBar .vb.done{background:#ffb4c4}
+@media (max-width:640px){#visitBar{top:calc(96px + env(safe-area-inset-top));font-size:12px}}
