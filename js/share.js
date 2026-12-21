@@ -55,7 +55,7 @@ function thumbnail() {
 
 /* ───────── 내 탁자 올리기 ───────── */
 function godName() { return (store.get(GOD_KEY) || '').trim(); }
-function shareData() { const d = snapshot(); d.god = godName() || '이름 없는 신'; return d; }
+function shareData() { const d = snapshot(); d.god = godName() || tr('이름 없는 신'); return d; }
 async function uploadMine(withThumb = true) {
   if (!SRV || window.VISIT) return null;
   const d = shareData(), id = await rpc('save_table', {
@@ -75,20 +75,20 @@ async function shareLink() {
 function openShare() {
   if (window.VISIT) return;
   $('#godName').value = godName();
-  $('#shMsg').textContent = SRV ? '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요. 다른 사람들의 구경하기 목록에도 올라가요.' : '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.';
+  $('#shMsg').textContent = tr(SRV ? '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요. 다른 사람들의 구경하기 목록에도 올라가요.' : '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.');
   $('#shareOv').classList.remove('hide');
 }
 async function doShare() {
   const nm = $('#godName').value.trim().slice(0, 12);
-  if (!nm) { $('#shMsg').textContent = '신의 이름을 적어 주세요.'; $('#godName').focus(); return; }
+  if (!nm) { $('#shMsg').textContent = tr('신의 이름을 적어 주세요.'); $('#godName').focus(); return; }
   store.set(GOD_KEY, nm);
-  const btn = $('#shGo'); btn.disabled = true; $('#shMsg').textContent = '탁자를 포장하는 중…';
+  const btn = $('#shGo'); btn.disabled = true; $('#shMsg').textContent = tr('탁자를 포장하는 중…');
   try {
     const url = await shareLink();
-    const text = `🏝️ ${nm}의 탁자 「${V.name}」에 놀러 오세요 (${LEVELS[W.level].name} · 인구 ${W.people.length}명)`;
-    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: '탁자위의 마을', text, url }).catch(() => {}); $('#shMsg').textContent = '보냈어요!'; }
-    else { await navigator.clipboard.writeText(`${text}\n${url}`); $('#shMsg').textContent = '📋 링크를 복사했어요. 친구에게 붙여 넣어 보세요.'; }
-  } catch (e) { console.warn(e); $('#shMsg').textContent = '포장하다 실패했어요. 잠시 뒤 다시 눌러 주세요.'; }
+    const text = K('🏝️ {g}의 탁자 「{v}」에 놀러 오세요 ({l} · 인구 {p}명)', { g: nm, v: V.name, l: LEVELS[W.level].name, p: W.people.length });
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: tr('탁자위의 마을'), text, url }).catch(() => {}); $('#shMsg').textContent = tr('보냈어요!'); }
+    else { await navigator.clipboard.writeText(`${text}\n${url}`); $('#shMsg').textContent = tr('📋 링크를 복사했어요. 친구에게 붙여 넣어 보세요.'); }
+  } catch (e) { console.warn(e); $('#shMsg').textContent = tr('포장하다 실패했어요. 잠시 뒤 다시 눌러 주세요.'); }
   btn.disabled = false;
 }
 
@@ -97,19 +97,19 @@ async function openGallery(order = 'top') {
   if (!SRV) return;
   const ov = $('#galOv'), list = $('#galList'); ov.classList.remove('hide');
   ov.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b.dataset.order === order));
-  list.innerHTML = '<p class="empty">불러오는 중…</p>';
+  list.innerHTML = `<p class="empty">${tr('불러오는 중…')}</p>`;
   try {
     const rows = await listTables(order), me = store.get(MYID_KEY);
-    list.innerHTML = rows.length ? '' : '<p class="empty">아직 아무도 탁자를 자랑하지 않았어요.</p>';
+    list.innerHTML = rows.length ? '' : `<p class="empty">${tr('아직 아무도 탁자를 자랑하지 않았어요.')}</p>`;
     for (const r of rows) {
       const a = document.createElement('a'); a.className = 'gcard' + (r.id === me ? ' me' : ''); a.href = `?t=${encodeURIComponent(r.id)}`;
       const img = document.createElement('div'); img.className = 'gimg'; if (r.thumb && /^data:image\/jpeg;base64,/.test(r.thumb)) img.style.backgroundImage = `url("${r.thumb}")`;
-      const lv = document.createElement('span'); lv.className = 'glv'; lv.textContent = `${r.level + 1}단계 ${LEVELS[r.level] ? LEVELS[r.level].name : ''}`; img.appendChild(lv);
+      const lv = document.createElement('span'); lv.className = 'glv'; lv.textContent = `${K('{n}단계', { n: r.level + 1 })} ${LEVELS[r.level] ? LEVELS[r.level].name : ''}`; img.appendChild(lv);
       const b = document.createElement('b'); b.textContent = r.name;
-      const s = document.createElement('small'); s.textContent = `${r.god}의 탁자 · 인구 ${r.pop} · 👀 ${r.visits} · ❤️ ${r.likes}`;
+      const s = document.createElement('small'); s.textContent = `${K('{n}의 탁자', { n: r.god })} · ${K('인구 {n}', { n: r.pop })} · 👀 ${r.visits} · ❤️ ${r.likes}`;
       a.append(img, b, s); list.appendChild(a);
     }
-  } catch (e) { list.innerHTML = '<p class="empty">목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; }
+  } catch (e) { list.innerHTML = `<p class="empty">${tr('목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')}</p>`; }
 }
 
 /* ───────── 놀러 가기 (주소 읽기) ───────── */
@@ -119,18 +119,18 @@ async function readVisit() {
   try {
     if (q && SRV) {
       const r = await rpc('visit_table', { p_id: q });
-      if (!r) return { error: '그런 탁자는 없어요. 주인이 치웠나 봐요.' };
+      if (!r) return { error: tr('그런 탁자는 없어요. 주인이 치웠나 봐요.') };
       const d = await unpack(r.data);
       if (q === store.get(MYID_KEY)) return { mine: true };
       return { data: d, info: { god: r.god, name: r.name, id: r.id, likes: r.likes, visits: r.visits } };
     }
-    if (h) { const d = await unpack(h); return { data: d, info: { god: d.god || '이름 없는 신', name: d.V.name } }; }
-  } catch (e) { console.warn(e); return { error: '탁자를 펼치지 못했어요. 링크가 잘렸을 수 있어요.' }; }
+    if (h) { const d = await unpack(h); return { data: d, info: { god: d.god || tr('이름 없는 신'), name: d.V.name } }; }
+  } catch (e) { console.warn(e); return { error: tr('탁자를 펼치지 못했어요. 링크가 잘렸을 수 있어요.') }; }
   return null;
 }
 function enterVisit(info) {
   window.VISIT = info;
-  $('#vbName').textContent = `${info.god}의 탁자 「${info.name}」`;
+  $('#vbName').textContent = `${K('{n}의 탁자', { n: info.god })} ${qt(info.name)}`;
   $('#visitBar').classList.remove('hide');
   $('#vbLike').classList.toggle('hide', !(SRV && info.id));
   document.body.classList.add('visiting');
@@ -138,7 +138,7 @@ function enterVisit(info) {
 async function likeIt() {
   const v = window.VISIT; if (!v || !v.id || v.liked) return;
   v.liked = true; $('#vbLike').classList.add('done');
-  try { const n = await rpc('like_table', { p_id: v.id }); toast(`❤️ 마음을 남겼어요<small>${v.god}님의 탁자 좋아요 ${n}개</small>`); } catch (e) { toast('마음이 전해지지 않았어요 🥲'); }
+  try { const n = await rpc('like_table', { p_id: v.id }); toast(K('❤️ 마음을 남겼어요<small>{g}님의 탁자 좋아요 {n}개</small>', { g: v.god, n })); } catch (e) { toast('마음이 전해지지 않았어요 🥲'); }
   for (const p of W.people) if (!p.gone && !p.inside && R() < .4) say(p, pick(['손님이 하트를 줬어!', '고마워요~', '❤']), 2);
 }
 function initShareUI() {

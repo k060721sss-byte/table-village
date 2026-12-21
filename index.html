@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#2b211c">
 <title>[3D] 탁자위의 마을 · 5분만</title>
-<meta name="claude:search" content="탁자 위 작은 디오라마 세상을 내려다보는 신 시뮬레이션 게임. 마을 사람들이 스스로 나무를 베고 집과 밭을 짓고 아이를 낳는 동안, 플레이어는 비, 축복, 번개, 늑대, 운석 같은 권능을 쓰거나 사람을 집어 던진다. 나무 탁자 위 커피잔과 메모가 놓인 귀여운 탑다운 2D 화면에 낮과 밤이 흐르고, 5분이 지나면 신의 칭호와 연대기가 나온다. 갓 게임, 샌드박스 장르.">
+<meta name="claude:search" content="탁자 위 작은 3D 디오라마 세상을 내려다보는 신 시뮬레이션 게임. 마을 사람들이 스스로 나무를 베고 돌을 캐고 집과 밭, 우물, 풍차, 장터, 성을 짓고 아이를 낳는 동안, 플레이어는 비, 축복, 번개, 늑대, 운석 같은 권능을 쓰거나 사람을 집어 던진다. 마을은 야영지에서 탁자 왕국까지 8단계로 자라고 탁자 위 땅도 넓어진다. 마을은 저장되어 이어서 볼 수 있고, 링크로 친구를 내 탁자에 초대하거나 다른 사람의 탁자에 놀러 갈 수 있다. 5분이 지나면 신의 칭호와 연대기가 나온다. 갓 게임, 샌드박스 장르.">
 <meta name="description" content="탁자 위에 작은 세상이 생겼다. 당신은 그 위의 신이다. 비를 내리고, 번개를 치고, 가끔은 사람을 집어 던진다.">
 <meta property="og:title" content="탁자위의 마을 · 5분만">
 <meta property="og:description" content="탁자 위 작은 세상의 신이 되어 5분만 지켜보세요. 아마도.">
@@ -23,70 +23,72 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="js/config.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/en.js"></script>
 </head>
 <body>
 <canvas id="g"></canvas>
 <canvas id="c"></canvas>
 
 <header id="hud">
-  <a class="pill home" href="/" aria-label="5분만 홈으로">5분만</a>
+  <a class="pill home" href="/" aria-label="5분만 홈으로" data-ta>5분만</a>
   <div class="pill vill"><b id="vName">식탁리</b><span id="vDay">1일째 ☀️</span></div>
-  <button class="pill lv" id="lvPill" aria-label="마을 등급"><i id="lvNum">1</i><b id="lvName">야영지</b><span class="next" id="lvNext"></span></button>
+  <button class="pill lv" id="lvPill" aria-label="마을 등급" data-ta><i id="lvNum">1</i><b id="lvName">야영지</b><span class="next" id="lvNext"></span></button>
   <div class="pill stats">
-    <span title="인구">👥 <b id="sPop">2</b><small>/<i id="sCap">2</i></small></span>
-    <span title="집">🏠 <b id="sHouse">0</b></span>
-    <span title="식량">🍞 <b id="sFood">0</b></span>
-    <span title="나무">🪵 <b id="sWood">0</b></span>
-    <span title="돌" id="sStoneW">🪨 <b id="sStone">0</b></span>
+    <span title="인구" data-ta>👥 <b id="sPop">2</b><small>/<i id="sCap">2</i></small></span>
+    <span title="집" data-ta>🏠 <b id="sHouse">0</b></span>
+    <span title="식량" data-ta>🍞 <b id="sFood">0</b></span>
+    <span title="나무" data-ta>🪵 <b id="sWood">0</b></span>
+    <span title="돌" id="sStoneW" data-ta>🪨 <b id="sStone">0</b></span>
   </div>
   <div class="spacer"></div>
   <div class="pill timer" id="timerPill"><span>⏳</span><b id="tm">5:00</b></div>
-  <div class="pill faith" id="faithPill" title="신앙: 권능을 쓰는 데 필요해요"><span>🙏</span><div class="bar"><i id="fBar"></i></div><b id="fVal">0</b></div>
-  <button class="pill icon" id="snd" aria-label="소리">🔊</button>
+  <div class="pill faith" id="faithPill" title="신앙: 권능을 쓰는 데 필요해요" data-ta><span>🙏</span><div class="bar"><i id="fBar"></i></div><b id="fVal">0</b></div>
+  <button class="pill icon" id="snd" aria-label="소리" data-ta>🔊</button>
 </header>
 
 <div id="log" aria-live="polite"></div>
 <div id="tip"></div>
 <div id="toast"></div>
-<button class="pill icon" id="zoomReset">⤢ 전체 보기</button>
-<button class="pill icon" id="rotL" aria-label="왼쪽으로 돌리기">⟲</button><button class="pill icon" id="rotR" aria-label="오른쪽으로 돌리기">⟳</button>
-<nav id="tools" aria-label="권능"><div class="row" id="toolRow"></div></nav>
+<button class="pill icon" id="zoomReset" data-t>⤢ 전체 보기</button>
+<button class="pill icon" id="rotL" aria-label="왼쪽으로 돌리기" data-ta>⟲</button><button class="pill icon" id="rotR" aria-label="오른쪽으로 돌리기" data-ta>⟳</button>
+<nav id="tools" aria-label="권능" data-ta><div class="row" id="toolRow"></div></nav>
 
 <div class="ov" id="start">
   <div class="card">
-    <p class="kicker">5분만 · 신 놀이</p>
-    <h1>탁자위의<br><span>마을</span></h1>
-    <p class="lead">탁자 위에 작은 세상이 생겼다.<br>당신은 그것을 내려다보는 <b>신</b>이다.</p>
-    <ul class="how"><li>✋ 집어서 던지고</li><li>🌧️ 비를 내리고</li><li>⚡ 가끔은 화도 내고</li></ul>
+    <p class="kicker" data-t>5분만 · 신 놀이</p>
+    <h1 data-t>탁자위의<br><span>마을</span></h1>
+    <p class="lead" data-t>탁자 위에 작은 세상이 생겼다.<br>당신은 그것을 내려다보는 <b>신</b>이다.</p>
+    <ul class="how"><li data-t>✋ 집어서 던지고</li><li data-t>🌧️ 비를 내리고</li><li data-t>⚡ 가끔은 화도 내고</li></ul>
     <div class="cont hide" id="contInfo"></div>
     <button class="btn" id="go">세상 시작하기</button>
     <div class="startbtns">
-      <button class="btn sub sm hide" id="fresh">새 세상 만들기</button>
-      <button class="btn sub sm hide" id="startShare" data-share>📮 내 탁자 자랑하기</button>
-      <button class="btn sub sm hide" data-gallery>🌍 다른 탁자 구경하기</button>
-      <a class="btn sub sm hide" id="goHome" href="./">🏠 내 탁자로</a>
+      <button class="btn sub sm hide" id="fresh" data-t>새 세상 만들기</button>
+      <button class="btn sub sm hide" id="startShare" data-share data-t>📮 내 탁자 자랑하기</button>
+      <button class="btn sub sm hide" data-gallery data-t>🌍 다른 탁자 구경하기</button>
+      <a class="btn sub sm hide" id="goHome" href="./" data-t>🏠 내 탁자로</a>
     </div>
-    <p class="fine">딱 5분만 지켜봅시다. 아마도.</p>
+    <p class="fine" data-t>딱 5분만 지켜봅시다. 아마도.</p>
+    <div class="langsw" role="group" aria-label="Language / 언어"><button data-lang="ko">한국어</button><button data-lang="en">English</button></div>
   </div>
 </div>
 <div class="ov hide" id="end"><div class="card" id="endCard"></div></div>
-<div id="visitBar" class="hide">👀 <b id="vbName"></b> <button class="vb" id="vbLike">❤️ 좋아요</button> <a class="vb" href="./">내 탁자로</a></div>
+<div id="visitBar" class="hide">👀 <b id="vbName"></b> <button class="vb" id="vbLike" data-t>❤️ 좋아요</button> <a class="vb" href="./" data-t>내 탁자로</a></div>
 <div class="ov hide" id="shareOv"><div class="card">
-  <p class="kicker">탁자 자랑하기</p>
-  <h2 class="ttl">친구를 내 탁자에 초대해요</h2>
-  <label class="field">신의 이름<input id="godName" maxlength="12" placeholder="예: 커피 좋아하는 신" autocomplete="off"></label>
-  <button class="btn" id="shGo">링크 만들기</button>
+  <p class="kicker" data-t>탁자 자랑하기</p>
+  <h2 class="ttl" data-t>친구를 내 탁자에 초대해요</h2>
+  <label class="field"><span data-t>신의 이름</span><input id="godName" maxlength="12" placeholder="예: 커피 좋아하는 신" data-ta autocomplete="off"></label>
+  <button class="btn" id="shGo" data-t>링크 만들기</button>
   <p class="fine" id="shMsg"></p>
-  <button class="linkbtn" id="shClose">닫기</button>
+  <button class="linkbtn" id="shClose" data-t>닫기</button>
 </div></div>
 <div class="ov hide" id="galOv"><div class="card wide">
-  <p class="kicker">다른 탁자 구경하기</p>
-  <div class="tabs"><button data-order="top">발전한 마을</button><button data-order="recent">최근에 자랑한 마을</button></div>
+  <p class="kicker" data-t>다른 탁자 구경하기</p>
+  <div class="tabs"><button data-order="top" data-t>발전한 마을</button><button data-order="recent" data-t>최근에 자랑한 마을</button></div>
   <div class="glist" id="galList"></div>
-  <button class="linkbtn" id="galClose">닫기</button>
+  <button class="linkbtn" id="galClose" data-t>닫기</button>
 </div></div>
-<div class="ov hide" id="memo"><div class="card">
-  📝 할 일<br>1. <s>세상 만들기</s><br>2. 우유 사기<br>3. 5분만 쉬기<br>4. 커피 식기 전에 마시기
+<div class="ov hide" id="memo"><div class="card" data-t>  📝 할 일<br>1. <s>세상 만들기</s><br>2. 우유 사기<br>3. 5분만 쉬기<br>4. 커피 식기 전에 마시기
 </div></div>
 
 <script type="module">
@@ -97,7 +99,7 @@ try {
   for (const f of FILES) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js`; s.onload = ok; s.onerror = () => no(new Error(f)); document.body.appendChild(s); });
 } catch (e) {
   console.error(e);
-  const g = document.querySelector('#go'); g.textContent = '불러오기에 실패했어요 · 새로고침'; g.onclick = () => location.reload();
+  const g = document.querySelector('#go'); g.textContent = (window.tr || String)('불러오기에 실패했어요 · 새로고침'); g.onclick = () => location.reload();
 }
 </script>
 </body>

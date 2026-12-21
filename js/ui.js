@@ -3,9 +3,10 @@
 
 /* ───────── UI ───────── */
 const logEl = $('#log');
-function dayStr() { return `${W.dayNum}일째`; }
+function dayStr() { return K('{n}일째', { n: W.dayNum }); }
 function log(text, kind = '', key = null, cd = 0) {
   if (key) { if (W.logCd[key] && W.clock < W.logCd[key]) return; W.logCd[key] = W.clock + cd; }
+  text = tr(text);
   W.chron.push({ d: dayStr(), text, kind });
   if (!started) return;
   const d = document.createElement('div'); if (kind) d.className = kind;
@@ -15,22 +16,22 @@ function log(text, kind = '', key = null, cd = 0) {
   setTimeout(() => d.remove(), 10500);
 }
 let toastT = 0;
-function toast(html, ms = 1600) { const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+function toast(html, ms = 1600) { html = tr(html); const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 let tipT = 0;
-function tip(text, ms = 4200) { const t = $('#tip'); t.textContent = text; t.classList.add('show'); clearTimeout(tipT); tipT = setTimeout(() => t.classList.remove('show'), ms); }
+function tip(text, ms = 4200) { text = tr(text); const t = $('#tip'); t.textContent = text; t.classList.add('show'); clearTimeout(tipT); tipT = setTimeout(() => t.classList.remove('show'), ms); }
 function discover(id) {
   if (W.found && W.found[id]) return;
   W.found = W.found || {}; W.found[id] = 1;
   const d = DISC.find(x => x[0] === id); if (!d) return;
   const isNew = !found[id];
   found[id] = 1; try { localStorage.setItem('tv_disc_v1', JSON.stringify(found)); } catch (e) {}
-  if (isNew) { setTimeout(() => { toast(`🔍 발견! <b>${d[1]}</b><small>${d[2]} · ${Object.keys(found).length}/${DISC.length}</small>`, 2600); SFX.chime(); }, 300); }
+  if (isNew) { setTimeout(() => { toast(K('🔍 발견! <b>{a}</b><small>{b} · {c}/{d}</small>', { a: d[1], b: d[2], c: Object.keys(found).length, d: DISC.length }), 2600); SFX.chime(); }, 300); }
 }
 function buildTools() {
   const row = $('#toolRow');
   TOOLS.forEach((t, i) => {
     const b = document.createElement('button'); b.className = 'tool' + (t.sep ? ' sep' : ''); b.dataset.id = t.id;
-    b.innerHTML = `<span class="key">${i + 1}</span><span class="ic">${t.ico}</span><span class="nm">${t.name}</span><span class="co">${t.cost ? '🙏' + t.cost + (t.per || '') : '무료'}</span>`;
+    b.innerHTML = `<span class="key">${i + 1}</span><span class="ic">${t.ico}</span><span class="nm">${t.name}</span><span class="co">${t.cost ? '🙏' + t.cost + (t.per || '') : tr('무료')}</span>`;
     b.addEventListener('click', () => selectTool(t.id));
     row.appendChild(b); t.el = b;
   });
@@ -53,14 +54,14 @@ let hudT = 0;
 function updateHud() {
   const alive = W.people.filter(p => !p.gone && !p.falling);
   $('#vName').textContent = V.name;
-  $('#vDay').textContent = `${W.dayNum}일째 ${isNight() ? '🌙' : '☀️'}`;
+  $('#vDay').textContent = `${dayStr()} ${isNight() ? '🌙' : '☀️'}`;
   $('#sPop').textContent = alive.length; $('#sCap').textContent = capacity();
   $('#sHouse').textContent = W.houses.filter(h => h.built).length;
   $('#sFood').textContent = Math.floor(V.food); $('#sWood').textContent = Math.floor(V.wood); $('#sStone').textContent = Math.floor(V.stone);
   $('#sStoneW').style.display = W.level >= 2 || V.stone > 0 ? '' : 'none';
   $('#lvName').textContent = LEVELS[W.level].name; $('#lvNum').textContent = W.level + 1;
   const nd = levelNeeds(W.level + 1);
-  $('#lvNext').innerHTML = nd.length ? nd.map(n => `<span class="${n.have >= n.v ? 'ok' : ''}">${NEEDNAME[n.k]} ${Math.min(n.have, n.v)}/${n.v}</span>`).join('') : '<span class="ok">최고 단계</span>';
+  $('#lvNext').innerHTML = nd.length ? nd.map(n => `<span class="${n.have >= n.v ? 'ok' : ''}">${NEEDNAME[n.k]} ${Math.min(n.have, n.v)}/${n.v}</span>`).join('') : `<span class="ok">${tr('최고 단계')}</span>`;
   const left = Math.max(0, W.limit - W.clock), m = Math.floor(left / 60), s = Math.floor(left % 60);
   $('#tm').textContent = `${m}:${String(s).padStart(2, '0')}`;
   $('#timerPill').classList.toggle('hurry', left < 20 && started && !ended);
@@ -105,5 +106,5 @@ function say(e, text, dur = 2.2, force = false) {
     if (c >= 6) return;
     if (e.bubble && e.bubble.t > .5) return;
   }
-  e.bubble = { text, t: dur, max: dur };
+  e.bubble = { text: tr(text), t: dur, max: dur };
 }

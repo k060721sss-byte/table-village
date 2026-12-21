@@ -96,7 +96,7 @@ function land(e) {
   if (hyp(e.x - m.x, e.y - m.y) < m.r - 3) {
     e.air = false; burst(m.x, m.y, 18, 'debris', () => ({ z: 37, vx: rand(-60, 60), vy: rand(-60, 60), vz: rand(60, 160), g: 500, c: '#5a3520', s: rand(1.5, 3), max: 1 }));
     SFX.splash(); W.st.coffee++; discover('coffee');
-    if (e.kind === 'p') { kill(e, 'coffee'); } else { e.gone = true; log(`${e.kind === 'wolf' ? '늑대' : '양'} 한 마리가 커피에 빠졌다.`); }
+    if (e.kind === 'p') { kill(e, 'coffee'); } else { e.gone = true; log(e.kind === 'wolf' ? '늑대 한 마리가 커피에 빠졌다.' : '양 한 마리가 커피에 빠졌다.'); }
     return;
   }
   if (!e.bounced && Math.abs(e.vz) > 170 && !soft) {
@@ -111,7 +111,7 @@ function land(e) {
   if (soft) return;
   if (e.kind === 'p') {
     if (imp > 560) {
-      if (R() < .22) { e.daze = 4; e.fear = Math.min(1, e.fear + .5); say(e, '살…았다?', 2.5, true); discover('cannon'); log(`<b>${e.name}</b>${batchim(e.name) ? '이' : '가'} 하늘을 날고도 살아남았다. 전설이 되었다.`, 'gold'); }
+      if (R() < .22) { e.daze = 4; e.fear = Math.min(1, e.fear + .5); say(e, '살…았다?', 2.5, true); discover('cannon'); log(K('<b>{n}</b>{n:이/가} 하늘을 날고도 살아남았다. 전설이 되었다.', { n: e.name }), 'gold'); }
       else kill(e, 'impact');
     } else if (imp > 250) { e.daze = 2.4; e.fear = Math.min(1, e.fear + .25); say(e, pick(L.landHard), 2, true); }
     else say(e, pick(L.landOk), 1.8, true);
@@ -126,20 +126,20 @@ function updFalling(e, dt) {
   if (e.fallT > 1.3) {
     e.gone = true; W.st.offtable++; discover('offtable');
     if (e.kind === 'p') kill(e, 'offtable', true);
-    else log(`${e.kind === 'wolf' ? '늑대' : '양'} 한 마리가 탁자 밑으로 떨어졌다.`, '', 'falla', 6);
+    else log(e.kind === 'wolf' ? '늑대 한 마리가 탁자 밑으로 떨어졌다.' : '양 한 마리가 탁자 밑으로 떨어졌다.', '', 'falla', 6);
   }
 }
 
 /* ───────── 죽음 ───────── */
 const DEATH = {
-  fire: n => `<b>${n}</b>${batchim(n) ? '이' : '가'} 불길에 휩싸였다.`,
-  lightning: n => `<b>${n}</b>${batchim(n) ? '이' : '가'} 번개에 맞았다.`,
-  meteor: n => `<b>${n}</b>${batchim(n) ? '은' : '는'} 하늘에서 떨어진 돌을 피하지 못했다.`,
-  wolf: n => `<b>${n}</b>${batchim(n) ? '이' : '가'} 늑대에게 당했다.`,
-  starve: n => `<b>${n}</b>${batchim(n) ? '이' : '가'} 굶주림으로 세상을 떠났다.`,
-  offtable: n => `<b>${n}</b>${batchim(n) ? '이' : '가'} 탁자 밑으로 떨어졌다. 다시는 돌아오지 않았다.`,
-  coffee: n => `<b>${n}</b>${batchim(n) ? '이' : '가'} 커피에 빠졌다. 아직 따뜻했다.`,
-  impact: n => `<b>${n}</b>${batchim(n) ? '은' : '는'} 너무 높이 날았다.`,
+  fire: n => K('<b>{n}</b>{n:이/가} 불길에 휩싸였다.', { n }),
+  lightning: n => K('<b>{n}</b>{n:이/가} 번개에 맞았다.', { n }),
+  meteor: n => K('<b>{n}</b>{n:은/는} 하늘에서 떨어진 돌을 피하지 못했다.', { n }),
+  wolf: n => K('<b>{n}</b>{n:이/가} 늑대에게 당했다.', { n }),
+  starve: n => K('<b>{n}</b>{n:이/가} 굶주림으로 세상을 떠났다.', { n }),
+  offtable: n => K('<b>{n}</b>{n:이/가} 탁자 밑으로 떨어졌다. 다시는 돌아오지 않았다.', { n }),
+  coffee: n => K('<b>{n}</b>{n:이/가} 커피에 빠졌다. 아직 따뜻했다.', { n }),
+  impact: n => K('<b>{n}</b>{n:은/는} 너무 높이 날았다.', { n }),
 };
 function kill(p, cause, silent) {
   if (p.gone && !silent) return;
@@ -491,7 +491,7 @@ function completeSite(s) {
   s.built = true;
   if (s.kind === 'house') {
     W.st.houses++; const n = W.houses.filter(h => h.built).length;
-    log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : `${n}번째 집이 지어졌다.`, 'good', n === 1 ? null : 'house', 8);
+    log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : K('{n}번째 집이 지어졌다.', { n }), 'good', n === 1 ? null : 'house', 8);
     SFX.pop();
   } else if (s.kind === 'field') { log('밭을 일구었다.', '', 'field', 20); }
   else if (s.kind === 'shrine') {
@@ -599,7 +599,7 @@ function planner() {
   if (!V.sites.some(s => W.blds.includes(s)) && pop >= 4) {
     for (const k of Object.keys(WANT)) {
       if (!unlocked(k) || W.blds.filter(b => b.kind === k).length >= WANT[k]()) continue;
-      const s = placeSite(k); if (s) { log(`사람들이 <b>${BUILD[k].name}</b>${batchim(BUILD[k].name) ? '을' : '를'} 짓기 시작했다.`, '', 'start_' + k, 60); break; }
+      const s = placeSite(k); if (s) { log(K('사람들이 <b>{n}</b>{n:을/를} 짓기 시작했다.', { n: BUILD[k].name }), '', 'start_' + k, 60); break; }
     }
   }
   // 집 고치기
@@ -621,9 +621,9 @@ function checkLevel() {
   const need = levelNeeds(nx); if (!need.length || need.some(n => n.have < n.v)) return;
   W.level = nx; const L = LEVELS[nx];
   SFX.fanfare(); W.flash = .35;
-  log(`${V.name}${batchim(V.name) ? '은' : '는'} 이제 <b>${L.name}</b>이다!`, 'gold');
+  log(K('{v}{v:은/는} 이제 <b>{n}</b>이다!', { v: V.name, n: L.name }), 'gold');
   if (L.msg) setTimeout(() => log(L.msg, 'good'), 1600);
-  toast(`🏘️ <b>${L.name}</b>${batchim(L.name) ? '이' : '가'} 되었어요<small>${nx + 1}단계 · ${L.msg || ''}</small>`, 4200);
+  toast(K('🏘️ <b>{n}</b>{n:이/가} 되었어요<small>{k}단계 · {m}</small>', { n: L.name, k: nx + 1, m: L.msg || '' }), 4200);
   for (const p of W.people) if (!p.gone && !p.inside && R() < .5) say(p, pick(['만세!', '우리 마을 최고!', '경사났네!', '잔치하자!']), 2.2);
   if (L.expand) setTimeout(() => growTable(), 2400);
   if (nx === LEVELS.length - 1) discover('kingdom');
@@ -648,7 +648,7 @@ function travelers(dt) {
   const x = side === 0 ? -m : side === 1 ? W.BW + m : rand(20, W.BW - 20), y = side === 2 ? -m : side === 3 ? W.BH + m : rand(20, W.BH - 20);
   const p = newPerson(x, y, false); p.traveler = true; p.love = .2; W.people.push(p);
   say(p, pick(['안녕하세요~', '여기가 그 장터인가요?', '탁자 끝에서 왔어요', '물 좀 주세요…']), 3, true);
-  log(`탁자 끝에서 나그네 <b>${p.name}</b>${batchim(p.name) ? '이' : '가'} 찾아왔다.`, 'good', 'trav', 20); discover('traveler');
+  log(K('탁자 끝에서 나그네 <b>{n}</b>{n:이/가} 찾아왔다.', { n: p.name }), 'good', 'trav', 20); discover('traveler');
   V.food = Math.min(foodCap(), V.food + 4); V.wood += 3;
 }
 function births() {
@@ -660,7 +660,7 @@ function births() {
     const x = h ? h.x : V.cx + rand(-10, 10), y = h ? h.y + 6 : V.cy + 10;
     const b = newPerson(x, y, true); b.home = h; W.people.push(b);
     V.food -= 2; W.st.births++;
-    log(`아기 <b>${b.name}</b>${batchim(b.name) ? '이' : '가'} 태어났다.`, 'good', null);
+    log(K('아기 <b>{n}</b>{n:이/가} 태어났다.', { n: b.name }), 'good', null);
     discover('baby'); SFX.chime();
     burst(x, y, 6, 'heart', () => ({ z: 10, vz: rand(15, 30), vx: rand(-10, 10), max: 1.4, s: 2.2, c: '#ff6b8a' }));
   }

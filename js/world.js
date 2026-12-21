@@ -155,7 +155,9 @@ function uniqueName() {
   const used = new Set(W.people.map(p => p.name));
   const free = NAMES.filter(n => !used.has(n));
   if (free.length) return pick(free);
-  const b = pick(NAMES); let k = 2; while (used.has(b + ' ' + k + '세')) k++; return b + ' ' + k + '세';
+  const b = pick(NAMES), sfx = EN_ON ? ['', '', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'] : null;
+  const nm = k => EN_ON ? b + (sfx[k] || ' ' + k) : b + ' ' + k + '세';
+  let k = 2; while (used.has(nm(k))) k++; return nm(k);
 }
 function newPerson(x, y, child) {
   return { kind: 'p', id: ++uid, name: uniqueName(), x, y, z: 0, vx: 0, vy: 0, vz: 0, task: null, hunger: rand(0, .25), hp: 1, age: child ? 0 : 1,

@@ -7,7 +7,7 @@ const TIPS = [
   '🌧️ 비를 내리면 나무와 곡식이 자라고, 불이 꺼져요.',
   '🙏 신앙은 사람이 많을수록, 당신을 믿을수록 빨리 차요.',
   '⚡ 사랑이든 두려움이든, 믿음은 믿음이에요.',
-  () => `🔍 숨겨진 발견이 ${DISC.length}개 있어요. 탁자 위도 살펴보세요.`,
+  () => K('🔍 숨겨진 발견이 {n}개 있어요. 탁자 위도 살펴보세요.', { n: DISC.length }),
   '🏘️ 왼쪽 위 마을 등급을 누르면 다음 단계 조건이 보여요.',
   '💾 마을은 저장돼요. 다음에 와도 이어서 지켜볼 수 있어요.',
   () => VW < 700 ? '🤏 두 손가락으로 확대·이동·회전할 수 있어요.' : '🖱️ 휠로 확대, 오른쪽 드래그로 이동, Q·E로 회전해요.',
@@ -17,12 +17,12 @@ function startGame() {
   $('#start').classList.add('hide');
   W.lastAct = 0;
   if (window.VISIT) { // 남의 탁자 구경
-    log(`<b>${VISIT.god}</b>의 탁자에 놀러 왔다. 여기서 한 일은 저장되지 않는다.`, 'gold');
+    log(K('<b>{n}</b>의 탁자에 놀러 왔다. 여기서 한 일은 저장되지 않는다.', { n: VISIT.god }), 'gold');
     const ps = W.people.filter(p => !p.gone && p.age >= 1);
     setTimeout(() => { for (let k = 0; k < Math.min(3, ps.length); k++) say(pick(ps), pick(['손님이다!', '어느 하늘에서 오셨어요?', '우리 신님 친구인가 봐', '어서 오세요~']), 2.6, true); }, 900);
     setTimeout(() => tip('👀 남의 탁자예요. 무엇을 해도 주인의 마을은 바뀌지 않아요.', 5200), 2500);
   } else if (W.sessions > 1) { // 이어서 보기
-    log(`신이 다시 탁자 앞에 앉았다. (${W.sessions}번째 방문)`, 'gold');
+    log(K('신이 다시 탁자 앞에 앉았다. ({n}번째 방문)', { n: W.sessions }), 'gold');
     const ps = W.people.filter(p => !p.gone && p.age >= 1);
     setTimeout(() => { for (let k = 0; k < Math.min(3, ps.length); k++) say(pick(ps), pick(['신님이 돌아오셨다!', '오랜만이에요!', '하늘이 다시 밝아졌어', '보고 싶었어요']), 2.6, true); }, 900);
     const tips = TIPS.filter((t, i) => i >= 4);
@@ -30,7 +30,7 @@ function startGame() {
   } else {
     const [a, b] = W.people;
     log('태초에 <b>탁자</b>가 있었다.', '');
-    setTimeout(() => log(`<b>${J(a.name, '과/와')} ${b.name}</b>${batchim(b.name) ? '이' : '가'} 탁자 위에서 눈을 떴다.`, ''), 1200);
+    setTimeout(() => log(K('<b>{a}{a:과/와} {b}</b>{b:이/가} 탁자 위에서 눈을 떴다.', { a: a.name, b: b.name }), ''), 1200);
     setTimeout(() => { say(a, '…여긴 어디지?', 2.5, true); }, 600);
     setTimeout(() => { say(b, '거대한 컵이 있어', 2.5, true); }, 2200);
     TIPS.forEach((t, i) => setTimeout(() => { if (!ended) tip(typeof t === 'function' ? t() : t, 5200); }, 1500 + i * 6500));
@@ -73,50 +73,50 @@ function interview() {
   if (s.offtable) opts.push('탁자 끝에 가면 안 돼요. 거기서 돌아온 사람은 없어요.');
   if (s.seeds > 20) opts.push('자고 일어나면 나무가 생겨 있어요.');
   if (!opts.length) opts.push('신이요? 그런 게 있긴 해요? 저흰 그냥 열심히 살았어요.');
-  return { name: p.name, age: p.age < 1 ? '아기' : '마을 사람', text: pick(opts) };
+  return { name: p.name, age: tr(p.age < 1 ? '아기' : '마을 사람'), text: tr(pick(opts)) };
 }
 function endGame() {
   ended = true; endAct(true); W.cloud.on = false;
-  const [title, sub] = godTitle();
+  const [title, sub] = godTitle().map(tr);
   const s = W.st, iv = interview();
   const big = W.chron.filter(c => c.kind && c.text).slice(-6);
   const nFound = Object.keys(found).length;
   const mins = Math.round(W.clock / 60);
   const card = $('#endCard');
   card.innerHTML = `
-    <p class="kicker">${W.extended ? `벌써 ${mins}분째…` : '5분이 지났습니다'}</p>
-    <p class="god-sub" style="margin:6px 0 0">${V.name}의 사람들은 당신을</p>
-    <p class="god">「${title}」</p>
-    <p class="god-sub">이라 불렀다. ${sub}</p>
+    <p class="kicker">${W.extended ? K('벌써 {n}분째…', { n: mins }) : tr('5분이 지났습니다')}</p>
+    <p class="god-sub" style="margin:6px 0 0">${K('{n}의 사람들은 당신을', { n: V.name })}</p>
+    <p class="god">${qt(title)}</p>
+    <p class="god-sub">${tr('이라 불렀다.')} ${sub}</p>
     <div class="grid">
-      <div><b>${W.people.length}</b><span>지금 인구</span></div>
-      <div><b>${s.maxPop}</b><span>최대 인구</span></div>
-      <div><b>${s.births}</b><span>태어난 아기</span></div>
-      <div><b>${W.houses.filter(h => h.built).length}</b><span>집</span></div>
-      <div><b>${s.deaths}</b><span>떠난 사람</span></div>
-      <div><b>${s.throws}</b><span>던진 횟수</span></div>
+      <div><b>${W.people.length}</b><span>${tr('지금 인구')}</span></div>
+      <div><b>${s.maxPop}</b><span>${tr('최대 인구')}</span></div>
+      <div><b>${s.births}</b><span>${tr('태어난 아기')}</span></div>
+      <div><b>${W.houses.filter(h => h.built).length}</b><span>${tr('집')}</span></div>
+      <div><b>${s.deaths}</b><span>${tr('떠난 사람')}</span></div>
+      <div><b>${s.throws}</b><span>${tr('던진 횟수')}</span></div>
     </div>
-    <p class="sec">마을 등급</p>
-    <p class="lvline"><b>${W.level + 1}단계 · ${LEVELS[W.level].name}</b>${W.level + 1 < LEVELS.length ? ` → 다음은 <b>${LEVELS[W.level + 1].name}</b>` : ''}</p>
+    <p class="sec">${tr('마을 등급')}</p>
+    <p class="lvline"><b>${K('{n}단계', { n: W.level + 1 })} · ${LEVELS[W.level].name}</b>${W.level + 1 < LEVELS.length ? ` → ${K('다음은 <b>{n}</b>', { n: LEVELS[W.level + 1].name })}` : ''}</p>
     ${W.level + 1 < LEVELS.length ? `<div class="lvbar">${levelNeeds(W.level + 1).map(n => `<span class="${n.have >= n.v ? 'ok' : ''}">${NEEDNAME[n.k]} ${Math.min(n.have, n.v)}/${n.v}</span>`).join('')}</div>` : ''}
-    <p class="sec">인구 변화</p><canvas id="popGraph"></canvas>
-    ${big.length ? `<p class="sec">연대기</p><div class="chron">${big.map(c => `<p><em>${c.d}</em>${c.text}</p>`).join('')}</div>` : ''}
-    ${iv ? `<p class="sec">마을 사람 인터뷰</p><p class="quote">"${iv.text}"<small>— ${iv.name} (${iv.age})</small></p>` : ''}
-    <p class="sec">발견 ${nFound}/${DISC.length}</p>
+    <p class="sec">${tr('인구 변화')}</p><canvas id="popGraph"></canvas>
+    ${big.length ? `<p class="sec">${tr('연대기')}</p><div class="chron">${big.map(c => `<p><em>${c.d}</em>${c.text}</p>`).join('')}</div>` : ''}
+    ${iv ? `<p class="sec">${tr('마을 사람 인터뷰')}</p><p class="quote">"${iv.text}"<small>— ${iv.name} (${iv.age})</small></p>` : ''}
+    <p class="sec">${tr('발견')} ${nFound}/${DISC.length}</p>
     <div class="disc">${DISC.map(d => found[d[0]] ? `<span class="got" title="${d[2]}">${d[1]}</span>` : '<span>???</span>').join('')}</div>
     ${window.VISIT ? `<div class="btns">
-      <button class="btn" id="more">5분만 더</button>
-      <a class="btn sub" href="./">🏠 내 탁자로</a>
+      <button class="btn" id="more">${tr('5분만 더')}</button>
+      <a class="btn sub" href="./">${tr('🏠 내 탁자로')}</a>
     </div>
-    <p class="fine">${VISIT.god}의 탁자는 그대로예요. 여기서 한 일은 저장되지 않아요.</p>` : `<div class="btns">
-      <button class="btn" id="more">5분만 더</button>
-      <button class="btn sub" id="bye">오늘은 여기까지</button>
-      <button class="btn sub sm" id="share">📮 자랑하기</button>
-      <button class="btn sub sm" id="copyRes">결과 복사</button>
-      <button class="btn sub sm hide" data-gallery>🌍 구경하기</button>
+    <p class="fine">${K('{n}의 탁자는 그대로예요. 여기서 한 일은 저장되지 않아요.', { n: VISIT.god })}</p>` : `<div class="btns">
+      <button class="btn" id="more">${tr('5분만 더')}</button>
+      <button class="btn sub" id="bye">${tr('오늘은 여기까지')}</button>
+      <button class="btn sub sm" id="share">${tr('📮 자랑하기')}</button>
+      <button class="btn sub sm" id="copyRes">${tr('결과 복사')}</button>
+      <button class="btn sub sm hide" data-gallery>${tr('🌍 구경하기')}</button>
     </div>
-    <p class="fine">마을은 이 브라우저에 저장돼요. 다음에 와도 이어집니다.</p>
-    <button class="linkbtn" id="again">새 세상 만들기</button>`}`;
+    <p class="fine">${tr('마을은 이 브라우저에 저장돼요. 다음에 와도 이어집니다.')}</p>
+    <button class="linkbtn" id="again">${tr('새 세상 만들기')}</button>`}`;
   $('#end').classList.remove('hide');
   SFX.chime();
   // 그래프
@@ -126,16 +126,16 @@ function endGame() {
   gx.beginPath(); hist.forEach((v, i) => { const x = 8 + i / Math.max(1, hist.length - 1) * (gw - 16), y = 52 - v / mx * 42; i ? gx.lineTo(x, y) : gx.moveTo(x, y); });
   gx.strokeStyle = '#ff5a3c'; gx.lineWidth = 2.5; gx.lineJoin = 'round'; gx.stroke();
   gx.lineTo(gw - 8, 52); gx.lineTo(8, 52); gx.fillStyle = 'rgba(255,90,60,.12)'; gx.fill();
-  gx.fillStyle = '#a0896c'; gx.font = '11px Jua, sans-serif'; gx.fillText(`최고 ${mx}명`, 10, 12);
+  gx.fillStyle = '#a0896c'; gx.font = '11px Jua, sans-serif'; gx.fillText(K('최고 {n}명', { n: mx }), 10, 12);
   $('#more').onclick = () => { $('#end').classList.add('hide'); W.limit = W.clock + GAME_LEN; W.extended++; ended = false; log(W.extended > 1 ? '…진짜 5분만 더.' : '5분만 더 지켜보기로 했다.', ''); };
   saveGame(); autoUpload();
   card.querySelectorAll('[data-gallery]').forEach(b => { b.classList.toggle('hide', !SRV); b.onclick = () => openGallery(); });
   if (window.VISIT) return;
   $('#share').onclick = openShare;
   $('#bye').onclick = () => { saveGame(); $('#end').classList.add('hide'); started = false; showStart(); };
-  $('#again').onclick = () => { if (!confirm(`${V.name}${batchim(V.name) ? '은' : '는'} 사라지고 새 세상이 생겨요. 괜찮을까요?`)) return; clearSave(); $('#end').classList.add('hide'); newGame(true); startGame(); };
+  $('#again').onclick = () => { if (!confirm(K('{n}{n:은/는} 사라지고 새 세상이 생겨요. 괜찮을까요?', { n: V.name }))) return; clearSave(); $('#end').classList.add('hide'); newGame(true); startGame(); };
   $('#copyRes').onclick = () => {
-    const t = `🏝️ 탁자위의 마을\n${V.name}의 사람들은 나를 「${title}」이라 불렀다.\n${LEVELS[W.level].name} (${W.level + 1}단계) · 인구 ${W.people.length}명 · 아기 ${s.births}명 · 던진 횟수 ${s.throws}번 · 발견 ${nFound}/${DISC.length}\nhttps://5bunman.kr/table-village/`;
+    const t = K('🏝️ 탁자위의 마을\n{v}의 사람들은 나를 「{t}」이라 불렀다.\n{l} ({k}단계) · 인구 {p}명 · 아기 {b}명 · 던진 횟수 {th}번 · 발견 {f}/{fd}', { v: V.name, t: title, l: LEVELS[W.level].name, k: W.level + 1, p: W.people.length, b: s.births, th: s.throws, f: nFound, fd: DISC.length }) + '\nhttps://5bunman.kr/table-village/';
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 복사했어요')).catch(() => toast('복사가 안 돼요 🥲'));
   };
 }
@@ -151,15 +151,15 @@ function showStart() {
   const ci = $('#contInfo');
   $('#startShare').classList.toggle('hide', !has); $('#goHome').classList.toggle('hide', !window.VISIT);
   if (window.VISIT) {
-    ci.innerHTML = `<b>${VISIT.god}의 탁자</b><span class="lvb">${W.level + 1}단계 · ${LEVELS[W.level].name}</span><br>「${V.name}」 사람 ${W.people.filter(p => !p.gone).length}명 · 집 ${W.houses.filter(h => h.built).length}채 · ${W.dayNum}일째<br><small>놀러 온 손님은 무엇을 해도 주인의 마을이 바뀌지 않아요.</small>`;
-    $('#go').textContent = '놀러 들어가기'; ci.classList.remove('hide'); $('#fresh').classList.add('hide');
+    ci.innerHTML = `<b>${K('{n}의 탁자', { n: VISIT.god })}</b><span class="lvb">${K('{n}단계', { n: W.level + 1 })} · ${LEVELS[W.level].name}</span><br>${qt(V.name)} ${K('사람 {p}명 · 집 {h}채 · {d}일째', { p: W.people.filter(p => !p.gone).length, h: W.houses.filter(h => h.built).length, d: W.dayNum })}<br><small>${tr('놀러 온 손님은 무엇을 해도 주인의 마을이 바뀌지 않아요.')}</small>`;
+    $('#go').textContent = tr('놀러 들어가기'); ci.classList.remove('hide'); $('#fresh').classList.add('hide');
     $('#start').classList.remove('hide'); return;
   }
   if (has) {
     const pop = W.people.filter(p => !p.gone).length, days = W.dayNum;
-    ci.innerHTML = `<b>${V.name}</b><span class="lvb">${W.level + 1}단계 · ${LEVELS[W.level].name}</span><br>사람 ${pop}명 · 집 ${W.houses.filter(h => h.built).length}채 · ${days}일째<br><small>사람들이 당신을 기다리고 있어요.</small>`;
-    $('#go').textContent = '이어서 지켜보기';
-  } else $('#go').textContent = '세상 시작하기';
+    ci.innerHTML = `<b>${V.name}</b><span class="lvb">${K('{n}단계', { n: W.level + 1 })} · ${LEVELS[W.level].name}</span><br>${K('사람 {p}명 · 집 {h}채 · {d}일째', { p: pop, h: W.houses.filter(h => h.built).length, d: days })}<br><small>${tr('사람들이 당신을 기다리고 있어요.')}</small>`;
+    $('#go').textContent = tr('이어서 지켜보기');
+  } else $('#go').textContent = tr('세상 시작하기');
   ci.classList.toggle('hide', !has); $('#fresh').classList.toggle('hide', !has);
   $('#start').classList.remove('hide');
 }
@@ -186,6 +186,22 @@ function frame(now) {
   camApply(); render3D(dt); drawUI();
   requestAnimationFrame(frame);
 }
+/* 화면 글자 번역: data-t는 안쪽 글자, data-ta는 title·aria-label·placeholder */
+function i18nDom() {
+  document.title = tr(document.title);
+  if (!EN_ON) return;
+  document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = tr(el.innerHTML.trim()); });
+  document.querySelectorAll('[data-ta]').forEach(el => ['title', 'aria-label', 'placeholder'].forEach(k => { if (el.hasAttribute(k)) el.setAttribute(k, tr(el.getAttribute(k))); }));
+}
+function langSwitch() {
+  document.querySelectorAll('[data-lang]').forEach(b => {
+    b.classList.toggle('on', b.dataset.lang === LANG);
+    b.onclick = () => { if (b.dataset.lang === LANG) return; if (started) saveGame(); setLang(b.dataset.lang); };
+  });
+  // 언어가 바뀌면 (이 탭이든 다른 탭이든) 새로 불러온다. 게임 중이면 저장부터.
+  document.addEventListener('langchange', () => { if (started && !window.VISIT) saveGame(); location.reload(); });
+}
+i18nDom(); langSwitch();
 buildTools();
 init3D();
 (async () => {
@@ -198,7 +214,7 @@ init3D();
   layout(); showStart(); initShareUI();
 })();
 $('#go').addEventListener('click', () => { auInit(); if (ended) { ended = false; W.limit = W.clock + GAME_LEN; } startGame(); });
-$('#fresh').addEventListener('click', () => { if (!confirm(`${V.name}${batchim(V.name) ? '은' : '는'} 사라지고 새 세상이 생겨요. 괜찮을까요?`)) return; clearSave(); newGame(true); showStart(); });
+$('#fresh').addEventListener('click', () => { if (!confirm(K('{n}{n:은/는} 사라지고 새 세상이 생겨요. 괜찮을까요?', { n: V.name }))) return; clearSave(); newGame(true); showStart(); });
 $('#lvPill').addEventListener('click', () => { $('#lvPill').classList.toggle('open'); SFX.tick(); });
 requestAnimationFrame(frame);
 window.__tv = { toScreen, toWorld, C3, camClamp, camApply, get world3() { return world3; }, THREE, pause: v => { paused = v; }, get W() { return W; }, get V() { return V; }, update, startGame, endGame, doPower, saveGame, snapshot, restore, growTable, checkLevel, shareLink, pack, unpack, uploadMine, openGallery, camTo: o => { camTween = null; Object.assign(C3, o); camClamp(); }, get level() { return W.level; }, set level(v) { W.level = v; }, lightning, bless, selectTool, spend: c => spend(c) };

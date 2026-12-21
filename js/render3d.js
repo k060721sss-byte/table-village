@@ -632,8 +632,8 @@ function drawUI() {
   if (hoverE && !hoverE.gone && hoverE.kind === 'p' && !hoverE.inside && !hoverE.bubble) {
     const e = hoverE, s = toScreen(e.x, e.y, baseY(e) + headH(e));
     const job = e.held ? '하늘을 나는 중' : e.daze > 0 ? '어질어질' : e.kneel > 0 ? '엎드린 중' : TASKNAME[e.task && e.task.type] || '멍때리는 중';
-    const txt = `${e.name}${e.age < 1 ? ' (아기)' : ''} · ${job}`;
-    const sub = `배고픔 ${Math.round(e.hunger * 100)}% · ${e.love > e.fear ? '❤ 신을 사랑함' : e.fear > .4 ? '😨 신을 두려워함' : '🙂 그럭저럭'}`;
+    const txt = `${e.name}${e.age < 1 ? tr(' (아기)') : ''} · ${tr(job)}`;
+    const sub = `${K('배고픔 {n}%', { n: Math.round(e.hunger * 100) })} · ${tr(e.love > e.fear ? '❤ 신을 사랑함' : e.fear > .4 ? '😨 신을 두려워함' : '🙂 그럭저럭')}`;
     const w1 = Math.max(ctx.measureText(txt).width, ctx.measureText(sub).width * .9) + 18;
     ctx.fillStyle = 'rgba(32,24,20,.88)'; rr(s.x - w1 / 2, s.y - 48, w1, 38, 10); ctx.fill();
     ctx.fillStyle = '#ffe9b8'; ctx.fillText(txt, s.x, s.y - 37);

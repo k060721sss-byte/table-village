@@ -2,6 +2,15 @@
 'use strict';
 
 const $ = s => document.querySelector(s);
+/* ───────── 언어 ─────────
+   tr(ko): 사전(EN)에서 찾아 돌려줌 (lang.js). K(ko, {n}): 이름이 들어가는 문장.
+   한국어 원문에 {n:이/가}처럼 조사를 적으면 한국어에선 받침에 맞춰 붙고, 영어에선 사라진다. */
+const EN_ON = window.LANG === 'en';
+function K(s, v = {}) {
+  const t = EN_ON && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+  return t.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, k, pp) => { const w = String(v[k] ?? ''); if (!pp) return w; if (EN_ON) return ''; const [a, b] = pp.split('/'); return batchim(w) ? a : b; });
+}
+const qt = s => EN_ON ? `“${s}”` : `「${s}」`; // 이름 따옴표
 const cv = $('#c'); let ctx = cv.getContext('2d');
 const lc = document.createElement('canvas'), lx = lc.getContext('2d');
 const R = Math.random, rand = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
@@ -115,6 +124,17 @@ const L = {
 };
 const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', hunt: '사냥하는 중', build: '짓는 중', pray: '기도하는 중',
   quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중' };
+
+// 영어일 때 데이터 표를 영어로 바꿔 끼운다 (en.js의 EN_DATA)
+if (EN_ON && window.EN_DATA) {
+  const E = window.EN_DATA;
+  NAMES.splice(0, NAMES.length, ...E.NAMES); VNAMES.splice(0, VNAMES.length, ...E.VNAMES);
+  TOOLS.forEach(t => { const e = E.TOOLS[t.id]; if (e) { t.name = e[0]; t.desc = e[1]; if (e[2]) t.per = e[2]; } });
+  for (const k in BUILD) if (E.BUILD[k]) BUILD[k].name = E.BUILD[k];
+  LEVELS.forEach((l, i) => { const e = E.LEVELS[i]; if (e) { l.name = e[0]; if (e[1]) l.msg = e[1]; } });
+  Object.assign(NEEDNAME, E.NEEDNAME); Object.assign(TASKNAME, E.TASKNAME); Object.assign(L, E.L);
+  DISC.forEach(d => { const e = E.DISC[d[0]]; if (e) { d[1] = e[0]; d[2] = e[1]; } });
+}
 
 /* ───────── 오디오 ───────── */
 const AU = { ctx: null, on: localStorage.getItem('tv_snd') !== '0' };

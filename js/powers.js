@@ -8,7 +8,7 @@ function grab(e) {
   if (e.kind === 'p') {
     say(e, pick(L.held), 2, true); if (R() < .5) SFX.scream();
     e.fear = Math.min(1, e.fear + .1);
-    for (const o of W.people) if (o !== e && !o.gone && hyp(o.x - e.x, o.y - e.y) < 70 && R() < .5) say(o, pick([`${e.name}!!`, '저, 저기!', `${J(e.name, '이/가')} 하늘로!`]), 1.8);
+    for (const o of W.people) if (o !== e && !o.gone && hyp(o.x - e.x, o.y - e.y) < 70 && R() < .5) say(o, pick([`${e.name}!!`, tr('저, 저기!'), K('{n}{n:이/가} 하늘로!', { n: e.name })]), 1.8);
   } else if (e.kind === 'sheep') { say(e, pick(L.sheepHeld), 1.5, true); SFX.baa(); }
   else { say(e, '크르릉', 1.5, true); }
 }
@@ -48,7 +48,7 @@ function doPower(id, w) {
       if (ended) return;
       const p = newPerson(x, y, false); p.love = .45; W.people.push(p);
       say(p, pick(['…여기는?', '안녕하세요?', '제가 누구죠?', '흙 맛이 나']), 2.5, true);
-      log(`<b>${p.name}</b>${batchim(p.name) ? '이' : '가'} 흙에서 빚어졌다.`, 'good');
+      log(K('<b>{n}</b>{n:이/가} 흙에서 빚어졌다.', { n: p.name }), 'good');
       burst(x, y, 10, 'mote', () => ({ z: rand(0, 12), vz: rand(10, 30), vx: rand(-15, 15), max: 1.2, c: '#ffe7a0', s: 1.8 }));
     }, 650);
   }
@@ -103,7 +103,7 @@ function lightning(x, y) {
   const i = tileAt(gx, gy); if (i >= 0 && W.moist[i] < .78) ignite(i, .7);
   let killed = 0;
   for (const p of W.people) if (!p.gone && !p.inside && !p.held && hyp(p.x - gx, p.y - gy) < 10) {
-    if (R() < .13) { p.char = 25; p.daze = 3; say(p, '찌릿…', 2.5, true); discover('survivor'); log(`<b>${p.name}</b>${batchim(p.name) ? '이' : '가'} 번개를 맞고도 살아남았다. 머리가 좀 탔다.`, 'gold'); }
+    if (R() < .13) { p.char = 25; p.daze = 3; say(p, '찌릿…', 2.5, true); discover('survivor'); log(K('<b>{n}</b>{n:이/가} 번개를 맞고도 살아남았다. 머리가 좀 탔다.', { n: p.name }), 'gold'); }
     else { kill(p, 'lightning'); killed++; }
   }
   for (const a of W.animals) if (!a.gone && !a.held && hyp(a.x - gx, a.y - gy) < 10) { a.gone = true; part('ghost', a.x, a.y, { z: 6, vz: 14, max: 1.6, c: '#fff' }); if (a.kind === 'wolf') log('번개가 늑대를 쓰러뜨렸다.', 'good', 'wbolt', 5); }
@@ -135,7 +135,7 @@ function meteorImpact(m) {
   W.rocks = W.rocks.filter(b => !inR(b));
   W.graves = W.graves.filter(b => !inR(b));
   for (const h of W.houses.slice()) if (inR(h)) destroyHouse(h, 'meteor');
-  for (const b of W.blds) if (hyp(b.x - x, b.y - y) < r + BUILD[b.kind].r * .5) { b.gone = true; if (b.built) log(`<b>${BUILD[b.kind].name}</b>${batchim(BUILD[b.kind].name) ? '이' : '가'} 운석에 무너졌다.`, 'big'); }
+  for (const b of W.blds) if (hyp(b.x - x, b.y - y) < r + BUILD[b.kind].r * .5) { b.gone = true; if (b.built) log(K('<b>{n}</b>{n:이/가} 운석에 무너졌다.', { n: BUILD[b.kind].name }), 'big'); }
   W.blds = W.blds.filter(b => !b.gone);
   W.fields = W.fields.filter(f => { if (inR(f)) { f.gone = true; return false; } return true; });
   V.sites = V.sites.filter(s => !s.gone);
