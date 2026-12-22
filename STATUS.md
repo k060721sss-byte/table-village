@@ -119,6 +119,9 @@
 - 서버 설정을 비우면 링크 안에 마을을 압축해 넣는 방식으로 동작(구경하기 버튼 숨김).
 - 테스트로 올린 줄 2개(god='테스트')는 사용자가 지워야 함: `delete from public.tables where god = '테스트';`
 
+## 배포 전에 꼭
+- **`node tools/stamp.js` 를 돌리고 커밋할 것.** 서버가 css·js를 브라우저에 4시간 저장하게 해서, 주소의 `?v=`가 안 바뀌면 다시 온 사람에게 새 화면 + 옛 코드가 섞여 게임이 안 켜진다 (2026-12-22에 실제로 겪음).
+
 ## 테스트 방법
 - `python3 -m http.server 8123`으로 저장소를 띄우고 Playwright로 `http://localhost:8123/` 열기 (`file://`은 모듈 import가 막힘).
 - 크로미움 인자: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. 소프트웨어 렌더라 느림 → 프레임레이트는 판단 불가.
