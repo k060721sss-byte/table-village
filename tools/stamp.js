@@ -5,3 +5,4 @@ for (const f of ['style.css', ...fs.readdirSync(path.join(root, 'js')).sort().ma
 const v = h.digest('hex').slice(0, 8), p = path.join(root, 'index.html'), s = fs.readFileSync(p, 'utf8');
 const o = s.replace(/((?:style\.css|js\/(?:config|lang|en)\.js)\?v=)\w+/g, '$1' + v).replace(/(const VER = ')\w+/, '$1' + v);
 fs.writeFileSync(p, o); console.log(v, o === s ? '그대로' : '바뀜');
+require('./map.js'); // MAP.md 줄 번호도 같이 맞춘다

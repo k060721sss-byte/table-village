@@ -76,6 +76,7 @@
 | `vendor/three.module.min.js` | three.js r160 (CDN 대신 저장소에 넣음, 라이선스 `vendor/three.LICENSE`) |
 | `js/*.js` | 코드 (아래) |
 | `tools/sim.js`, `tools/bot.js` | 속도 재기 (위 '속도') |
+| `MAP.md`, `tools/map.js` | 함수 지도 (`이름:줄`). `stamp.js`가 자동으로 다시 만듦 |
 | `supabase/schema.sql` | 탁자 공유 서버(Supabase) 테이블·함수. 사용자가 SQL 편집기에서 한 번 실행해야 함 |
 | `preview.jpg` | 스크린샷 (1500×650) |
 | `PLAN.md` | 고도화 계획 · 남은 일 |
