@@ -51,7 +51,7 @@
 - 단계마다 새 건물·도구·법·소원·사건·집 모습 중 하나는 꼭 열린다 (`data.js BLD.at`, `NEWS`, `TOOLS.at`).
 - 건물 레벨 상한은 단계로 정해진다 (`lvCap`). 다음 단계 조건은 `GOALS`.
 - **집 모습** (`data.js HOUSES`: [레벨, 이름, 사는 사람]): 움막 1 · 움집 4 · 초가집 9 · 굴뚝집 13 · 기와집 17 · 이층집 21 · 저택 29.
-- **다스리기** (`rule.js`): 부르기 `summon`(빈 땅 누르기), 법 `LAWS`·`proclaim`·`hasLaw`(자리는 14·25단계에 하나씩 늘어남), 해 `pushSun`, 손 그림자 `handPos`, 엎드리기 `bow`·`decree`.
+- **다스리기** (`rule.js`): 부르기 `summon`(빈 땅 누르기), 법 `LAWS`·`proclaim`·`hasLaw`(자리는 14·25단계에 하나씩 늘어남), 해 `pushSun`, 손 그림자 `handPos`(손 도구일 때만), 엎드리기 `bow`·`decree`.
 - 시대가 바뀌면 호칭(`CALLS`)과 소문(`RUMOR`)이 바뀐다.
 - 불타거나 부서진 건물은 레벨이 남고 사람들이 다시 고친다 (`wreck`).
 

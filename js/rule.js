@@ -83,7 +83,7 @@ function sunDone() { count('sun'); discover('sun'); log(T2('영주님이 해를 
 
 /* ───────── 손 그림자 ───────── */
 function handPos() {
-  if (!started || placing || sheet || cardOn) return null; if (W.handAt) return W.handAt;
+  if (!started || placing || sheet || cardOn || tool !== 'hand') return null; if (W.handAt) return W.handAt; // 손을 해제하면 그림자도 없다
   if (!ptr || !ptr.fine || gest || (act && act.type === 'pan' && act.moved)) return null;
   const w = toWorld(ptr.x, ptr.y); return !w.miss && onBoard(w.x, w.y) ? w : null;
 }

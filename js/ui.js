@@ -34,7 +34,7 @@ function buildTools() {
   openTools().forEach((t, i) => {
     const b = document.createElement('button'); b.className = 'tool' + (t.at > 1 && t.at === ST() ? ' new' : ''); b.dataset.id = t.id;
     b.innerHTML = `<span class="key">${i < 10 ? (i + 1) % 10 : ''}</span><span class="ic">${t.ico}</span><span class="nm">${t.name}</span><span class="co">${t.cost ? '👑' + t.cost + (t.per || '') : tr('무료')}</span>`;
-    b.addEventListener('click', () => selectTool(t.id));
+    b.addEventListener('click', e => { selectTool(t.id); if (e.detail) b.blur(); }); // 마우스로 누른 뒤 검은 테두리가 남지 않게
     row.appendChild(b); t.el = b;
   });
   if (tool && !TOOL[tool].el) tool = 'hand';
