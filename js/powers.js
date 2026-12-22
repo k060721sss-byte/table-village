@@ -3,7 +3,7 @@
 
 /* ───────── 명령 ───────── */
 function grab(e) {
-  e.held = true; e.air = false; e.daze = 0; e.kneel = 0; e.inside = false; releaseTask(e);
+  e.held = true; e.air = false; e.daze = 0; e.kneel = 0; e.inside = false; releaseTask(e); if (e.q) qGrab(e);
   e.z = 22; SFX.grab();
   if (e.kind === 'p') {
     say(e, pick(L.held), 2, true); if (R() < .5) SFX.scream();
@@ -18,9 +18,9 @@ function poke(w) {
 }
 function plantSeed(x, y) {
   if (!onBoard(x, y, 6) || !groundOk(x, y)) return;
-  if (W.trees.some(t => hyp(t.x - x, t.y - y) < 10) || W.houses.some(h => hyp(h.x - x, h.y - y) < 16) || W.fields.some(f => Math.abs(f.x - x) < 18 && Math.abs(f.y - y) < 13) || hyp(x - V.cx, y - V.cy) < 24) return;
+  if (W.trees.some(t => hyp(t.x - x, t.y - y) < 10) || allB().some(b => hyp(b.x - x, b.y - y) < bR(b.kind) + 4) || hyp(x - V.cx, y - V.cy) < 24) return;
   if (W.faith < 1) { toast('👑 충성심이 부족해요'); return; }
-  W.faith -= 1; W.st.seeds++;
+  W.faith -= 1; W.st.seeds++; qTool('seed', x, y);
   if (R() < .14 && !W.bushes.some(b => hyp(b.x - x, b.y - y) < 14)) W.bushes.push({ x, y, berries: 1, t: 0 });
   else W.trees.push(newTree(x, y, .08, R() < .3));
   const i = tileAt(x, y); if (i >= 0) { W.moist[i] = Math.min(1, W.moist[i] + .05); }
@@ -29,7 +29,8 @@ function plantSeed(x, y) {
 }
 function doPower(id, w) {
   W.lastAct = W.clock; W.idleWarned = false;
-  if (id === 'bless') return bless(w.x, w.y);
+  if (id === 'bless') { bless(w.x, w.y); qTool('bless', w.x, w.y); return; }
+  if (id === 'party') return party();
   if (id === 'bolt') return lightning(w.x, w.y);
   if (id === 'meteor') { W.meteors.push({ tx: w.x, ty: w.y, x: w.x + 260, y: w.y - 140, z: 520, t: 0, dur: 1.5 }); SFX.whistle(); W.st.meteors++; for (const p of W.people) if (!p.gone && !p.inside) { if (hyp(p.x - w.x, p.y - w.y) < 200 && R() < .5) say(p, pick(['저게 뭐야?!', '하늘이 무너진다!', '도망쳐!!']), 1.6); } return; }
   const x = clamp(w.x, 14, W.BW - 14), y = clamp(w.y, 14, W.BH - 14);
@@ -45,7 +46,6 @@ function doPower(id, w) {
     W.st.humans++; SFX.clay();
     burst(x, y, 16, 'debris', () => ({ vx: rand(-20, 20), vy: rand(-10, 10), vz: rand(30, 90), g: 200, max: .9, c: '#9a6f45', s: rand(1.5, 2.5) }));
     setTimeout(() => {
-      if (ended) return;
       const p = newPerson(x, y, false); p.love = .45; W.people.push(p);
       say(p, pick(['…여기는?', '안녕하세요?', '제가 누구죠?', '흙 맛이 나']), 2.5, true);
       log(K('<b>{n}</b>{n:이/가} 흙에서 빚어졌다.', { n: p.name }), 'good');
@@ -60,16 +60,16 @@ function bless(x, y) {
   W.lightFx = { x, y, r: 120, t: 1.2 };
   let n = 0;
   for (const p of W.people) if (!p.gone && hyp(p.x - x, p.y - y) < r) {
-    n++; p.hp = 1; p.hunger = Math.max(0, p.hunger - .5); p.love = Math.min(1, p.love + .45); p.fear = Math.max(0, p.fear - .15); p.daze = 0; p.char = 0;
+    n++; p.hp = 1; p.love = Math.min(1, p.love + .45); p.fear = Math.max(0, p.fear - .15); p.daze = 0; p.char = 0;
     if (R() < .7) say(p, pick(['따뜻하다…', '영주님 감사합니다!', '몸이 가벼워!', '❤']), 2.2, R() < .4);
     part('heart', p.x, p.y, { z: 14, vz: 25, max: 1.4, s: 2.2, c: '#ff6b8a' });
   }
   for (const t of W.trees) if (hyp(t.x - x, t.y - y) < r) { t.growth = 1; if (t.burning) { t.burning = 0; } }
-  for (const f of W.fields) if (hyp(f.x - x, f.y - y) < r && f.built) f.growth = 1;
+  for (const f of W.fields) if (hyp(f.x - x, f.y - y) < r && f.built) f.pend += incOf(f) * 1.5;
   for (const b of W.bushes) if (hyp(b.x - x, b.y - y) < r) b.berries = 3;
   for (const h of W.houses) if (hyp(h.x - x, h.y - y) < r) { h.burning = false; h.hp = 1; }
   forTiles(x, y, r, (i, d) => { if (W.fire[i] > 0) { W.fire[i] = 0; W.burnt[i] = .6; } W.burnt[i] *= .3; W.moist[i] = Math.min(1, W.moist[i] + .25 * (1 - d / r)); });
-  W.dirty = true;
+  mood(1); W.dirty = true;
   log(n ? '하늘에서 따스한 빛이 내렸다.' : '빈 들판에 따스한 빛이 내렸다.', 'gold', 'bless', 25);
 }
 function forTiles(x, y, r, fn) {
@@ -97,7 +97,7 @@ function lightning(x, y) {
   burst(tx, ty, 14, 'spark', () => ({ vx: rand(-80, 80), vy: rand(-50, 50), vz: rand(30, 120), g: 300, max: .6, c: '#fff6a0', s: 1.5 }));
   const night = isNight();
   if (hitTree) { hitTree.burning = .01; }
-  if (hitHouse) { hitHouse.burning = true; log('번개가 집을 내리쳤다!', 'big'); }
+  if (hitHouse) { hitHouse.burning = true; hitHouse.hp = 1; log('번개가 집을 내리쳤다!', 'big'); }
   const gx = hitHouse ? hitHouse.x : tx, gy = hitHouse ? hitHouse.y : (hitTree ? hitTree.y : ty);
   Object.assign(W.bolts[W.bolts.length - 1], { x: gx, y: gy, h: hitHouse ? 20 : hitTree ? 24 * hitTree.growth : 0 });
   const i = tileAt(gx, gy); if (i >= 0 && W.moist[i] < .78) ignite(i, .7);
@@ -134,25 +134,20 @@ function meteorImpact(m) {
   W.bushes = W.bushes.filter(b => !inR(b));
   W.rocks = W.rocks.filter(b => !inR(b));
   W.graves = W.graves.filter(b => !inR(b));
-  for (const h of W.houses.slice()) if (inR(h)) destroyHouse(h, 'meteor');
-  for (const b of W.blds) if (hyp(b.x - x, b.y - y) < r + BUILD[b.kind].r * .5) { b.gone = true; if (b.built) log(K('<b>{n}</b>{n:이/가} 운석에 무너졌다.', { n: BUILD[b.kind].name }), 'big'); }
-  W.blds = W.blds.filter(b => !b.gone);
-  W.fields = W.fields.filter(f => { if (inR(f)) { f.gone = true; return false; } return true; });
-  V.sites = V.sites.filter(s => !s.gone);
-  if (V.shrine && inR(V.shrine)) { V.shrine.gone = true; if (V.shrine.built) log('영주님 깃발이 쓰러졌다. 다들 못 본 척했다.', 'big'); V.sites = V.sites.filter(s => s !== V.shrine); V.shrine = null; }
+  for (const b of allB()) if (hyp(b.x - x, b.y - y) < r + bR(b.kind) * .5) wreck(b, 'meteor');
   for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + rand(-.3, .3); W.rocks.push(newRock(x + Math.cos(a) * (r + 4), y + Math.sin(a) * (r + 4) * .8)); }
   // 모닥불
   if (hyp(V.cx - x, V.cy - y) < r + 10) {
     const a = Math.atan2(V.cy - y, V.cx - x) || 0;
     let nx = x + Math.cos(a) * (r + 26), ny = y + Math.sin(a) * (r + 26);
     if (!onBoard(nx, ny, 20)) { nx = x - Math.cos(a) * (r + 26); ny = y - Math.sin(a) * (r + 26); }
-    V.cx = clamp(nx, 20, W.BW - 20); V.cy = clamp(ny, 20, W.BH - 20); V.wood = Math.floor(V.wood / 2); V.food = Math.floor(V.food / 2);
+    V.cx = clamp(nx, 20, W.BW - 20); V.cy = clamp(ny, 20, W.BH - 20);
     log('마을의 모닥불이 날아갔다. 사람들은 조금 옆에 다시 불을 피웠다.', '');
   }
   for (const e of [...W.people, ...W.animals]) {
     if (e.gone || e.falling) continue;
     const d = hyp(e.x - x, e.y - y);
-    if (d < r * .8 && !e.held) { if (e.kind === 'p') { if (e.inside) e.inside = false; kill(e, 'meteor'); } else e.gone = true; }
+    if (d < r * .8 && !e.held && !e.q) { if (e.kind === 'p') { if (e.inside) e.inside = false; kill(e, 'meteor'); } else e.gone = true; }
     else if (d < r * 2.4 && !e.held && !e.inside) {
       const dx = (e.x - x) / (d || 1), dy = (e.y - y) / (d || 1), f = 1 - d / (r * 2.4);
       e.air = true; e.vx = dx * (120 + 260 * f); e.vy = dy * (100 + 200 * f); e.vz = 140 + 160 * f; e.z = .1; e.bounced = false; releaseTask(e); e.daze = 0;
@@ -211,21 +206,32 @@ function updCloud(dt) {
   W.dirty = true;
   if (ext) { W.st.ext += ext; if (W.st.ext >= 10) { if (!(W.found && W.found.fireman)) log('비가 불길을 잠재웠다.', 'good'); discover('fireman'); } }
   for (const t of W.trees) if (hyp(t.x - c.x, t.y - c.y) < r) { if (t.burning > 0 && R() < dt * 2) t.burning = 0; if (t.growth < 1) t.growth = Math.min(1, t.growth + dt * .12 * str); }
-  for (const f of W.fields) if (f.built && hyp(f.x - c.x, f.y - c.y) < r + 10) f.growth = Math.min(1, f.growth + dt * .09 * str);
+  for (const f of W.fields) if (f.built && hyp(f.x - c.x, f.y - c.y) < r + 10) { f.pend += incOf(f) / 60 * dt * 14 * str; qTool('rain', f.x, f.y, dt); }
   for (const h of W.houses) if (h.burning && hyp(h.x - c.x, h.y - c.y) < r + 6 && R() < dt * 2.5) { h.burning = false; log('비가 집의 불을 껐다.', 'good', 'hext', 8); }
   for (const p of W.people) if (!p.gone && !p.inside && hyp(p.x - c.x, p.y - c.y) < r && R() < dt * .5) { say(p, pick(L.rain), 1.6); p.love = Math.min(1, p.love + .03); }
 }
 
+/* ───────── 잔치 ───────── */
+const PARTY_CD = 10 * 60000;
+function party() {
+  const g = W.g, left = g.partyAt + PARTY_CD - nowMs();
+  if (left > 0) { W.faith = Math.min(maxFaith(), W.faith + TOOL.party.cost); toast(K2('🎉 아직 치우는 중이에요<small>{t} 뒤에 다시</small>', '🎉 Still cleaning up<small>again in {t}</small>', { t: dur(left) }), 1500); return; }
+  const min = hasBld('band') ? 3 : 1.5; g.partyAt = nowMs(); count('party'); buff('party', 3, min, '🎉'); econT = 0;
+  W.dance = Math.min(60, min * 60 * .5); mood(6); discover('party'); SFX.fanfare(); fireworks(6);
+  for (const p of W.people) { if (p.inside) { p.inside = false; if (p.home) { p.x = p.home.x; p.y = p.home.y + 8; } } p.love = Math.min(1, p.love + .2); }
+  log(T2('영주님이 <b>잔치</b>를 여셨다! 세금이 세 배로 걷힌다.', 'The lord threw a <b>feast</b>! Taxes are tripled.'), 'gold');
+}
+
 /* ───────── 업데이트 ───────── */
-let fireAcc = 0, birdT = 3;
+let fireAcc = 0, birdT = 3, breedT = 0, spreadT = 0, sampleT = 0, musT = 1, musI = 0;
 function update(dt) {
   W.time += dt; W.clock += dt;
   const dn = Math.floor((W.time - DAY * .06) / DAY) + 1;
-  if (dn > W.dayNum) { W.dayNum = dn; log(pick(['아침이 밝았다.', '새 아침이 밝았다.', '해가 떴다.']), '', null); }
-  W.flash = Math.max(0, W.flash - dt * 2.2); W.shake = Math.max(0, W.shake - dt * 30);
+  if (dn > W.dayNum) W.dayNum = dn;
+  W.flash = Math.max(0, W.flash - dt * 2.2); W.shake = Math.max(0, W.shake - dt * 30); W.dance = Math.max(0, W.dance - dt);
   if (W.lightFx) { W.lightFx.t -= dt; if (W.lightFx.t <= 0) W.lightFx = null; }
   updCloud(dt);
-  fireAcc += dt; while (fireAcc >= .1) { fireTick(.1); fireAcc -= .1; }
+  fireAcc += dt; while (fireAcc >= .1) { if (W.fireCount || W.dirty || R() < .3) fireTick(.1); fireAcc -= .1; }
   if (AU.fire) AU.fire.gain.value = Math.min(.35, W.fireCount * .012);
   if (W.fireCount && R() < Math.min(.5, W.fireCount * .02)) SFX.crackle();
   updWorldObjs(dt);
@@ -233,49 +239,58 @@ function update(dt) {
   for (const a of W.animals) if (!a.gone) updateAnimal(a, dt);
   W.people = W.people.filter(p => !p.gone);
   W.animals = W.animals.filter(a => !a.gone);
-  planT -= dt; if (planT <= 0) { planT = 1.5; planner(); }
-  lvlT -= dt; if (lvlT <= 0) { lvlT = 2; checkLevel(); }
-  travelers(dt);
-  if (hasBld('bell')) { const ph = phase(); if (W.bellDay !== W.dayNum && ph > .07 && ph < .2) { W.bellDay = W.dayNum; SFX.bell(); log('종탑에서 아침 종이 울렸다.', '', 'bellLog', 140); for (const p of W.people) if (!p.gone && R() < .3) p.love = Math.min(1, p.love + .1); } }
-  birthT -= dt; if (birthT <= 0) { birthT = 1; births(); }
+  homeT -= dt; if (homeT <= 0) { homeT = 2; housing(); }
+  if (!window.VISIT) { updEcon(dt); updQuests(dt); updEvent(dt); updCards(dt); births(dt); travelers(dt); hintTick(dt); }
+  else if (W.ev) updEvent(dt);
+  if (hasBld('bell')) { const ph = phase(); if (W.bellDay !== W.dayNum && ph > .05 && ph < .2) {
+    W.bellDay = W.dayNum; SFX.bell(); for (const p of W.people) if (!p.gone && R() < .3) p.love = Math.min(1, p.love + .1);
+    if (!window.VISIT) { sweepAll(300, 60); }
+  } }
   breedT -= dt; if (breedT <= 0) {
-    breedT = 9; const sh = W.animals.filter(a => a.kind === 'sheep' && !a.air && !a.held);
-    if (sh.length >= 2 && sh.length < 20 && R() < .35) { const s = pick(sh); if (groundOk(s.x, s.y)) { const l = newAnimal('sheep', s.x + rand(-6, 6), s.y + rand(-4, 4)); l.lamb = 1; W.animals.push(l); } }
+    breedT = 9; const sh = W.animals.filter(a => a.kind === 'sheep' && !a.air && !a.held && !a.q), rn = W.blds.find(b => b.kind === 'ranch' && b.built);
+    if (sh.length < 12 && R() < .5) { const s = sh.length >= 2 ? pick(sh) : rn || (sh.length ? sh[0] : { x: V.cx + rand(-120, 120), y: V.cy + rand(-70, 70) }); if (onBoard(s.x, s.y, 12) && groundOk(s.x, s.y)) { const l = newAnimal('sheep', s.x + rand(-6, 6), s.y + rand(-4, 4) + (s === rn ? 20 : 0)); l.lamb = 1; W.animals.push(l); } }
+    if (rn) for (const s of sh.slice(0, 5)) if (hyp(s.x - rn.x, s.y - rn.y) > 60) { s.tx = rn.x + rand(-24, 24); s.ty = rn.y + rand(12, 26); s.t = 14; } // 목장으로 모인다
   }
   for (const a of W.animals) if (a.lamb) a.lamb = Math.max(0, a.lamb - dt / 40);
   spreadT -= dt; if (spreadT <= 0) {
-    spreadT = 2.5;
-    if (W.trees.length < W.n * .085) {
+    spreadT = 1.8;
+    if (W.trees.length < W.n * .075) {
       const m = W.trees.filter(t => t.growth > .9 && !t.burning && !t.charred);
-      if (m.length) { const t = pick(m), a = rand(0, TAU), r = rand(12, 30), x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r, i = tileAt(x, y);
-        if (i >= 0 && W.moist[i] > .48 && groundOk(x, y) && (W.type[i] === 0 || W.type[i] === 4) && W.burnt[i] < .2 && hyp(x - V.cx, y - V.cy) > 60
-          && !W.trees.some(o => hyp(o.x - x, o.y - y) < 10) && !W.houses.some(h => hyp(h.x - x, h.y - y) < 18) && !W.fields.some(f => hyp(f.x - x, f.y - y) < 22) && !W.bushes.some(b => hyp(b.x - x, b.y - y) < 10))
-          W.trees.push(newTree(x, y, .05, t.pine)); }
+      const t = m.length ? pick(m) : { x: rand(20, W.BW - 20), y: rand(20, W.BH - 20), pine: R() < .3 }, a = rand(0, TAU), r = rand(12, 30), x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r, i = tileAt(x, y);
+      if (i >= 0 && W.moist[i] > .35 && groundOk(x, y) && (W.type[i] === 0 || W.type[i] === 4) && W.burnt[i] < .2 && hyp(x - V.cx, y - V.cy) > 60
+        && !W.trees.some(o => hyp(o.x - x, o.y - y) < 10) && !allB().some(b => hyp(b.x - x, b.y - y) < bR(b.kind) + 7) && !W.bushes.some(b => hyp(b.x - x, b.y - y) < 10))
+        W.trees.push(newTree(x, y, .05, t.pine));
     }
   }
   updMeteors(dt); updParts(dt);
   // 충성심
-  let gain = 1.1, pr = 0;
-  for (const p of W.people) { gain += .1 + .22 * (p.love + p.fear); if (p.praying) pr++; }
-  gain += pr * .7;
-  if (hasBld('bell')) gain += .8;
-  if (hasBld('statue')) gain *= 1.2;
+  let gain = 1.4, pr = 0;
+  for (const p of W.people) { gain += .04 + .08 * (p.love + p.fear); if (p.praying) pr++; }
+  gain += pr * .5; const sh = shrineB(); if (sh) gain += 1 + sh.lv * .08; if (hasBld('statue')) gain *= 1.2;
   W.faith = Math.min(maxFaith(), W.faith + gain * dt);
-  const pop = W.people.filter(p => !p.falling).length;
-  W.st.maxPop = Math.max(W.st.maxPop, pop);
-  if (pop >= 20) discover('pop20');
-  sampleT -= dt; if (sampleT <= 0) { sampleT = 5; W.popHist.push(pop); }
-  // 방관
-  if (!W.idleWarned && W.clock - W.lastAct > 45 && pop > 0 && !W.cloud.on) {
-    W.idleWarned = true; discover('idle');
-    log('사람들이 영주님이 계시긴 한지 의심하기 시작했다.', '');
-    for (const p of W.people) { p.love *= .6; p.fear *= .6; if (R() < .4) say(p, pick(['영주님은 어디 계시지?', '요즘 조용하네', '영주 같은 건 없나 봐']), 2.4); }
+  const pop = popNow(); W.st.maxPop = Math.max(W.st.maxPop, pop); if (pop >= 20) discover('pop20');
+  sampleT -= dt; if (sampleT <= 0) { sampleT = 20; W.popHist.push(pop); }
+  if (!W.idleWarned && W.clock - W.lastAct > 60 && !W.cloud.on) {
+    W.idleWarned = true; discover('idle'); log('사람들이 영주님이 계시긴 한지 의심하기 시작했다.', '');
+    for (const p of W.people) if (R() < .4) say(p, pick(['영주님은 어디 계시지?', '요즘 조용하네', '영주 같은 건 없나 봐']), 2.4);
   }
   for (const s of W.shadows) { s.x += s.v * dt; if (s.x - s.r > W.BW + W.M) { s.x = -W.M - s.r; s.y = rand(0, W.BH); } }
-  // 소리
+  seasonFx(dt);
+  // 소리: 새·귀뚜라미, 오르골처럼 드문드문 울리는 가락
   birdT -= dt;
-  if (birdT <= 0) { birdT = rand(2, 6); if (isNight()) { if (R() < .7) SFX.cricket(); } else if (R() < .6) SFX.bird(); }
+  if (birdT <= 0) { birdT = rand(3, 8); if (isNight()) { if (R() < .7) SFX.cricket(); } else if (R() < .6) SFX.bird(); }
+  musT -= dt;
+  if (musT <= 0) {
+    const sc = isNight() ? [262, 311, 349, 392, 466, 523] : [294, 330, 392, 440, 494, 587, 659], fast = W.dance > 0 ? .22 : .42;
+    musI = clamp(musI + ((R() * 5) | 0) - 2, 0, sc.length - 1); if (R() < .8) SFX.note(sc[musI] * (R() < .2 ? 2 : 1), W.dance > 0 ? .045 : .02); if (R() < .14) SFX.note(sc[0] / 2, .025);
+    musT = pick([1, 1, 2, 1, 3]) * fast; if (R() < .05 && W.dance <= 0) musT = rand(4, 9);
+  }
   W.redrawT -= dt;
   if (W.dirty && W.redrawT <= 0) { renderTerrain(); W.redrawT = W.fireCount || W.cloud.a > .05 || W.meteors.length ? .25 : 1.2; }
-  if (W.clock >= W.limit && !ended) endGame();
+}
+// 계절마다 날리는 것
+function seasonFx(dt) {
+  const id = season().id, n = { spring: 5, summer: 0, autumn: 4, winter: 16 }[id]; if (!n || R() > dt * n) return;
+  const c = { spring: ['#ffd0e0', '#ffb8d0'], autumn: ['#d8702c', '#e8a040', '#b84a28'], winter: ['#ffffff'] }[id];
+  part(id === 'winter' ? 'snow' : 'petal', rand(0, W.BW), rand(0, W.BH), { z: rand(120, 190), vz: id === 'winter' ? rand(-24, -14) : rand(-20, -12), vx: rand(4, 14), vy: rand(-3, 5), max: 11, c: pick(c), s: id === 'winter' ? 1.5 : 1.8 });
 }

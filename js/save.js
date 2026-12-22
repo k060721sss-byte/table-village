@@ -13,28 +13,39 @@ function snapshot() {
   for (const [k, [lo, hi]] of Object.entries(TILE_ENC)) tiles[k] = b64(Uint8Array.from(w[k], v => clamp(Math.round((v - lo) / (hi - lo) * 255), 0, 255)));
   tiles.hgt = b64(new Uint8Array(Uint16Array.from(w.hgt, v => clamp(Math.round(v * 65535), 0, 65535)).buffer));
   const houses = w.houses.filter(h => !h.gone);
-  const site = s => ({ x: r1(s.x), y: r1(s.y), b: s.built ? 1 : 0, p: r2(s.progress), wi: s.woodIn, si: s.stoneIn || 0, ask: s.ask ? 1 : 0 });
+  const site = s => { const o = { x: r1(s.x), y: r1(s.y), b: s.built ? 1 : 0, lv: s.lv, pe: Math.round(s.pend) }; if (!s.built) Object.assign(o, { t0: Math.round(s.t0), t1: Math.round(s.t1), ln: Math.round(s.len), ct: Math.round(s.cut || 0), fx: s.fix ? 1 : 0 }); return o; };
   return {
-    v: 1, GW: w.GW, GH: w.GH, seed: w.seed, ox: w.ox, oy: w.oy, wT: w.wT, sT: w.sT, hT: w.hT, tiles,
+    v: 2, GW: w.GW, GH: w.GH, seed: w.seed, ox: w.ox, oy: w.oy, wT: w.wT, sT: w.sT, hT: w.hT, tiles,
     time: r1(w.time), dayNum: w.dayNum, faith: r1(w.faith), level: w.level, lakeTiles: w.lakeTiles, rock0: w.rock0, bellDay: w.bellDay || 0,
     total: Math.round(w.total + w.clock - (w.savedClock || 0)), sessions: w.sessions, created: w.created, saved: Date.now(),
     st: w.st, chron: w.chron.slice(-80), popHist: w.popHist.slice(-300),
-    V: { name: V.name, cx: r1(V.cx), cy: r1(V.cy), wood: Math.floor(V.wood), food: Math.floor(V.food), stone: Math.floor(V.stone), known: V.known || {} },
+    g: Object.assign({}, w.g, { coin: Math.floor(w.g.coin), mood: r1(w.g.mood), gift: Math.round(w.g.gift) }), found: w.found || {},
+    V: { name: V.name, cx: r1(V.cx), cy: r1(V.cy) },
     trees: w.trees.map(t => [r1(t.x), r1(t.y), r2(t.growth), t.pine ? 1 : 0, t.charred ? 1 : 0]),
     bushes: w.bushes.map(b => [r1(b.x), r1(b.y), b.berries]),
     rocks: w.rocks.map(r => [r1(r.x), r1(r.y), r1(r.s)]),
-    fields: w.fields.filter(f => !f.gone).map(f => Object.assign(site(f), { g: r2(f.growth) })),
-    houses: houses.map(h => Object.assign(site(h), { roof: h.roof, tier: h.tier || 0, upg: h.upg ? 1 : 0, hp: r2(h.hp) })),
+    fields: w.fields.map(site),
+    houses: houses.map(h => Object.assign(site(h), { roof: h.roof })),
     blds: w.blds.filter(b => !b.gone).map(b => Object.assign(site(b), { k: b.kind, rot: r2(b.rot || 0) })),
-    shrine: V.shrine && !V.shrine.gone ? site(V.shrine) : null,
-    people: w.people.filter(p => !p.gone && !p.falling).map(p => ({
-      n: p.name, x: r1(clamp(p.x, -40, w.BW + 40)), y: r1(clamp(p.y, -40, w.BH + 40)), a: r2(p.age), h: r2(p.hunger), hp: r2(p.hp), l: r2(p.love), f: r2(p.fear),
+    people: w.people.filter(p => !p.gone && !p.falling && !p.thief && !p.expel).map(p => ({
+      n: p.name, x: r1(clamp(p.x, -40, w.BW + 40)), y: r1(clamp(p.y, -40, w.BH + 40)), a: r2(p.age), hp: r2(p.hp), l: r2(p.love), f: r2(p.fear),
       t: p.tunic, hr: p.hair, s: p.skin, home: houses.indexOf(p.home), c: p.char > 0 ? 1 : 0, tr: p.traveler ? 1 : 0 })),
-    animals: w.animals.filter(a => !a.gone && !a.falling && a.kind === 'sheep').map(a => [r1(clamp(a.x, 0, w.BW)), r1(clamp(a.y, 0, w.BH)), r2(a.lamb || 0)]),
+    animals: w.animals.filter(a => !a.gone && !a.falling && !a.q && a.kind === 'sheep').map(a => [r1(clamp(a.x, 0, w.BW)), r1(clamp(a.y, 0, w.BH)), r2(a.lamb || 0)]),
   };
 }
 
+/* 예전 마을(v1: 8단계, 나무·돌·식량)을 지금 방식으로 옮긴다. 마을 모습은 그대로 두고 단계만 비슷한 자리로 */
+function fromV1(d) {
+  const lv = d.level || 0, st = [1, 3, 6, 10, 13, 16, 17, 18][Math.min(7, lv)], g = newG(), done = s => s && s.b, sh = d.shrine ? [Object.assign({ k: 'shrine' }, d.shrine)] : [];
+  const o = Object.assign({}, d, { v: 2, level: st - 1, g });
+  if (lv >= 3) g.done.exp1 = 1; if (lv >= 5) g.done.exp2 = 1; if (lv >= 6) g.done.exp3 = 1;
+  const cap = (l, k) => l.filter(done).slice(0, BLD[k].max(MAX_ST)).map(s => ({ x: s.x, y: s.y, b: 1, lv: Math.max(1, lvCap(k, st) - 2), roof: s.roof }));
+  o.houses = cap(d.houses, 'house'); o.fields = cap(d.fields, 'field');
+  o.blds = [...(d.blds || []), ...sh].filter(b => done(b) && BLD[b.k]).map(b => ({ x: b.x, y: b.y, b: 1, k: b.k, rot: b.rot, lv: Math.max(1, Math.min(8, lvCap(b.k, st) - 2)) }));
+  g.coin = Math.round(Q(st) * 6 + 60); g.seen = d.saved || nowMs(); g.hist = { 1: d.created || nowMs(), [st]: nowMs() }; g.moved = 1; return o;
+}
 function restore(d) {
+  if (d.v === 1) d = fromV1(d);
   const w = W = baseWorld(d.GW, d.GH);
   Object.assign(w, { seed: d.seed, ox: d.ox, oy: d.oy, wT: d.wT, sT: d.sT, hT: d.hT, time: d.time, dayNum: d.dayNum, faith: d.faith, level: d.level || 0,
     lakeTiles: d.lakeTiles || 0, rock0: d.rock0, bellDay: d.bellDay, total: d.total || 0, sessions: (d.sessions || 1) + 1, created: d.created || Date.now(),
@@ -43,23 +54,16 @@ function restore(d) {
   for (const [k, [lo, hi]] of Object.entries(TILE_ENC)) if (d.tiles[k]) { const u = unb64(d.tiles[k]); for (let i = 0; i < w.n; i++) w[k][i] = lo + u[i] / 255 * (hi - lo); }
   const hb = unb64(d.tiles.hgt), h16 = new Uint16Array(hb.buffer, hb.byteOffset, hb.byteLength / 2);
   for (let i = 0; i < w.n; i++) w.hgt[i] = h16[i] / 65535;
-  V = Object.assign({ sites: [], shrine: null, known: {}, cool: {} }, d.V); V.cool = {};
-  const site = (s, kind, extra) => {
-    const B = BUILD[kind];
-    const o = Object.assign({ kind, x: s.x, y: s.y, built: !!s.b, progress: s.p, woodIn: s.wi, woodNeed: B.wood, stoneIn: s.si || 0, stoneNeed: B.stone, buildTime: B.time, gone: false, res: null }, extra);
-    if (!o.built) { V.sites.push(o); if (s.ask) { o.ask = true; o.askT = 0; o.askAge = 0; } }
-    return o;
-  };
+  V = { name: d.V.name, cx: d.V.cx, cy: d.V.cy }; w.found = d.found || {};
+  const base = newG(); w.g = Object.assign(base, d.g || {}, { tot: Object.assign(base.tot, d.g && d.g.tot) });
+  const site = (s, kind, o) => newB(kind, s.x, s.y, s.lv || 1, Object.assign({ built: !!s.b, pend: s.pe || 0, t0: s.t0 || 0, t1: s.t1 || 0, len: s.ln || 0, cut: s.ct || 0, fix: !!s.fx }, o));
   w.trees = d.trees.map(([x, y, g, pine, ch]) => { const t = newTree(x, y, g, !!pine); t.charred = !!ch; return t; });
   w.bushes = d.bushes.map(([x, y, b]) => ({ x, y, berries: b, t: 0 }));
   w.rocks = d.rocks.map(([x, y, s]) => { const r = newRock(x, y); r.s = s; return r; });
-  w.fields = d.fields.map(f => site(f, 'field', { growth: f.g }));
-  w.houses = d.houses.map(h => { const o = site(h, 'house', { roof: h.roof, tier: h.tier || 0, hp: h.hp || 1, burning: false }); if (h.upg) { const kn = V.known.upgrade; V.known.upgrade = false; startUpgrade(o); V.known.upgrade = kn; if (h.ask) Object.assign(o, { ask: true, askT: 0, askAge: 0 }); } return o; });
-  w.blds = (d.blds || []).map(b => site(b, b.k, { rot: b.rot || 0 }));
-  if (d.shrine) V.shrine = site(d.shrine, 'shrine');
+  d.fields.forEach(f => site(f, 'field')); d.houses.forEach(h => site(h, 'house', { roof: h.roof })); (d.blds || []).forEach(b => BLD[b.k] && site(b, b.k, { rot: b.rot || 0 }));
   w.people = d.people.map(q => {
     const p = newPerson(q.x, q.y, q.a < 1);
-    Object.assign(p, { name: q.n, age: q.a, hunger: q.h, hp: q.hp, love: q.l, fear: q.f, tunic: q.t, hair: q.hr, skin: q.s, char: q.c ? 10 : 0, traveler: !!q.tr, born: 0 });
+    Object.assign(p, { name: q.n, age: q.a, hp: q.hp, love: q.l, fear: q.f, tunic: q.t, hair: q.hr, skin: q.s, char: q.c ? 10 : 0, traveler: !!q.tr, born: 0 });
     p.home = q.home >= 0 ? w.houses[q.home] || null : null;
     return p;
   });
@@ -68,12 +72,12 @@ function restore(d) {
 }
 
 function saveGame() {
-  if (!W || !started || window.VISIT) return false;
+  if (!W || !started || window.VISIT || W.wiped) return false;
   try { const d = snapshot(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); W.total = d.total; W.savedClock = W.clock; return true; }
   catch (e) { console.warn('저장 실패', e); return false; }
 }
 function loadSave() {
-  try { const s = localStorage.getItem(SAVE_KEY); if (!s) return null; const d = JSON.parse(s); return d && d.v === 1 ? d : null; }
+  try { const s = localStorage.getItem(SAVE_KEY); if (!s) return null; const d = JSON.parse(s); return d && (d.v === 1 || d.v === 2) ? d : null; }
   catch (e) { return null; }
 }
 // HUD 💾: 저장하고 5분만 홈으로
@@ -83,7 +87,7 @@ function saveAndExit() {
   if (ok) setTimeout(() => { location.href = '/'; }, 900);
 }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
-let saveT = 20;
-function autosave(dt) { saveT -= dt; if (saveT <= 0) { saveT = 20; saveGame(); } }
+let saveT = 15;
+function autosave(dt) { saveT -= dt; if (saveT <= 0) { saveT = 15; saveGame(); } }
 addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 addEventListener('pagehide', () => saveGame());

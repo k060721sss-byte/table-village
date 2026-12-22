@@ -33,8 +33,8 @@ function baseWorld(GW, GH) {
     GW, GH, n, BW: GW * TS, BH: GH * TS, M: 64, seed: 0, ox: 0, oy: 0,
     trees: [], bushes: [], houses: [], fields: [], blds: [], people: [], animals: [], rocks: [], parts: [], bolts: [], meteors: [], graves: [], tufts: [],
     cloud: { x: 0, y: 0, tx: 0, ty: 0, on: false, a: 0 }, shadows: [],
-    time: DAY * .07, clock: 0, limit: GAME_LEN, extended: 0, fireCount: 0, dirty: true, redrawT: 0, flash: 0, shake: 0,
-    chron: [], popHist: [], faith: 80, lastAct: 0, idleWarned: false, dayNum: 1, lakeTiles: 0, level: 0, sessions: 1, total: 0, created: Date.now(),
+    time: DAY * .07, clock: 0, fireCount: 0, dirty: true, redrawT: 0, flash: 0, shake: 0,
+    chron: [], popHist: [], g: newG(), quests: [], ev: null, dance: 0, faith: 80, lastAct: 0, idleWarned: false, dayNum: 1, lakeTiles: 0, level: 0, sessions: 1, total: 0, created: Date.now(),
     st: { births: 0, deaths: 0, maxPop: 2, houses: 0, throws: 0, bolts: 0, meteors: 0, blesses: 0, rain: 0, seeds: 0, sheep: 0, wolves: 0, humans: 0, ext: 0, kills: 0, offtable: 0, coffee: 0, cause: {} },
     logCd: {},
   }, newArrays(n));
@@ -63,7 +63,7 @@ function genWorld() {
     if (s < bs) { bs = s; best = i; }
   }
   const cx = ((best % GW) + .5) * TS, cy = (((best / GW) | 0) + .5) * TS;
-  V = { name: pick(VNAMES), cx, cy, wood: 0, food: 8, stone: 0, sites: [], shrine: null, known: {}, cool: {} };
+  V = { name: pick(VNAMES), cx, cy };
   populate(() => true, portrait ? 10 : 15);
   // 처음 두 사람
   w.people.push(newPerson(cx - 14, cy + 8, false));
@@ -128,8 +128,7 @@ function expandBoard(ax, ay) {
   finishTiles(o, isNew);
   const seen = new Set();
   const mv = e => { if (!e || seen.has(e)) return; seen.add(e); e.x += dx; e.y += dy; if (e.tx !== undefined) { e.tx += dx; e.ty += dy; } if (e.sleepSpot) e.sleepSpot = null; };
-  for (const arr of [o.trees, o.bushes, o.houses, o.fields, o.blds, o.rocks, o.people, o.animals, o.graves, V.sites]) arr.forEach(mv);
-  mv(V.shrine);
+  for (const arr of [o.trees, o.bushes, o.houses, o.fields, o.blds, o.rocks, o.people, o.animals, o.graves]) arr.forEach(mv);
   for (const p of o.people) { releaseTask(p); }
   V.cx += dx; V.cy += dy; o.cloud.x += dx; o.cloud.y += dy; o.cloud.tx += dx; o.cloud.ty += dy;
   o.parts = []; o.bolts = []; o.meteors = [];
@@ -160,18 +159,18 @@ function uniqueName() {
   let k = 2; while (used.has(nm(k))) k++; return nm(k);
 }
 function newPerson(x, y, child) {
-  return { kind: 'p', id: ++uid, name: uniqueName(), x, y, z: 0, vx: 0, vy: 0, vz: 0, task: null, hunger: rand(0, .25), hp: 1, age: child ? 0 : 1,
-    love: .15, fear: .1, carry: null, home: null, face: 1, walk: 0, bubble: null, daze: 0, inside: false, held: false, air: false, falling: false, fallT: 0,
+  return { kind: 'p', id: ++uid, name: uniqueName(), x, y, z: 0, vx: 0, vy: 0, vz: 0, task: null, hp: 1, age: child ? 0 : 1,
+    love: .3, fear: .1, carry: null, q: null, home: null, face: 1, walk: 0, bubble: null, daze: 0, inside: false, held: false, air: false, falling: false, fallT: 0,
     tunic: pick(TUNICS), hair: pick(HAIRS), skin: pick(SKINS), burn: 0, swim: false, speak: rand(4, 12), moving: false, gone: false, char: 0, kneel: 0, fleeT: 0, born: W ? W.clock : 0 };
 }
 
 /* ───────── 지형 그리기 ───────── */
 let lowC, lowX, terC, terX, grainPat;
-let Q = 2;
+let TQ = 2;
 function initTerrainCanvas() {
   lowC = document.createElement('canvas'); lowC.width = W.GW; lowC.height = W.GH; lowX = lowC.getContext('2d');
-  Q = Math.min(2, 2048 / Math.max(W.BW, W.BH));
-  terC = document.createElement('canvas'); terC.width = Math.round(W.BW * Q); terC.height = Math.round(W.BH * Q); terX = terC.getContext('2d');
+  TQ = Math.min(2, 2048 / Math.max(W.BW, W.BH));
+  terC = document.createElement('canvas'); terC.width = Math.round(W.BW * TQ); terC.height = Math.round(W.BH * TQ); terX = terC.getContext('2d');
   const g = document.createElement('canvas'); g.width = g.height = 96; const gx = g.getContext('2d');
   for (let k = 0; k < 900; k++) { gx.fillStyle = R() < .5 ? `rgba(0,0,0,${rand(.03, .09)})` : `rgba(255,255,230,${rand(.03, .08)})`; gx.fillRect(R() * 96, R() * 96, rand(.6, 2), rand(.6, 2)); }
   grainPat = terX.createPattern(g, 'repeat');
@@ -179,15 +178,19 @@ function initTerrainCanvas() {
 }
 const C = { dry: [206, 188, 100], lush: [92, 160, 70], sand: [228, 210, 152], dirt: [152, 118, 80], burnt: [58, 50, 46], hill: [140, 148, 104],
   wD: [44, 116, 168], wS: [98, 178, 208], fire: [255, 118, 40], road: [184, 150, 104], road2: [170, 162, 148] };
+// 계절 색: g 땅, a 세기, leaf 나뭇잎 네 단계 (없으면 여름 초록)
+const TINT = { spring: { g: [150, 196, 96], a: .28, leaf: [0xd98aa8, 0xe8a2bc, 0xf2b9cd, 0xf9d3df] }, summer: null,
+  autumn: { g: [204, 160, 74], a: .42, leaf: [0xa8482a, 0xc8642c, 0xdc8a34, 0xe8ae48] }, winter: { g: [238, 243, 248], a: .8, leaf: [0x8fa39c, 0xb4c4c2, 0xd6e0e2, 0xf4f8fa] } };
+let seasonTint = null;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 function tileRGB(i) {
   const t = W.type[i]; let c;
   if (t === 2) { c = mix(C.wS, C.wD, clamp((W.wT - W.hgt[i]) * 9 + .25, 0, 1)); return c; }
   if (t === 1) c = C.sand;
   else if (t === 3) c = mix(C.dirt, [112, 86, 60], W.crater[i] * .6);
-  else { c = mix(C.dry, C.lush, clamp((W.moist[i] - .15) / .55, 0, 1)); if (t === 4) c = mix(c, C.hill, .55); }
+  else { c = mix(C.dry, C.lush, clamp((W.moist[i] - .15) / .55, 0, 1)); if (t === 4) c = mix(c, C.hill, .55); if (seasonTint) c = mix(c, seasonTint.g, seasonTint.a * (.8 + W.vr[i] * .25)); }
   const v = 1 + W.vr[i] * .05; c = [c[0] * v, c[1] * v, c[2] * v];
-  if (W.wear[i] > .25 && t !== 3) c = mix(c, W.level >= 5 ? C.road2 : C.road, clamp((W.wear[i] - .25) * 1.6, 0, .85));
+  if (W.wear[i] > .25 && t !== 3) c = mix(c, W.level >= 16 ? C.road2 : C.road, clamp((W.wear[i] - .25) * 1.6, 0, .85));
   if (W.cw[i] > 0) c = mix(c, C.wS, clamp(W.cw[i], 0, 1) * .75);
   if (W.burnt[i] > 0) c = mix(c, C.burnt, clamp(W.burnt[i] * 1.25, 0, 1) * .92);
   if (W.fire[i] > 0) c = mix(c, C.fire, W.fire[i] * .6);
@@ -200,7 +203,7 @@ function renderTerrain() {
   terX.setTransform(1, 0, 0, 1, 0, 0);
   terX.imageSmoothingEnabled = true; terX.imageSmoothingQuality = 'high';
   terX.drawImage(lowC, 0, 0, GW, GH, 0, 0, terC.width, terC.height);
-  terX.setTransform(Q, 0, 0, Q, 0, 0);
+  terX.setTransform(TQ, 0, 0, TQ, 0, 0);
   // 잔디결
   terX.beginPath();
   for (const [i, x, y, s] of W.tufts) {

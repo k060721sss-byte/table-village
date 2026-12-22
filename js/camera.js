@@ -9,7 +9,7 @@ const ray = new THREE.Raycaster(), v3 = new THREE.Vector3(), plane3 = new THREE.
 function init3D() {
   renderer = new THREE.WebGLRenderer({ canvas: $('#g'), antialias: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x261c16);
   scene.fog = new THREE.Fog(0x261c16, 1600, 3600);
   camera = new THREE.PerspectiveCamera(34, 1, 4, 8000);
@@ -28,7 +28,7 @@ function layout() {
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
   const top = $('#hud').getBoundingClientRect().bottom + 2, bot = VH - $('#tools').getBoundingClientRect().top + 2;
   view = { x: 4, y: top, w: VW - 8, h: Math.max(100, VH - top - bot) };
-  $('#log').style.top = (top + 4) + 'px';
+  document.documentElement.style.setProperty('--hud', top + 'px');
   if (!renderer) return;
   renderer.setPixelRatio(DPR); renderer.setSize(VW, VH, false);
   camera.aspect = VW / VH;

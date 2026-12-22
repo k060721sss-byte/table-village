@@ -1,0 +1,206 @@
+/* 탁자위의 마을 — 부탁: 사람들이 영주님 손을 빌리는 짧은 일. 언제나 두세 개가 떠 있다 */
+'use strict';
+
+const NOTHIEF = p => !p.gone && !p.held && !p.air && !p.falling && !p.q && !p.thief && p.age >= 1;
+function qPick() { const l = W.people.filter(NOTHIEF); if (!l.length) return null; const p = pick(l); if (p.inside) { p.inside = false; if (p.home) { p.x = p.home.x; p.y = p.home.y + 12; } } return onBoard(p.x, p.y, 6) ? p : null; }
+function farSpot(cx, cy, r0, r1, m = 24) { for (let k = 0; k < 60; k++) { const a = rand(0, TAU), r = rand(r0, r1), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .8; if (onBoard(x, y, m) && groundOk(x, y) && !allB().some(b => hyp(b.x - x, b.y - y) < bR(b.kind) + 4)) return { x, y }; } return null; }
+
+/* at: 나오는 단계, make(q): 준비 (안 되면 false). q.ring: 바닥 고리, q.mark: 머리 위 표시할 것 */
+const QT = {
+  sheep: { at: 3, ico: '🐑', t: 80, make(q) {
+    const p = qPick(), s = farSpot(V.cx, V.cy, 130, 300); if (!p || !s) return false;
+    const a = newAnimal('sheep', s.x, s.y); a.q = q; W.animals.push(a); q.p = p; q.e = a; q.ring = p; q.r = 48;
+    q.txt = K2('길 잃은 양을 {n}에게', 'Bring the lost sheep to {n}', { n: p.name }); q.say = T2('제 양 못 보셨어요?', 'Have you seen my sheep?'); } },
+  fly: { at: 3, ico: '🪽', t: 70, make(q) {
+    const p = qPick(); if (!p) return false; q.p = p; q.e = p;
+    q.txt = K2('{n}{n:을/를} 멀리 던져 주기', 'Throw {n} far', { n: p.name }); q.say = T2('저 좀 멀리 던져 주세요!', 'Throw me far, please!'); } },
+  rain: { at: 3, ico: '🌧️', t: 80, make(q) {
+    const f = W.fields.filter(f => f.built); if (!f.length || !qPick()) return false; const o = pick(f); q.ring = o; q.r = 24; q.need = 2.2; q.mark = o;
+    q.txt = T2('목마른 밭에 비 내리기', 'Rain on the thirsty field'); } },
+  ride: { at: 4, ico: '🧳', t: 80, make(q) {
+    const p = qPick(), s = p && farSpot(p.x, p.y, 110, 260); if (!s) return false; q.p = p; q.e = p; q.ring = s; q.r = 40;
+    q.txt = K2('{n}{n:을/를} 깃발까지 데려다주기', 'Carry {n} to the flag', { n: p.name }); q.say = T2('저기까지 태워 주세요', 'A lift to over there, please'); q.flag = true; } },
+  trees: { at: 4, ico: '🌱', t: 90, make(q) { if (W.trees.length > W.n * .17) return false; q.need = 6; q.txt = T2('나무 여섯 그루 심기', 'Plant six trees'); } },
+  hide: { at: 5, ico: '🙈', t: 75, make(q) {
+    const p = qPick(), t = W.trees.filter(t => t.growth > .75 && hyp(t.x - V.cx, t.y - V.cy) > 90 && t.y > 14 && onBoard(t.x, t.y, 12)); if (!p || !t.length) return false;
+    const o = pick(t); releaseTask(p); p.x = o.x + pick([-5, 5]); p.y = o.y - 5; q.p = p; q.e = p; q.secret = true; q.hint = 7;
+    q.txt = K2('숨바꼭질: {n} 찾기', 'Hide and seek: find {n}', { n: p.name }); } },
+  love: { at: 5, ico: '💘', t: 80, make(q) {
+    const p = qPick(); if (!p) return false; p.q = q; const b = W.people.filter(o => o !== p && NOTHIEF(o) && !o.inside && hyp(o.x - p.x, o.y - p.y) > 60); p.q = null; if (!b.length) return false;
+    const o = pick(b); q.p = p; q.e = p; q.p2 = o; o.q = q; q.ring = o; q.r = 42;
+    q.txt = K2('{n}{n:을/를} {m} 옆에 놓아 주기', 'Set {n} down next to {m}', { n: p.name, m: o.name }); q.say = T2('말을 못 걸겠어요…', "I can't work up the nerve…"); } },
+  rock: { at: 6, ico: '🪨', t: 60, make(q) {
+    const s = farSpot(V.cx, V.cy, 60, 150); if (!s) return false; const r = newRock(s.x, s.y); r.s = 12; r.res = q; W.rocks.push(r); q.rock = r; q.need = 8; q.mark = r; q.tap = r;
+    q.txt = T2('길 막은 바위 톡톡 부수기', 'Tap the boulder to pieces'); } },
+  thief: { at: 7, ico: '🥷', t: 32, make(q) {
+    const s = farSpot(V.cx, V.cy, 40, 90) || { x: V.cx, y: V.cy + 30 }, p = newPerson(s.x, s.y, false); p.thief = true; p.tunic = '#26222a'; p.hair = '#26222a'; p.name = T2('도둑', 'Thief');
+    W.people.push(p); q.p = p; q.e = p; q.run = null; q.legs = 5; q.txt = T2('도둑 집어 올리기', 'Grab the thief'); say(p, T2('히히', 'Hehe'), 2, true); } },
+  bless: { at: 8, ico: '🤒', t: 80, make(q) { const p = qPick(); if (!p) return false; q.p = p; q.ring = p; q.r = 20; p.sick = true; q.txt = K2('아픈 {n}에게 축복 내리기', 'Bless poor sick {n}', { n: p.name }); q.say = T2('으슬으슬해요…', 'I feel shivery…'); } },
+  fish: { at: 8, ico: '🎣', t: 60, make(q) {
+    const l = []; for (let i = 0; i < W.n; i++) if (W.type[i] === 2) { const x = i % W.GW, y = (i / W.GW) | 0; if (x > 1 && y > 1 && x < W.GW - 2 && y < W.GH - 2) l.push([x, y]); } if (!l.length) return false;
+    const [x, y] = pick(l); q.tap = q.mark = { x: (x + .5) * TS, y: (y + .5) * TS }; q.need = 2; q.bite = 0; q.wait = rand(2, 4); q.txt = T2('찌가 쑥 들어갈 때 톡!', 'Tap when the bobber dips!'); } },
+  wolf: { at: 12, ico: '🐺', t: 75, make(q) {
+    const left = R() < .5, a = newAnimal('wolf', left ? 14 : W.BW - 14, clamp(V.cy + rand(-90, 90), 20, W.BH - 20)); a.q = q; W.animals.push(a); q.e = a; SFX.howl(); q.txt = T2('늑대 던져 버리기', 'Throw the wolf away'); } },
+};
+let questT = 3;
+function updQuests(dt) {
+  const st = ST(), max = st < 3 ? 0 : st < 6 ? 2 : 3;
+  questT -= dt;
+  if (questT <= 0 && W.quests.length < max) { questT = W.quests.length ? rand(18, 28) : rand(5, 9); spawnQuest(); }
+  for (const q of W.quests.slice()) {
+    q.t -= dt;
+    if (q.p && q.p.gone && !q.done) { dropQuest(q); continue; }
+    if (q.type === 'wolf' && q.e.gone) { q.e.life <= 0 ? failQuest(q) : finishQuest(q); continue; }
+    if (q.type === 'sheep' && q.e.gone) { failQuest(q); continue; }
+    if (q.type === 'fish') {
+      if (q.bite > 0) { q.bite -= dt; if (q.bite <= 0) q.wait = rand(1.5, 3.5); } else { q.wait -= dt; if (q.wait <= 0) { q.bite = 1.15; SFX.splash(); part('ring', q.tap.x, q.tap.y, { max: .6, s: 9, c: 'rgba(255,255,255,.9)', grow: true }); } }
+    }
+    if (q.hint !== undefined) { q.hint -= dt; if (q.hint <= 0) { q.hint = rand(5, 8); say(q.p, pick([T2('킥킥', 'Hehe'), T2('쉿…', 'Shh…'), T2('못 찾겠지', "Can't find me")]), 1.6, true); } }
+    if (q.t <= 0) failQuest(q);
+  }
+}
+let lastQ = '';
+function spawnQuest(type) {
+  const on = new Set(W.quests.map(q => q.type)), pool = type ? [type] : Object.keys(QT).filter(k => ST() >= QT[k].at && !on.has(k) && k !== lastQ && !(k === 'wolf' && isNight()));
+  // 막 열린 종류는 먼저 보여 준다
+  const fresh = pool.filter(k => QT[k].at === ST() && !(W.st.q || {})[k]);
+  for (let n = 0; n < 6 && pool.length; n++) {
+    const k = fresh.length && n < 2 ? pick(fresh) : pick(pool), q = { type: k, ico: QT[k].ico, t: QT[k].t, max: QT[k].t, prog: 0, need: 1, r: 30, born: T };
+    if (QT[k].make(q) === false) { pool.splice(pool.indexOf(k), 1); continue; }
+    if (q.p) { releaseTask(q.p); q.p.carry = null; q.p.q = q; if (q.say) say(q.p, q.say, 4, true); }
+    (W.st.q = W.st.q || {})[k] = 1; lastQ = k; W.quests.push(q); SFX.pop(); updQuestUI(); return q;
+  }
+}
+const qPos = q => q.mark || (q.secret ? null : q.e || q.p);
+function clearQ(q) {
+  W.quests = W.quests.filter(o => o !== q); q.done = true;
+  for (const p of [q.p, q.p2, q.e]) if (p) { p.q = null; p.sick = false; }
+  if (q.rock) W.rocks = W.rocks.filter(r => r !== q.rock);
+  if (q.type === 'thief' && !q.p.held) q.p.gone = true;
+  updQuestUI();
+}
+const dropQuest = q => { if (!q.done) clearQ(q); };
+function failQuest(q) {
+  if (q.done) return; if (q.p && !q.p.thief && !q.p.gone) say(q.p, pick([T2('다음에 부탁드릴게요', 'Maybe next time'), T2('바쁘신가 봐요', 'You must be busy')]), 2, true);
+  if (q.type === 'thief') log(T2('도둑이 탁자 끝으로 사라졌다. 양말 한 짝도 사라졌다.', 'The thief vanished over the edge. So did one sock.'), '', 'thief', 5);
+  clearQ(q); questT = Math.max(questT, 5);
+}
+function finishQuest(q, at) {
+  if (q.done) return; const g = W.g, o = at || qPos(q) || q.p || { x: V.cx, y: V.cy }, s = toScreen(o.x, o.y, 26);
+  const min = RW.req * (hasBld('inn') ? 1.25 : 1) * (setDone('desk') ? 1.3 : 1);
+  const sx = clamp(s.x, 40, VW - 40), sy = clamp(s.y, 90, VH - 120), p = q.p, thief = p && p.thief;
+  clearQ(q); reward(min, sx, sy, 9); count('req'); g.tot.req++; mood(1.5); SFX.jackpot(); W.faith = Math.min(maxFaith(), W.faith + 12);
+  const c = speed(CUT.req); if (c > 20000) floatTxt(sx, sy + 18, '🔨 -' + dur(c), '#bfe6f5', 14);
+  burst(o.x, o.y, 12, 'heart', () => ({ z: rand(8, 24), vz: rand(20, 40), vx: rand(-18, 18), max: 1.5, s: 2.2, c: '#ff6b8a' }));
+  if (p && !thief) { p.love = Math.min(1, p.love + .4); p.cheer = 2.5; say(p, q.thx || pick(L.thanks), 2.4, true); }
+  if (ST() >= 5 && R() < .025) setTimeout(() => gainRelic(), 700);
+  questT = Math.min(questT, W.quests.length ? 15 : 6);
+}
+
+/* 부탁한 사람의 움직임. true면 평소 행동을 건너뛴다 */
+function qPerson(p, dt) {
+  const q = p.q; p.inside = false;
+  if (p.thief) {
+    if (!q.run || moveTo(p, q.run.x, q.run.y, 34, dt)) {
+      if (q.legs-- <= 0) { const l = p.x < W.BW / 2; q.run = { x: l ? -W.M - 20 : W.BW + W.M + 20, y: p.y }; }
+      else q.run = randGround(clamp(p.x + rand(-120, 120), 20, W.BW - 20), clamp(p.y + rand(-80, 80), 20, W.BH - 20), 40);
+      if (R() < .5) say(p, pick([T2('못 잡겠지!', "Can't catch me!"), T2('히히', 'Hehe'), T2('세금은 내가 낸다!', 'Tax this!')]), 1.4);
+    }
+    if (!onTable(p.x, p.y)) { failQuest(q); p.gone = true; }
+    return true;
+  }
+  p.moving = false;
+  if (!onBoard(p.x, p.y)) { moveTo(p, clamp(p.x, 14, W.BW - 14), clamp(p.y, 14, W.BH - 14), 26, dt); return true; }
+  if (!q.secret) { p.cheer = p.sick ? 0 : Math.max(p.cheer, (T % 3) < .9 ? .1 : 0); if (q.say && R() < dt * .12) say(p, q.say, 2.6); }
+  return true;
+}
+function qGrab(e) {
+  const q = e.q;
+  if (q.type === 'thief') { W.st.throws++; finishQuest(q, e); discover('thief'); say(e, T2('으악, 들켰다!', 'Busted!'), 2, true); e.expel = true; }
+  else if (q.type === 'hide') { q.thx = T2('어떻게 알았어요?!', 'How did you know?!'); finishQuest(q, e); }
+}
+// 던지거나 내려놓은 것이 땅에 닿을 때 (공통 착지보다 먼저 불린다). true면 거기서 끝
+function qLand(e, where) {
+  const q = e.q, back = (x, y) => { e.air = false; e.falling = false; e.x = x; e.y = y; e.z = 120; e.vx = e.vy = e.vz = 0; e.air = true; e.soft = true; };
+  if (e.kind === 'wolf') { if (where !== 'land') { finishQuest(q, { x: clamp(e.x, 20, W.BW - 20), y: clamp(e.y, 20, W.BH - 20) }); if (where === 'off') { e.air = false; e.falling = true; e.fallT = 0; SFX.fall(); } else { e.gone = true; discover('coffee'); } return true; } return false; }
+  if (where !== 'land') {
+    if (e.kind === 'sheep') return false;
+    if (q.type === 'fly') { q.thx = where === 'mug' ? T2('커피 맛이에요!!', 'It tastes like coffee!!') : T2('세상 끝을 봤어요!!', 'I saw the end of the world!!'); back(V.cx + rand(-30, 30), V.cy + 24); if (where === 'mug') SFX.splash(); finishQuest(q, e); return true; }
+    back(V.cx + rand(-30, 30), V.cy + 24); say(e, T2('거기 말고요!', 'Not there!'), 2, true); return true;
+  }
+  if (q.type === 'fly') {
+    const d = e.x0 === undefined ? 0 : hyp(e.x - e.x0, e.y - e.y0);
+    if (d > 110) { q.thx = pick([T2('한 번 더요!!', 'Again!!'), T2('날았다!!', 'I flew!!')]); e.safe = true; setTimeout(() => { e.safe = false; }, 1500); finishQuest(q, e); e.vx *= .3; e.vy *= .3; e.vz = 0; e.soft = true; }
+    else { e.soft = true; if (hyp(e.vx, e.vy) > 20 || d > 10) say(e, T2('더 멀리요! 휙!', 'Farther! Flick!'), 2, true); }
+  } else if (q.ring && e === q.e) {
+    if (hyp(e.x - q.ring.x, e.y - q.ring.y) < q.r) {
+      e.soft = true;
+      if (q.type === 'love') { discover('wedding'); q.thx = T2('저, 저기… 안녕하세요', 'H-hi there…'); say(q.p2, T2('어머', 'Oh my'), 2.4, true); burst(e.x, e.y, 20, 'heart', () => ({ z: 14, vz: rand(20, 50), vx: rand(-25, 25), max: 1.8, s: 2.4, c: '#ff6b8a' })); }
+      if (q.type === 'sheep' && q.p) q.thx = T2('찾았다, 내 양!', 'My sheep!');
+      finishQuest(q, e);
+    } else e.soft = true;
+  }
+  return false;
+}
+function qTool(id, x, y, dt) {
+  for (const q of W.quests.slice()) {
+    if (id === 'rain' && q.type === 'rain' && hyp(q.ring.x - x, q.ring.y - y) < 4) { q.prog += dt; if (q.prog >= q.need) finishQuest(q); }
+    else if (id === 'seed' && q.type === 'trees') { q.prog++; updQuestUI(); if (q.prog >= q.need) finishQuest(q, { x, y }); }
+    else if (id === 'bless' && q.type === 'bless' && hyp(q.p.x - x, q.p.y - y) < 66) { q.thx = T2('다 나았어요!', "I'm all better!"); finishQuest(q); }
+  }
+}
+// 콕 두드려서 하는 부탁 (바위, 낚시)
+function tapQuest(sx, sy) {
+  for (const q of W.quests) if (q.tap) {
+    const s = toScreen(q.tap.x, q.tap.y, groundH(q.tap.x, q.tap.y) + 6); if (hyp(s.x - sx, s.y - sy) > 40) continue;
+    if (q.type === 'rock') {
+      q.prog++; q.rock.s = 12 - q.prog * .8; SFX.stone(); W.shake = Math.max(W.shake, 2);
+      burst(q.tap.x, q.tap.y, 8, 'chip', () => ({ z: 6, vx: rand(-50, 50), vy: rand(-25, 25), vz: rand(40, 100), g: 300, max: .7, c: '#b8b4ac', s: 1.8 })); floatTxt(s.x, s.y - 16, `${q.prog}/${q.need}`, '#fff', 15);
+      if (q.prog >= q.need) { SFX.thud(); finishQuest(q); } else updQuestUI();
+    } else if (q.bite > 0) {
+      q.prog++; q.bite = 0; q.wait = rand(1.5, 3); SFX.splash(); discover('fish');
+      burst(q.tap.x, q.tap.y, 14, 'drop', () => ({ vx: rand(-30, 30), vy: rand(-20, 20), vz: rand(40, 110), g: 400, max: .7, c: '#bfe6f5' })); floatTxt(s.x, s.y - 20, pick(['🐟', '🐠', '👢', '🥄', '🐡']), '#fff', 28);
+      if (q.prog >= q.need) finishQuest(q); else updQuestUI();
+    } else { floatTxt(s.x, s.y - 16, T2('아직!', 'Not yet!'), '#fff', 15); q.wait = Math.max(q.wait, 1); SFX.tick(); }
+    return true;
+  }
+  return false;
+}
+function focusQuest(q) {
+  const o = qPos(q) || q.p2; if (q.secret) { tip(T2('🙈 나무 뒤를 잘 보세요. 가끔 킥킥 웃어요.', '🙈 Look behind the trees. You may hear giggling.')); camHome(); return; }
+  const need = { rain: 'rain', trees: 'seed', bless: 'bless' }[q.type]; selectTool(need || 'hand', true);
+  if (o) camTo(o.x, o.y, .5); else tip(TOOL[need].desc, 3000);
+}
+const camTo = (x, y, k = .42) => { camTween = { t: 0, from: { ...C3 }, to: { tx: x, ty: y + 6, dist: clamp(C3.dist, C3.fitD * .3, C3.fitD * k), pitch: C3.pitch, yaw: C3.yaw }, dur: .6 }; };
+
+/* ───────── 영주님께 올리는 청 (허가 / 거절) ───────── */
+let cardT = 12;
+function updCards(dt) {
+  if (W.card) { W.card.age += dt; return; }
+  if (ST() < 6) return; cardT -= dt; if (cardT > 0) return;
+  const g = W.g, l = CARDS.filter(c => c.st <= ST() && !g.cards.includes(c.id)); if (!l.length) { g.cards = g.cards.slice(-6); return; }
+  const who = W.people.filter(p => !p.gone && p.age >= 1 && !p.thief); if (!who.length) return;
+  const nw = l.filter(c => ST() - c.st <= 1), c = nw.length && R() < .6 ? pick(nw) : pick(l); g.cards.push(c.id); if (g.cards.length > 18) g.cards.shift();
+  askCard(c, pick(who));
+}
+function askCard(c, p) {
+  W.card = { c, n: p ? p.name : '', p, age: 0 }; SFX.paper(); if (p) say(p, T2('영주님, 청이 있사옵니다!', 'My lord, a request!'), 3, true); updCardUI();
+}
+function answerCard(yes) {
+  const k = W.card; if (!k) return; const [txt, ef] = yes ? k.c.a : k.c.b, g = W.g, r = $('#permit').getBoundingClientRect(), sx = r.left + r.width / 2, sy = r.top;
+  W.card = null; cardT = rand(75, 130); W.lastAct = W.clock; W.idleWarned = false;
+  if (!k.c.wish) { count('card'); g.tot.card++; W.st[yes ? 'permits' : 'denies'] = (W.st[yes ? 'permits' : 'denies'] || 0) + 1; }
+  const out = [];
+  if (ef.c) { if (ef.c > 0) out.push('🪙 +' + fmt(reward(ef.c * .55, sx, sy, 8))); else { const v = Math.min(g.coin, -ef.c * .55 * I()); g.coin -= v; out.push('🪙 -' + fmt(v)); } }
+  if (ef.m) { mood(ef.m); out.push((ef.m > 0 ? '😊 +' : '😠 ') + ef.m); }
+  if (ef.l) { W.faith = Math.min(maxFaith(), W.faith + ef.l); out.push('👑 +' + ef.l); }
+  if (ef.b) { buff('card', ef.b[0], ef.b[1], '📜'); econT = 0; out.push(K2('🪙 ×{m} {t}분', '🪙 ×{m} for {t} min', { m: ef.b[0], t: ef.b[1] })); }
+  if (ef.x) { const d = speed(ef.x); if (d) out.push('🔨 -' + dur(d)); }
+  if (!k.c.wish) speed(CUT.card);
+  if (ef.r && R() < ef.r) setTimeout(() => gainRelic(), 1700);
+  if (ef.ev) setTimeout(() => startEvent(ef.ev), 1800);
+  const t = fillT(txt, { n: k.n }); toast(`${t}<small>${out.join('  ·  ')}</small>`, 3400); log(t, ef.m < 0 ? '' : 'good');
+  yes ? SFX.chime() : SFX.tick();
+  for (const p of W.people) if (!p.gone && !p.inside && !p.q && R() < .18) say(p, pick(yes ? L.thanks : L.denied), 2.2);
+  updCardUI();
+}

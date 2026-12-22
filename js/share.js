@@ -46,7 +46,7 @@ function token() {
 /* ───────── 미리보기 그림 ───────── */
 function thumbnail() {
   try {
-    const keep = { ...C3 }; Object.assign(C3, { tx: V.cx, ty: V.cy + 10, dist: C3.fitD * (.3 + Math.min(.35, W.level * .05)), pitch: .82 }); camApply();
+    const keep = { ...C3 }; Object.assign(C3, { tx: V.cx, ty: V.cy + 10, dist: C3.fitD * (.3 + Math.min(.35, W.level * .013)), pitch: .82 }); camApply();
     renderer.render(scene, camera); Object.assign(C3, keep); camApply();
     const src = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 200;
     const k = Math.max(c.width / src.width, c.height / src.height), w = src.width * k, h = src.height * k;
@@ -62,7 +62,7 @@ async function uploadMine(withThumb = true) {
   if (!SRV || window.VISIT) return null;
   const d = shareData(), id = await rpc('save_table', {
     p_id: store.get(MYID_KEY) || null, p_token: token(), p_god: d.god.slice(0, 12), p_name: V.name.slice(0, 20), p_level: W.level,
-    p_pop: W.people.filter(p => !p.gone).length, p_days: W.dayNum, p_data: await pack(d), p_thumb: withThumb ? thumbnail() : null,
+    p_pop: popNow(), p_days: W.dayNum, p_data: await pack(d), p_thumb: withThumb ? thumbnail() : null,
   });
   store.set(MYID_KEY, id);
   return id;
@@ -91,7 +91,7 @@ async function doShare() {
   const btn = $('#shGo'); btn.disabled = true; $('#shMsg').textContent = tr('탁자를 포장하는 중…');
   try {
     const url = await shareLink();
-    const text = K('🏝️ {g}의 탁자 「{v}」에 놀러 오세요 ({l} · 인구 {p}명)', { g: nm, v: V.name, l: LEVELS[W.level].name, p: W.people.length });
+    const text = K('🏝️ {g}의 탁자 「{v}」에 놀러 오세요 ({l} · 인구 {p}명)', { g: nm, v: V.name, l: eraName(ST()), p: popNow() });
     if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: tr('탁자위의 마을'), text, url }).catch(() => {}); $('#shMsg').textContent = tr('보냈어요!'); }
     else { await navigator.clipboard.writeText(`${text}\n${url}`); $('#shMsg').textContent = tr('📋 링크를 복사했어요. 친구에게 붙여 넣어 보세요.'); }
   } catch (e) { console.warn(e); $('#shMsg').textContent = tr('포장하다 실패했어요. 잠시 뒤 다시 눌러 주세요.'); }
@@ -111,7 +111,7 @@ async function openGallery(order = 'top') {
     for (const r of rows) {
       const a = document.createElement('a'); a.className = 'gcard' + (r.id === me ? ' me' : ''); a.href = `?t=${encodeURIComponent(r.id)}`;
       const img = document.createElement('div'); img.className = 'gimg'; if (r.thumb && /^data:image\/jpeg;base64,/.test(r.thumb)) img.style.backgroundImage = `url("${r.thumb}")`;
-      const lv = document.createElement('span'); lv.className = 'glv'; lv.textContent = `${K('{n}단계', { n: r.level + 1 })} ${LEVELS[r.level] ? LEVELS[r.level].name : ''}`; img.appendChild(lv);
+      const lv = document.createElement('span'); lv.className = 'glv'; lv.textContent = `${K('{n}단계', { n: r.level + 1 })} ${eraName(r.level + 1)}`; img.appendChild(lv);
       const b = document.createElement('b'); b.textContent = r.name;
       const s = document.createElement('small'); s.textContent = `${K('{n}의 탁자', { n: r.god })} · ${K('인구 {n}', { n: r.pop })} · 👀 ${r.visits} · ❤️ ${r.likes}`;
       a.append(img, b, s); list.appendChild(a);

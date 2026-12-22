@@ -143,6 +143,8 @@ function build3D() {
   });
   w3.points = new THREE.Points(pg2, w3.pMat); w3.points.frustumCulled = false; w3.points.renderOrder = 4; w3.pCap = CAP; R.add(w3.points);
   w3.bolts = new Map(); w3.mets = new Map();
+  w3.qring = [0, 1, 2, 3].map(() => { const m = mesh(new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe07a, transparent: true, depthWrite: false, depthTest: false }), 0, 0, 0, false); m.renderOrder = 3; m.visible = false; R.add(m); return m; });
+  buildRelics();
 }
 function updateHeights() {
   computeHeights();
@@ -165,164 +167,6 @@ function updFireMap() {
   fireX.putImageData(id, 0, 0); fireTex.needsUpdate = true;
 }
 
-/* 집 / 깃발 / 공공 건물 */
-function gable(w, h, d, m, y) { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(0, h); sh.lineTo(w / 2, 0); sh.lineTo(-w / 2, 0); return mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2), m, 0, y, 0); }
-function makeHouse(h) {
-  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group(), tier = h.tier || 0;
-  const roofC = tier === 1 ? 0x4c5a6e : tier === 2 ? new THREE.Color(h.roof).multiplyScalar(.82).getHex() : new THREE.Color(h.roof).getHex();
-  const wallM = lam(tier === 2 ? 0xf2e6cc : 0xecd6a8), roofM = lam(roofC, { flatShading: true }), winM = lam(0x8fb0c4, { emissive: 0xffc860, emissiveIntensity: 0 });
-  const dark = lam(0x6b4428), stoneM = lam(0xa8a296, { flatShading: true });
-  if (tier === 0) {
-    built.add(mesh(new THREE.BoxGeometry(20, 12, 15), wallM, 0, 6, 0));
-    built.add(gable(26, 10.5, 19, roofM, 12));
-    built.add(mesh(new THREE.BoxGeometry(5, 8, .8), dark, 0, 4, 7.6, false));
-    built.add(mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, -6, 7, 7.6, false), mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, 6, 7, 7.6, false));
-    built.add(mesh(new THREE.BoxGeometry(.8, 3.4, 4), winM, 10.1, 7, 0, false));
-    built.add(mesh(new THREE.BoxGeometry(3, 7, 3), lam(0x7d6a5e), 5, 19, -3));
-  } else if (tier === 1) { // 기와집: 돌 기단, 넓은 처마, 기둥
-    built.add(mesh(new THREE.BoxGeometry(25, 3, 18), stoneM, 0, 1.5, 0));
-    built.add(mesh(new THREE.BoxGeometry(21, 11, 14), wallM, 0, 8.5, 0));
-    for (const px of [-10.5, 10.5]) for (const pz of [-7, 7]) built.add(mesh(new THREE.BoxGeometry(1.6, 11, 1.6), dark, px, 8.5, pz));
-    built.add(mesh(new THREE.BoxGeometry(29, 1.4, 21), roofM, 0, 14.6, 0));
-    built.add(gable(28, 8, 18, roofM, 15));
-    built.add(mesh(new THREE.BoxGeometry(30, 1.2, 1.6), roofM, 0, 22.6, 0));
-    built.add(mesh(new THREE.BoxGeometry(5, 8, .8), dark, 0, 7, 7.2, false));
-    built.add(mesh(new THREE.BoxGeometry(4.5, 4, .8), winM, -6.5, 9, 7.2, false), mesh(new THREE.BoxGeometry(4.5, 4, .8), winM, 6.5, 9, 7.2, false));
-  } else { // 이층집
-    built.add(mesh(new THREE.BoxGeometry(24, 3, 18), stoneM, 0, 1.5, 0));
-    built.add(mesh(new THREE.BoxGeometry(22, 20, 15), wallM, 0, 13, 0));
-    built.add(mesh(new THREE.BoxGeometry(23, 1.4, 16), dark, 0, 13, 0));
-    built.add(gable(27, 11, 19, roofM, 23));
-    built.add(mesh(new THREE.BoxGeometry(3.4, 9, 3.4), lam(0x7d6a5e), 6, 30, -3));
-    built.add(mesh(new THREE.BoxGeometry(5, 8, .8), dark, 0, 7, 7.7, false));
-    for (const wx of [-6.5, 6.5]) built.add(mesh(new THREE.BoxGeometry(4, 3.6, .8), winM, wx, 9, 7.7, false));
-    for (const wx of [-7, 0, 7]) built.add(mesh(new THREE.BoxGeometry(3.6, 3.6, .8), winM, wx, 18, 7.7, false));
-    built.add(mesh(new THREE.BoxGeometry(12, .8, 3.5), dark, 0, 15, 9.2));
-  }
-  site.add(mesh(new THREE.BoxGeometry(22, 1, 16), lam(0x9a7a56), 0, .5, 0));
-  const posts = [];
-  for (const [px, pz] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) { const p = mesh(new THREE.BoxGeometry(1.5, 1, 1.5).translate(0, .5, 0), dark, px, 1, pz); site.add(p); posts.push(p); }
-  const wp = mesh(new THREE.BoxGeometry(18, 1, 13).translate(0, .5, 0), lam(0xecd6a8), 0, 1, 0); site.add(wp);
-  // 고치는 중 비계
-  const scaf = new THREE.Group();
-  for (const [px, pz] of [[-13, -9], [13, -9], [-13, 9], [13, 9]]) scaf.add(mesh(new THREE.BoxGeometry(.9, 26, .9).translate(0, 13, 0), dark, px, 0, pz));
-  scaf.add(mesh(new THREE.BoxGeometry(27, .8, .8), dark, 0, 12, 9), mesh(new THREE.BoxGeometry(27, .8, .8), dark, 0, 20, 9)); scaf.visible = false;
-  g.add(built, site, scaf); world3.R.add(g);
-  return { g, built, site, scaf, posts, wp, wallM, roofM, winM, roofC: new THREE.Color(roofC), wallC: wallM.color.clone(), tier };
-}
-function makeShrine() {
-  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group();
-  const stone = lam(0xa39c90, { flatShading: true }), wood = lam(0x7a4e2a);
-  built.add(mesh(new THREE.CylinderGeometry(7, 8.5, 3, 8), stone, 0, 1.5, 0), mesh(new THREE.CylinderGeometry(4.5, 5.5, 2.5, 8), lam(0xb8b1a5, { flatShading: true }), 0, 4.2, 0));
-  built.add(mesh(new THREE.CylinderGeometry(.9, 1.1, 46, 8), wood, 0, 28, 0));
-  built.add(mesh(new THREE.SphereGeometry(1.8, 12, 8), lam(0xffd24a, { emissive: 0x6a4a00 }), 0, 51.5, 0));
-  // 깃발 천 (왕관 무늬)
-  const c = document.createElement('canvas'); c.width = 128; c.height = 80; const x = c.getContext('2d');
-  x.fillStyle = '#c8392b'; x.fillRect(0, 0, 128, 80); x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(0, 0, 10, 80);
-  x.fillStyle = '#ffd24a'; x.beginPath(); x.moveTo(36, 56); x.lineTo(36, 26); x.lineTo(50, 40); x.lineTo(64, 20); x.lineTo(78, 40); x.lineTo(92, 26); x.lineTo(92, 56); x.closePath(); x.fill();
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const FW = 22, FH = 14, fgeo = new THREE.PlaneGeometry(FW, FH, 12, 2).translate(FW / 2, 0, 0);
-  const flag = mesh(fgeo, lam(0xffffff, { map: tex, side: THREE.DoubleSide }), .8, 42, 0); built.add(flag);
-  const base = Float32Array.from(fgeo.attributes.position.array);
-  site.add(mesh(new THREE.CylinderGeometry(7, 8.5, 2, 8), stone, 0, 1, 0));
-  const stub = mesh(new THREE.CylinderGeometry(.9, 1.1, 1, 8).translate(0, .5, 0), wood, 0, 2, 0); site.add(stub);
-  g.add(built, site); world3.R.add(g);
-  return { g, built, site, stub, flag, base, FW };
-}
-
-function makeBld(b) {
-  const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group(), r = BUILD[b.kind].r, o = { g, built, site };
-  const stone = lam(0xb4ada2, { flatShading: true }), stone2 = lam(0x8f897f, { flatShading: true }), wood = lam(0x8a5a32), dark = lam(0x5e3c22), plank = lam(0xc49a64);
-  const red = lam(0xc4533a, { flatShading: true }), gold = new THREE.MeshPhongMaterial({ color: 0xe8b84a, shininess: 90, specular: 0xfff0c0 });
-  switch (b.kind) {
-    case 'well': {
-      built.add(mesh(new THREE.CylinderGeometry(6, 6.6, 5, 12, 1, true), stone, 0, 2.5, 0), mesh(new THREE.TorusGeometry(6, 1, 6, 14).rotateX(Math.PI / 2), stone2, 0, 5, 0));
-      built.add(mesh(new THREE.CircleGeometry(5.2, 14).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x2a6a9a, shininess: 120 }), 0, 3, 0, false));
-      built.add(mesh(new THREE.BoxGeometry(1.2, 13, 1.2), wood, -5.5, 6.5, 0), mesh(new THREE.BoxGeometry(1.2, 13, 1.2), wood, 5.5, 6.5, 0));
-      built.add(mesh(new THREE.CylinderGeometry(.7, .7, 11, 6).rotateZ(Math.PI / 2), dark, 0, 10.5, 0));
-      built.add(gable(15, 5, 9, red, 13));
-      built.add(mesh(new THREE.CylinderGeometry(1.3, 1, 2.2, 8), wood, 1.5, 7, 0));
-      break;
-    }
-    case 'granary': {
-      for (const px of [-7, 7]) for (const pz of [-5, 5]) built.add(mesh(new THREE.CylinderGeometry(1, 1, 5, 6), dark, px, 2.5, pz));
-      built.add(mesh(new THREE.BoxGeometry(18, 1.2, 13), dark, 0, 5.6, 0));
-      built.add(mesh(new THREE.BoxGeometry(17, 10, 12), plank, 0, 11.2, 0));
-      built.add(gable(22, 8, 16, lam(0xd8b45a, { flatShading: true }), 16.2));
-      built.add(mesh(new THREE.BoxGeometry(5, 6, .8), dark, 0, 10, 6.2, false));
-      for (let k = 0; k < 3; k++) built.add(mesh(new THREE.CylinderGeometry(1.6, 1.8, 3.2, 8), lam(0xd9c08a), -10 - k * .4, 1.6, -3 + k * 3));
-      break;
-    }
-    case 'windmill': {
-      built.add(mesh(new THREE.CylinderGeometry(4.6, 7, 26, 8), lam(0xf0e6d2, { flatShading: true }), 0, 13, 0));
-      built.add(mesh(new THREE.ConeGeometry(5.6, 7, 8), red, 0, 29.5, 0));
-      built.add(mesh(new THREE.BoxGeometry(3.4, 5, .8), dark, 0, 2.5, 6.8, false));
-      const hub = new THREE.Group(); hub.position.set(0, 24, 6.2);
-      hub.add(mesh(new THREE.CylinderGeometry(1.2, 1.2, 2, 8).rotateX(Math.PI / 2), dark, 0, 0, 0));
-      for (let k = 0; k < 4; k++) {
-        const arm = new THREE.Group(); arm.rotation.z = k * Math.PI / 2;
-        arm.add(mesh(new THREE.BoxGeometry(.8, 17, .5), dark, 0, 9, 0)); arm.add(mesh(new THREE.BoxGeometry(4, 13, .3), lam(0xf8f4ea), 2.2, 10, .3)); hub.add(arm);
-      }
-      built.add(hub); o.spin = hub;
-      break;
-    }
-    case 'market': {
-      const awn = [0xd8433a, 0x3d7be4, 0xe4b23d, 0x2fa67a];
-      [[-9, -5], [9, -5], [-9, 7], [9, 7]].forEach(([sx, sz], k) => {
-        built.add(mesh(new THREE.BoxGeometry(9, 4, 5), plank, sx, 2, sz));
-        for (const px of [-4, 4]) built.add(mesh(new THREE.BoxGeometry(.7, 10, .7), dark, sx + px, 5, sz - 2.2));
-        const aw = mesh(new THREE.BoxGeometry(11, .6, 7), lam(awn[k]), sx, 10, sz); aw.rotation.x = .25; built.add(aw);
-        for (let q = 0; q < 3; q++) built.add(mesh(new THREE.SphereGeometry(1, 6, 4), lam([0xd8433a, 0xf0b030, 0x7cbf57][(q + k) % 3]), sx - 2.5 + q * 2.5, 4.6, sz + .5, false));
-      });
-      built.add(mesh(new THREE.BoxGeometry(4, 3, 4), wood, 0, 1.5, 1), mesh(new THREE.BoxGeometry(3, 2.4, 3), plank, .5, 4.2, 1.2));
-      break;
-    }
-    case 'bell': {
-      built.add(mesh(new THREE.BoxGeometry(11, 3, 11), stone2, 0, 1.5, 0));
-      built.add(mesh(new THREE.BoxGeometry(8, 24, 8), stone, 0, 15, 0));
-      for (const [px, pz] of [[-3.5, -3.5], [3.5, -3.5], [-3.5, 3.5], [3.5, 3.5]]) built.add(mesh(new THREE.BoxGeometry(1.4, 8, 1.4), stone, px, 31, pz));
-      built.add(mesh(new THREE.ConeGeometry(7, 8, 4).rotateY(Math.PI / 4), red, 0, 39, 0));
-      const bell = mesh(new THREE.CylinderGeometry(1.2, 3, 4.5, 12), gold, 0, 30.5, 0); built.add(bell); o.bell = bell;
-      built.add(mesh(new THREE.BoxGeometry(3, 5, .8), lam(0x3a2a20), 0, 5.5, 4.05, false));
-      break;
-    }
-    case 'statue': { // 영주님 동상
-      built.add(mesh(new THREE.BoxGeometry(14, 4, 14), stone2, 0, 2, 0), mesh(new THREE.BoxGeometry(9, 8, 9), stone, 0, 8, 0));
-      const hand = new THREE.Group(); hand.position.set(0, 12, 0); hand.rotation.y = .4;
-      const hm = lam(0xe2dccf, { flatShading: true });
-      hand.add(mesh(new THREE.BoxGeometry(9, 11, 4), hm, 0, 9, 0));
-      [-3.4, -1.1, 1.2, 3.4].forEach((fx, k) => hand.add(mesh(new THREE.CylinderGeometry(1, 1.1, [8, 9.5, 9, 7][k], 6), hm, fx, 14.5 + [4, 4.75, 4.5, 3.5][k], 0)));
-      const th = mesh(new THREE.CylinderGeometry(1.1, 1.3, 7, 6), hm, -6, 10, .5); th.rotation.z = .7; hand.add(th);
-      hand.add(mesh(new THREE.CylinderGeometry(3, 3.4, 6, 8), hm, 0, 1, 0));
-      built.add(hand);
-      break;
-    }
-    case 'castle': {
-      const wallM = lam(0xcfc6b4, { flatShading: true }), roofM = lam(0x3f5f9a, { flatShading: true }), S = 22;
-      for (const [x1, z1, x2, z2] of [[-S, -S, S, -S], [-S, S, S, S], [-S, -S, -S, S], [S, -S, S, S]]) {
-        const len = Math.hypot(x2 - x1, z2 - z1), wl = mesh(new THREE.BoxGeometry(len, 9, 3), wallM, (x1 + x2) / 2, 4.5, (z1 + z2) / 2);
-        wl.rotation.y = -Math.atan2(z2 - z1, x2 - x1); built.add(wl);
-        for (let k = 0; k <= 8; k++) { const f = k / 8; built.add(mesh(new THREE.BoxGeometry(2, 2, 2), wallM, lerp(x1, x2, f), 10, lerp(z1, z2, f))); }
-      }
-      for (const [px, pz] of [[-S, -S], [S, -S], [-S, S], [S, S]]) { built.add(mesh(new THREE.CylinderGeometry(4.5, 5, 16, 10), wallM, px, 8, pz)); built.add(mesh(new THREE.ConeGeometry(5.8, 9, 10), roofM, px, 20.5, pz)); }
-      built.add(mesh(new THREE.BoxGeometry(18, 22, 16), wallM, 0, 11, -2));
-      built.add(mesh(new THREE.CylinderGeometry(4, 4, 12, 10), wallM, 6, 28, -6), mesh(new THREE.ConeGeometry(5.4, 9, 10), roofM, 6, 38.5, -6));
-      built.add(gable(20, 8, 18, roofM, 22));
-      built.add(mesh(new THREE.BoxGeometry(7, 8, 1), lam(0x4a3020), 0, 4, S + 1.6, false));
-      const flag = mesh(new THREE.BoxGeometry(5, 3, .3), red, 8.5, 46, -6); built.add(mesh(new THREE.CylinderGeometry(.3, .3, 6, 5), dark, 6, 45, -6), flag); o.flag = flag;
-      break;
-    }
-  }
-  // 공사 중: 터, 기둥, 올라가는 벽
-  site.add(mesh(new THREE.BoxGeometry(r * 2, 1, r * 1.5), lam(0x9a7a56), 0, .5, 0));
-  o.posts = [];
-  for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = mesh(new THREE.BoxGeometry(1.5, 1, 1.5).translate(0, .5, 0), dark, px * r * .8, 1, pz * r * .6); site.add(q); o.posts.push(q); }
-  o.core = mesh(new THREE.BoxGeometry(r * 1.4, 1, r * 1.1).translate(0, .5, 0), b.kind === 'granary' || b.kind === 'market' ? plank : stone, 0, 1, 0); site.add(o.core);
-  if (b.kind === 'castle') built.scale.setScalar(1.35);
-  g.add(built, site); g.rotation.y = b.rot || 0; world3.R.add(g);
-  return o;
-}
-
 /* 스프라이트 (2D 인물) — 같은 모습은 한 번만 그려 텍스처를 나눠 쓴다 */
 const SPR_W = 26, SPR_H = 34, SPR_FOOT = 5, SPR_PX = 3, SPR_CAP = 700;
 let SPRITE = false;
@@ -334,7 +178,7 @@ function sprKey(e) {
     const working = t && ((t === 'chop' && e.task.ph === 1) || (t === 'quarry' && e.task.ph === 1) || (t === 'build' && !e.moving && !e.carry));
     const anim = e.held || working || e.daze > 0;
     return ['p', e.tunic, e.hair, e.skin, e.age < 1 ? Math.round(e.age * 4) : 9, e.face, e.swim ? 1 : 0, t === 'sleep' && !e.moving ? 1 : 0,
-      e.moving ? Math.floor(((e.walk % TAU) + TAU) % TAU / TAU * 6) : 'x', e.praying || e.kneel > 0 ? 1 : 0, t === 'flee' ? 1 : 0, working ? t : 0,
+      e.moving ? Math.floor(((e.walk % TAU) + TAU) % TAU / TAU * 6) : 'x', e.praying || e.kneel > 0 ? 1 : 0, t === 'flee' ? 1 : 0, working ? t : 0, e.sick ? 1 : 0, e.thief ? 1 : 0,
       e.held ? 1 : 0, e.carry || 0, e.char > 0 ? 1 : 0, e.daze > 0 ? 1 : 0, e.love > .5 ? 1 : 0, anim ? af : 0].join('|');
   }
   return [e.kind, e.lamb ? Math.round(e.lamb * 3) : 0, e.face, e.swim ? 1 : 0, e.moving ? Math.floor(((e.walk * 1.4 % TAU) + TAU) % TAU / TAU * 6) : 'x',
@@ -375,17 +219,18 @@ function rgba(s) {
 }
 
 /* 매 프레임 동기화 */
+let shTick = 0;
 function render3D(dt) {
   const w3 = world3; if (!w3) return;
   if (W.hDirty) updateHeights();
   updFireMap();
   const dk = darkness(), nf = dk / .62;
   // 빛
-  const ph = phase(), dusk = ph > .55 && ph < .74 ? Math.sin((ph - .55) / .19 * Math.PI) : 0;
+  const ph = phase(), dusk = ph > .66 && ph < .84 ? Math.sin((ph - .66) / .18 * Math.PI) : 0;
   sun.intensity = lerp(2.4, .18, nf); hemi.intensity = lerp(1.15, .32, nf);
   sun.color.setRGB(1, lerp(.94, .7, dusk), lerp(.85, .55, dusk));
   hemi.color.setRGB(lerp(.9, .35, nf), lerp(.94, .42, nf), 1);
-  const ang = W.time / DAY * TAU * .25 - .6;
+  const ang = Math.sin(W.time / DAY * TAU) * .7;
   sun.position.set(W.BW / 2 - 380 + Math.sin(ang) * 120, 700, W.BH / 2 + 380); sun.target.position.set(W.BW / 2, 0, W.BH / 2); sun.target.updateMatrixWorld();
   scene.background.setRGB(lerp(.15, .06, nf), lerp(.11, .06, nf), lerp(.085, .1, nf)); scene.fog.color.copy(scene.background);
   const fl = .85 + Math.sin(T * 11) * .08 + Math.sin(T * 17) * .07;
@@ -399,7 +244,7 @@ function render3D(dt) {
   if (fx) { fxLight.position.set(fx.x, 50, fx.y); fxLight.intensity = Math.min(1, fx.t * 2) * 6; fxLight.distance = fx.r * 2.4; } else fxLight.intensity = 0;
   for (const m of W.meteors) { fxLight.position.set(m.x, (m.z || 0) + 20, m.y); fxLight.intensity = 5; fxLight.distance = 300; }
   // 나무
-  let nt = 0, np = 0, npn = 0;
+  let nt = 0, np = 0, npn = 0; const LF = seasonTint && seasonTint.leaf || [0x3f7f3a, 0x4f9542, 0x5ea64c, 0x74b955];
   for (const t of W.trees) {
     const g = .3 + .7 * t.growth, gh = groundH(t.x, t.y), sx = t.shake > 0 ? Math.sin(T * 60) * .8 : 0, sway = Math.sin(T * 1.3 + t.sway) * .5 * g;
     const burn = t.burning > 0, fl2 = Math.sin(T * 20 + t.sway) * .5 + .5;
@@ -407,7 +252,7 @@ function render3D(dt) {
     setI(w3.trunk, nt++, t.x + sx, gh, t.y, 1.3 * g, 11 * g, 1.3 * g, 0, 0x6b4428);
     if (t.pine) {
       for (let k = 0; k < 3; k++) {
-        const c = burn ? (fl2 > .5 === (k % 2 === 0) ? 0xff8a30 : 0xc4431a) : [0x2b5e38, 0x3a7a46, 0x4d9455][k];
+        const c = burn ? (fl2 > .5 === (k % 2 === 0) ? 0xff8a30 : 0xc4431a) : (seasonTint === TINT.winter ? [0x5f8574, 0xa9c4be, 0xf2f7f9] : [0x2b5e38, 0x3a7a46, 0x4d9455])[k];
         const r = (10 - k * 2.6) * g * .85;
         setI(w3.pine, npn++, t.x + sx + sway * k * .4, gh + 5 * g + k * 5.5 * g, t.y, r, 10 * g, r, t.sway, c);
       }
@@ -415,7 +260,7 @@ function render3D(dt) {
       const r = 7 * g;
       for (let k = 0; k < t.puffs.length; k++) {
         const [dx, dy, s] = t.puffs[k];
-        const c = burn ? (fl2 > .5 === (k % 2 === 0) ? 0xff9a40 : 0xc4431a) : [0x3f7f3a, 0x4f9542, 0x5ea64c, 0x74b955][k];
+        const c = burn ? (fl2 > .5 === (k % 2 === 0) ? 0xff9a40 : 0xc4431a) : LF[k];
         setI(w3.puff, np++, t.x + dx * g + sway + sx, gh + 13 * g + (2 - dy) * g * .7 + k * .5 * g, t.y + dy * g * .7, r * s * 1.15, r * s * 1.05, r * s * 1.15, t.sway + k, c);
       }
     }
@@ -436,22 +281,26 @@ function render3D(dt) {
   let nx = 0, nl = 0, nball = 0;
   for (const f of W.fields) {
     const gh = groundH(f.x, f.y);
-    if (!f.built) { const p = Math.min(1, f.progress); setI(w3.box, nx++, f.x - 14 + 14 * p, gh - .4, f.y, Math.max(.1, 28 * p), 1, 18, 0, 0xb08a60); continue; }
-    setI(w3.box, nx++, f.x, gh - .6, f.y, 28, 1.6, 18, 0, 0x7d5a38);
+    if (!f.built) { const p = prog(f); setI(w3.box, nx++, f.x - (14 - 14 * p) * BS, gh - .4, f.y, Math.max(.1, 28 * p) * BS, 1, 18 * BS, 0, 0xb08a60); continue; }
+    if (placing && placing.b === f) continue;
+    setI(w3.box, nx++, f.x, gh - .6, f.y, 28 * BS, 1.6, 18 * BS, 0, 0x7d5a38);
     const g = f.growth, cc = g >= 1 ? 0xe8c040 : g > .7 ? 0xb8c048 : 0x5fae44;
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) setI(w3.box, nx++, f.x - 14 + 2.5 + c * 3.9 + Math.sin(T * 2 + c + r) * .2, gh + .9, f.y - 9 + 3 + r * 4.1, 1.3, .6 + g * 5, 1.3, 0, cc);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) setI(w3.box, nx++, f.x + (c * 3.9 - 11.5) * BS + Math.sin(T * 2 + c + r) * .2, gh + .9, f.y + (r * 4.1 - 6) * BS, 1.6, .6 + g * 6.5, 1.6, 0, cc);
   }
   for (const gv of W.graves) { const gh = groundH(gv.x, gv.y), a = gv.t > 40 ? 1 - (gv.t - 40) / 10 : 1; setI(w3.box, nx++, gv.x, gh, gv.y, 4.6, 7 * a, 2.4, 0, 0x9a958e); setI(w3.box, nx++, gv.x, gh, gv.y + 3, 5, 1 * a, 4, 0, 0x7a5a3a); }
-  for (const h of W.houses) if (!h.built) for (let k = 0; k < Math.min(h.woodIn, 6); k++) setI(w3.log, nl++, h.x - 17 + (k % 3) * .5, groundH(h.x, h.y) + 1.1 + Math.floor(k / 3) * 2.1, h.y + 9 - (k % 3) * 2.2, 4, 1, 1, 0, 0x9c6a3c);
-  for (const s of [V.shrine]) if (s && !s.built) for (let k = 0; k < Math.min(s.woodIn, 10); k++) setI(w3.log, nl++, s.x - 18 + (k % 4) * .5, groundH(s.x, s.y) + 1.1 + Math.floor(k / 4) * 2.1, s.y + 10 - (k % 4) * 2.2, 4, 1, 1, 0, 0x9c6a3c);
   // 모닥불
   for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; setI(w3.rock, nr++, V.cx + Math.cos(a) * 7, cgh + .8, V.cy + Math.sin(a) * 7, 2.1, 1.6, 2.1, a, k % 2 ? 0x8d8a86 : 0xa5a19a); }
   setI(w3.log, nl++, V.cx, cgh + 1.5, V.cy, 6, 1.3, 1.3, .6, 0x5a3a22); setI(w3.log, nl++, V.cx, cgh + 1.8, V.cy, 6, 1.3, 1.3, -.6, 0x5a3a22);
-  const wn = Math.min(14, Math.floor(V.wood));
-  for (let k = 0; k < wn; k++) { const row = Math.floor(k / 5), c = k % 5; setI(w3.log, nl++, V.cx - 20 - row, cgh + 1.2 + row * 2.1, V.cy + 6 - c * 2.3 + row, 5, 1.05, 1.05, Math.PI / 2 + .1, k % 2 ? 0x8a5a30 : 0x9c6a3c); }
-  setI(w3.box, nx++, V.cx + 20, cgh, V.cy + 4, 11, 3.5, 8, 0, 0x9a7040);
-  const fn = Math.min(12, Math.floor(V.food));
-  for (let k = 0; k < fn; k++) setI(w3.ball, nball++, V.cx + 16 + (k % 4) * 2.6, cgh + 4 + Math.floor(k / 4) * 1.6, V.cy + 2.5 + (k % 3) * 1.8, 1.4, 1.4, 1.4, 0, [0xd8433a, 0xf0b030, 0xe86a2a][k % 3]);
+  for (let k = 0; k < 9; k++) { const row = Math.floor(k / 5), c = k % 5; setI(w3.log, nl++, V.cx - 20 - row, cgh + 1.2 + row * 2.1, V.cy + 6 - c * 2.3 + row, 5, 1.05, 1.05, Math.PI / 2 + .1, k % 2 ? 0x8a5a30 : 0x9c6a3c); }
+  for (const b of W.blds) if (!b.built) { const gh = groundH(b.x, b.y), r = bR(b.kind), k1 = Math.ceil((1 - prog(b)) * 7); for (let k = 0; k < k1; k++) { setI(w3.log, nl++, b.x - r - 6 + (k % 3) * .5, gh + 1.1 + Math.floor(k / 3) * 2.1, b.y + r * .5 - (k % 3) * 2.2, 4, 1, 1, 0, 0x9c6a3c); setI(w3.rock, nr++, b.x + r + 5 + (k % 3) * 2.4, gh + 1.4 + Math.floor(k / 3) * 1.8, b.y + r * .4 - (k % 2) * 2.2, 1.6, 1.3, 1.5, k, 0xa09b94); } }
+  // 부탁: 바닥 고리, 목적지 깃발, 낚시찌
+  let nq = 0;
+  for (const q of W.quests) {
+    if (q.ring) { const m = w3.qring[nq++]; if (m) { const gh = groundH(q.ring.x, q.ring.y); m.visible = true; m.position.set(q.ring.x, Math.max(gh, WATER_Y) + 1.4, q.ring.y); m.scale.setScalar(q.r * (1 + Math.sin(T * 4) * .04)); m.material.opacity = .65 + Math.sin(T * 5) * .25; } }
+    if (q.flag) { const f = q.ring, gh = groundH(f.x, f.y); setI(w3.box, nx++, f.x, gh, f.y, 1, 20, 1, 0, 0x7a4e2a); setI(w3.box, nx++, f.x + 5, gh + 13 + Math.sin(T * 5) * .4, f.y, 9, 6, .6, Math.sin(T * 4) * .2, 0xff5a3c); }
+    if (q.type === 'fish') setI(w3.ball, nball++, q.tap.x, WATER_Y + (q.bite > 0 ? -2.4 : 1 + Math.sin(T * 3) * .4), q.tap.y, 2.4, 2.4, 2.4, 0, 0xff4a30);
+  }
+  for (; nq < w3.qring.length; nq++) w3.qring[nq].visible = false;
   doneI(w3.box, nx); doneI(w3.ball, nball);
   const fs = isNight() ? 1.4 : 1;
   w3.flame.position.set(V.cx, cgh + 1.2, V.cy);
@@ -461,52 +310,35 @@ function render3D(dt) {
   const live = new Set();
   for (const h of W.houses) {
     live.add(h); let o = w3.houses.get(h);
-    if (o && o.tier !== (h.tier || 0)) { o.g.removeFromParent(); o = null; }
+    if (o && o.tier !== houseTier(h.lv)) { o.g.removeFromParent(); freeG(o.g); o = null; }
     if (!o) { o = makeHouse(h); w3.houses.set(h, o); }
-    o.scaf.visible = !!h.upg;
-    o.g.position.set(h.x, groundH(h.x, h.y), h.y);
-    o.built.visible = h.built; o.site.visible = !h.built;
-    if (!h.built) {
-      const p = h.progress; for (const q of o.posts) q.scale.y = Math.max(.01, 12 * Math.min(1, p * 2));
-      o.wp.visible = p > .5; o.wp.scale.y = Math.max(.01, (p - .5) * 2 * 12);
-    } else {
+    syncB(h, o);
+    if (h.built) {
       const b = h.burning ? clamp(1 - h.hp, 0, 1) : 0;
       o.wallM.color.copy(o.wallC).lerp(col2.set(0x3a2a22), b);
       o.roofM.color.copy(o.roofC).lerp(col2.set(0x2a1a12), h.burning ? .4 + b * .5 : 0);
-      const lit = dk > .15 && W.people.some(p => p.home === h && p.inside);
-      o.winM.emissiveIntensity = lit ? 1.4 : 0;
+      o.winM.emissiveIntensity = dk > .15 && (window.VISIT || W.people.some(p => p.home === h && p.inside)) ? 1.4 : 0;
     }
   }
-  for (const [h, o] of w3.houses) if (!live.has(h)) { o.g.removeFromParent(); w3.houses.delete(h); }
+  for (const [h, o] of w3.houses) if (!live.has(h)) { o.g.removeFromParent(); freeG(o.g); w3.houses.delete(h); }
   // 공공 건물
   const liveB = new Set();
   for (const b of W.blds) {
-    liveB.add(b); let o = w3.blds.get(b); if (!o) { o = makeBld(b); w3.blds.set(b, o); }
-    o.g.position.set(b.x, groundH(b.x, b.y), b.y);
-    o.built.visible = b.built; o.site.visible = !b.built;
-    if (!b.built) { const p = b.progress; for (const q of o.posts) q.scale.y = Math.max(.01, 14 * Math.min(1, p * 2)); o.core.visible = p > .3; o.core.scale.y = Math.max(.01, (p - .3) / .7 * 10); }
-    else {
-      if (o.spin) o.spin.rotation.z -= dt * (1.2 + Math.sin(T * .3) * .4);
-      if (o.bell) o.bell.rotation.z = W.bellDay === W.dayNum && phase() < .22 ? Math.sin(T * 6) * .35 * Math.max(0, (.22 - phase()) / .15) : 0;
-      if (o.flag) o.flag.position.x = 8.5 + Math.sin(T * 4) * .3;
-    }
+    liveB.add(b); let o = w3.blds.get(b); const fl = Math.min(4, Math.floor(b.lv / 5));
+    if (o && (o.dirty || o.fl !== fl)) { o.g.removeFromParent(); freeG(o.g); o = null; }
+    if (!o) { o = makeBld(b); o.fl = fl; w3.blds.set(b, o); }
+    syncB(b, o); if (b.built) animB(b, o, dt, dk);
   }
-  for (const [b, o] of w3.blds) if (!liveB.has(b)) { o.g.removeFromParent(); w3.blds.delete(b); }
-  // 재료 더미 (공사 중인 건물, 고치는 집)
-  for (const b of W.blds) if (!b.built) {
-    const gh = groundH(b.x, b.y), r = BUILD[b.kind].r;
-    for (let k = 0; k < Math.min(b.woodIn, 8); k++) setI(w3.log, nl++, b.x - r - 6 + (k % 3) * .5, gh + 1.1 + Math.floor(k / 3) * 2.1, b.y + r * .5 - (k % 3) * 2.2, 4, 1, 1, 0, 0x9c6a3c);
-    for (let k = 0; k < Math.min(b.stoneIn, 8); k++) setI(w3.rock, nr++, b.x + r + 5 + (k % 3) * 2.4, gh + 1.4 + Math.floor(k / 3) * 1.8, b.y + r * .4 - (k % 2) * 2.2, 1.6, 1.3, 1.5, k, 0xa09b94);
-  }
-  for (const h of W.houses) if (h.upg) { const gh = groundH(h.x, h.y); for (let k = 0; k < Math.min(h.stoneIn, 6); k++) setI(w3.rock, nr++, h.x + 17 + (k % 3) * 2.4, gh + 1.4 + Math.floor(k / 3) * 1.8, h.y + 6 - (k % 2) * 2.2, 1.6, 1.3, 1.5, k, 0xa09b94); }
+  for (const [b, o] of w3.blds) if (!liveB.has(b)) { o.g.removeFromParent(); freeG(o.g); w3.blds.delete(b); }
   doneI(w3.rock, nr); doneI(w3.log, nl);
-  // 신전
-  if (V.shrine) {
-    if (!w3.shrine || w3.shrineOf !== V.shrine) { if (w3.shrine) w3.shrine.g.removeFromParent(); w3.shrine = makeShrine(); w3.shrineOf = V.shrine; }
-    const s = V.shrine, o = w3.shrine; o.g.position.set(s.x, groundH(s.x, s.y), s.y);
-    o.built.visible = s.built; o.site.visible = !s.built; o.stub.scale.y = Math.max(.01, 44 * s.progress);
-    if (s.built) { const pa = o.flag.geometry.attributes.position, b = o.base; for (let i = 0; i < pa.count; i++) { const u = b[i * 3] / o.FW; pa.array[i * 3 + 2] = Math.sin(T * 5 - u * 4) * 2.2 * u; } pa.needsUpdate = true; o.flag.geometry.computeVertexNormals(); }
-  } else if (w3.shrine) { w3.shrine.g.removeFromParent(); w3.shrine = null; }
+  // 장난감 기차
+  if (hasBld('train') && W.blds.some(b => b.kind === 'train' && b.built)) {
+    const t = w3.train || (w3.train = makeTrain(w3.R)); t.u = (t.u + dt / 34) % 1;
+    t.cars.forEach((c, k) => { const [x, y, a] = t.at(t.u - k * 19 / t.L0); c.position.set(x, -BOARD_T + 1.6, y); let d = a - c.rotation.y; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; c.rotation.y += d * Math.min(1, dt * 7); });
+    if (R() < dt * 5) { const c = t.cars[0].position; part('smoke', c.x, c.z, { z: 20, vz: 16, max: 1.8, s: 2, c: 'rgba(235,232,226,.7)' }); } if (R() < dt * .02 && started) SFX.toot();
+  }
+  // 짓는 자리 미리보기
+  if (placing) { const p = placing, gh = groundH(p.x, p.y); p.g.position.set(p.x, gh, p.y); p.g.userData.ring.material.color.set(p.ok ? 0x7dff8a : 0xff5040); p.g.userData.body.position.y = Math.abs(Math.sin(T * 3)) * 3; }
   // 구름 그림자 (판 위에서만)
   W.shadows.forEach((sd, k) => { const m = w3.cshadow[k]; if (!m) return; const on = sd.x > -sd.r * .5 && sd.x < W.BW + sd.r * .5; m.visible = on; m.position.set(clamp(sd.x, 0, W.BW), 13, sd.y); m.scale.set(sd.r, 1, sd.r * .7); m.material.opacity = .1 * (1 - darkness()); });
   // 구름
@@ -542,7 +374,7 @@ function render3D(dt) {
   }
   // 커서
   const rad = { rain: 48, bless: 62, meteor: 44 }[tool];
-  if (ptr && ptr.fine && rad && started && !ended && !gest) {
+  if (ptr && ptr.fine && rad && started && !gest) {
     const w = toWorld(ptr.x, ptr.y); w3.cursor.visible = !w.miss;
     w3.cursor.position.set(w.x, Math.max(groundH(w.x, w.y), WATER_Y) + 1.5, w.y); w3.cursor.scale.setScalar(rad);
     w3.cursor.material.color.set(tool === 'meteor' ? 0xff5040 : 0xffffff);
@@ -569,6 +401,8 @@ function render3D(dt) {
       case 'smoke': put(p.x, gy, p.y, p.s * 2.2, rgba(p.c), (1 - f) * .5); break;
       case 'steam': put(p.x, gy, p.y, 4 + f * 4, rgba(p.c), (1 - f) * .5); break;
       case 'debris': case 'chip': case 'leaf': put(p.x, gy, p.y, p.s * 1.4, rgba(p.c), f > .8 ? (1 - f) * 5 : 1); break;
+      case 'snow': put(p.x, gy, p.y, p.s * 1.5, rgba(p.c), Math.min(1, (1 - f) * 4)); break;
+      case 'petal': put(p.x + Math.sin(p.life * 2 + p.s) * 4, gy, p.y, p.s * 1.7, rgba(p.c), Math.min(1, (1 - f) * 4)); break;
       case 'dust': put(p.x, gy, p.y, p.s * 2 * (1 + f), rgba(p.c), (1 - f) * .8); break;
       case 'drop': put(p.x, gy, p.y, 1.3, rgba(p.c), .8); if (p.z <= 2 && !p.sp) { p.sp = 1; part('splash', p.x, p.y, { max: .25, s: 1.5, c: 'rgba(220,240,255,.8)' }); } break;
       case 'splash': put(p.x, gy + .3, p.y, p.s * 2 * (1 + f * 2), rgba(p.c), (1 - f) * .7); break;
@@ -601,6 +435,7 @@ function render3D(dt) {
   for (const a of W.animals) doS(a);
   for (const [e, s] of w3.sprites) if (!liveS.has(e)) { s.spr.removeFromParent(); s.sh.removeFromParent(); s.spr.material.dispose(); s.sh.material.dispose(); w3.sprites.delete(e); }
   camApply();
+  renderer.shadowMap.needsUpdate = (++shTick % 3) === 0;
   renderer.render(scene, camera);
 }
 
@@ -616,18 +451,49 @@ function fxTick(dt) {
   if (R() < .12) part('spark', V.cx + rand(-2, 2), V.cy, { z: 7, vz: rand(20, 40), vx: rand(-6, 6), max: rand(.5, 1), c: '#ffc060', s: .9 });
 }
 
-/* 2D 오버레이: 말풍선, 이름표, 커서 */
-function drawUI() {
+/* 2D 오버레이: 동전 · 부탁 · 사건 · 공사 표시 */
+function pin(x, y, ico, r, bg, p) { // 화면 밖이면 가장자리에 붙는다
+  const m = r + 6, top = view.y + r, bot = view.y + view.h - r, off = x < m || x > VW - m || y < top || y > bot; const qx = clamp(x, m, VW - m), qy = clamp(y, top, bot) + Math.sin(T * 4 + x) * 2;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(qx + 1, qy + 2, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(qx, qy, r, 0, TAU); ctx.fill();
+  if (p !== undefined) { ctx.lineWidth = 3; ctx.strokeStyle = p < .18 ? '#ff5a3c' : '#7cbf57'; ctx.beginPath(); ctx.arc(qx, qy, r, -Math.PI / 2, -Math.PI / 2 + TAU * p); ctx.stroke(); }
+  if (!off) { ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(qx - 5, qy + r - 2); ctx.lineTo(qx, qy + r + 7); ctx.lineTo(qx + 5, qy + r - 2); ctx.fill(); }
+  ctx.fillStyle = '#2a2220'; ctx.font = `${r * 1.15}px sans-serif`; ctx.fillText(ico, qx, qy + 1);
+}
+function drawMarks(fs) {
+  const own = !window.VISIT;
+  for (const b of allB()) {
+    b.bub = null; const g = groundH(b.x, b.y);
+    if (!b.built) { const s = toScreen(b.x, b.y, g + 24); if (!s.behind) { const t = dur(b.t1 - nowMs()), p = prog(b), w = 46; ctx.fillStyle = 'rgba(32,24,20,.78)'; rr(s.x - w / 2 - 3, s.y - 12, w + 6, 24, 8); ctx.fill(); ctx.fillStyle = '#4a3a30'; ctx.fillRect(s.x - w / 2, s.y + 4, w, 4); ctx.fillStyle = '#8fd4f2'; ctx.fillRect(s.x - w / 2, s.y + 4, w * p, 4); ctx.fillStyle = '#fff'; ctx.font = '11px Jua, sans-serif'; ctx.fillText('🔨' + t, s.x, s.y - 3); } continue; }
+    if (!own || !ripe(b) || placing) continue;
+    const s = toScreen(b.x, b.y, g + bTop(b) + 9); if (s.behind || s.x < -20 || s.x > VW + 20 || s.y < view.y - 16 || s.y > VH) continue;
+    const full = clamp(b.pend / Math.max(1, incOf(b) / 60 * bubSec() * 8), 0, 1), r = (VW < 700 ? 10 : 11) + full * 4, y = s.y - r + Math.sin(T * 3 + b.x) * 2; b.bub = { x: s.x, y };
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.arc(s.x + 1, y + 2, r + 2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(s.x, y, r + 2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(s.x - 4, y + r); ctx.lineTo(s.x, y + r + 7); ctx.lineTo(s.x + 4, y + r); ctx.fill();
+    ctx.fillStyle = '#d6962a'; ctx.beginPath(); ctx.arc(s.x, y, r - 1, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffd34a'; ctx.beginPath(); ctx.arc(s.x, y - .8, r - 2.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff1b8'; ctx.beginPath(); ctx.arc(s.x - r * .3, y - r * .35, r * .22, 0, TAU); ctx.fill();
+  }
+  for (const q of W.quests) { const o = qPos(q); if (!o || o.gone || o.held) continue; const h = o.kind === 'p' || o.kind === 'sheep' || o.kind === 'wolf' ? baseY(o) + headH(o) + 12 : groundH(o.x, o.y) + (o.built ? bTop(o) + 14 : 16), s = toScreen(o.x, o.y, h); pin(s.behind ? VW / 2 : s.x, (s.behind ? VH : s.y) - 16, q.ico, VW < 640 ? 14 : 16, '#fff', clamp(q.t / q.max, 0, 1)); }
+  if (W.ev) { let sx = 0, sy = 0, n = 0; for (const o of W.ev.o) if (!o.hit && o.m.visible !== false) { const [x, y] = evXY(o); sx += x; sy += y; n++; if (T % .8 < .4 && ['coin', 'plane', 'gift', 'dice'].includes(W.ev.type)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, EV[W.ev.type].tap * .6, 0, TAU); ctx.stroke(); } } if (n) { sx /= n; sy /= n; if (sx < 0 || sx > VW || sy < view.y || sy > view.y + view.h) pin(sx, sy, EV[W.ev.type].ico, 18, '#e8d4ff'); } }
+  if (W.card && W.card.p && !W.card.p.gone && !W.card.p.inside) { const p = W.card.p, s = toScreen(p.x, p.y, baseY(p) + headH(p) + 12); if (!s.behind) pin(s.x, s.y - 16, '📜', 15, '#ffe07a'); }
+  if (hintAt && !placing && !sheet) { const o = hintAt, s = o.bub || toScreen(o.x, o.y, groundH(o.x, o.y) + 8); ctx.font = '34px sans-serif'; ctx.fillText('👆', s.x + 5, s.y + 27 + Math.abs(Math.sin(T * 5)) * 9); }
+  ctx.font = `${fs}px Jua, "Apple SD Gothic Neo", sans-serif`;
+}
+
+/* 말풍선, 이름표, 커서 */
+function drawUI(dt) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   if (W.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${W.flash * .6})`; ctx.fillRect(0, 0, cv.width, cv.height); }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const fs = VW < 640 ? 12 : 14;
   ctx.font = `${fs}px Jua, "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const boxes = [];
   const bub = e => {
     if (!e.bubble || e.inside) return;
     const b = e.bubble, s = toScreen(e.x, e.y, baseY(e) + headH(e)); if (s.behind) return;
     const a = Math.min(1, b.t * 3, (b.max - b.t) * 8 + .2);
-    const tw = ctx.measureText(b.text).width + 14, th = fs + 10, y = s.y - th / 2 - 6;
+    const tw = ctx.measureText(b.text).width + 14, th = fs + 10; let y = s.y - th / 2 - (e.q && !e.q.secret ? 58 : 6); // 부탁 표시와 겹치지 않게
+    if (s.x < -40 || s.x > VW + 40 || y < 0 || y > VH) return;
+    for (let k = 0; k < 4; k++) { const h = boxes.find(o => Math.abs(o[0] - s.x) < (o[2] + tw) / 2 && Math.abs(o[1] - y) < th); if (!h) break; y = h[1] - th - 3; } boxes.push([s.x, y, tw]);
     ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(s.x - tw / 2 + 1, y - th / 2 + 2, tw, th, th / 2); ctx.fill();
     ctx.fillStyle = '#fffaf0'; rr(s.x - tw / 2, y - th / 2, tw, th, th / 2); ctx.fill();
@@ -637,32 +503,23 @@ function drawUI() {
   };
   for (const p of W.people) bub(p);
   for (const a of W.animals) bub(a);
-  // 영주님 허락을 기다리는 터: 물음표 (화면 밖이면 가장자리에 표시)
-  for (const s of V.sites) if (s.ask && !s.gone) {
-    const q = toScreen(s.x, s.y, groundH(s.x, s.y) + 34);
-    let qx = q.x, qy = q.y; const m = 24, off = q.behind || qx < m || qx > VW - m || qy < 70 || qy > VH - 90;
-    if (off) { qx = clamp(q.behind ? VW / 2 : qx, m, VW - m); qy = clamp(q.behind ? VH - 100 : qy, 78, VH - 100); }
-    const by = qy + Math.sin(T * 4) * 2, r = off ? 15 : 14;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(qx + 1, by + 2, r, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#ffd34a'; ctx.beginPath(); ctx.arc(qx, by, r, 0, TAU); ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-    ctx.fillStyle = '#2a2220'; ctx.font = `bold ${fs + 6}px Jua, sans-serif`; ctx.fillText('?', qx, by + 1); ctx.font = `${fs}px Jua, "Apple SD Gothic Neo", sans-serif`;
-  }
+  if (started) drawMarks(fs);
   if (hoverE && !hoverE.gone && hoverE.kind === 'p' && !hoverE.inside && !hoverE.bubble) {
     const e = hoverE, s = toScreen(e.x, e.y, baseY(e) + headH(e));
-    const job = e.held ? '하늘을 나는 중' : e.daze > 0 ? '어질어질' : e.kneel > 0 ? '엎드린 중' : TASKNAME[e.task && e.task.type] || '멍때리는 중';
+    const job = e.held ? '하늘을 나는 중' : e.daze > 0 ? '어질어질' : e.kneel > 0 ? '엎드린 중' : e.q ? TASKNAME.quest : TASKNAME[e.task && e.task.type] || '멍때리는 중';
     const txt = `${e.name}${e.age < 1 ? tr(' (아기)') : ''} · ${tr(job)}`;
-    const sub = `${K('배고픔 {n}%', { n: Math.round(e.hunger * 100) })} · ${tr(e.love > e.fear ? '❤ 영주님을 따름' : e.fear > .4 ? '😨 영주님을 두려워함' : '🙂 그럭저럭')}`;
+    const sub = `${tr(e.love > e.fear ? '❤ 영주님을 따름' : e.fear > .4 ? '😨 영주님을 두려워함' : '🙂 그럭저럭')}`;
     const w1 = Math.max(ctx.measureText(txt).width, ctx.measureText(sub).width * .9) + 18;
     ctx.fillStyle = 'rgba(32,24,20,.88)'; rr(s.x - w1 / 2, s.y - 48, w1, 38, 10); ctx.fill();
     ctx.fillStyle = '#ffe9b8'; ctx.fillText(txt, s.x, s.y - 37);
     ctx.font = `${fs - 2}px Jua, sans-serif`; ctx.fillStyle = '#d9c7ad'; ctx.fillText(sub, s.x, s.y - 21);
   }
-  if (ptr && ptr.fine && tool && started && !ended && !gest) {
+  if (ptr && ptr.fine && tool && started && !gest && !placing) {
     ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const holding = tool === 'hand' && act && act.type === 'hold';
     const ic = tool === 'hand' ? (holding ? '🤏' : '✋') : TOOL[tool].ico;
     ctx.save(); ctx.translate(ptr.x + (tool === 'hand' ? 4 : 16), ptr.y - (holding ? 18 : tool === 'hand' ? 12 : 16)); if (tool === 'hand') ctx.rotate(-.2);
     ctx.fillText(ic, 0, 0); ctx.restore();
   }
+  drawFx(dt);
 }

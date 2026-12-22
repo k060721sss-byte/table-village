@@ -6,8 +6,11 @@ const $ = s => document.querySelector(s);
    tr(ko): 사전(EN)에서 찾아 돌려줌 (lang.js). K(ko, {n}): 이름이 들어가는 문장.
    한국어 원문에 {n:이/가}처럼 조사를 적으면 한국어에선 받침에 맞춰 붙고, 영어에선 사라진다. */
 const EN_ON = window.LANG === 'en';
-function K(s, v = {}) {
-  const t = EN_ON && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+function K(s, v = {}) { return fillT(EN_ON && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s, v); }
+// 새 문구는 한국어·영어를 나란히 적는다: T2('한국어', 'English'), 이름이 들어가면 K2(ko, en, {n})
+const T2 = (ko, en) => EN_ON ? en : ko;
+const K2 = (ko, en, v = {}) => fillT(EN_ON ? en : ko, v);
+function fillT(t, v = {}) {
   return t.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, k, pp) => { const w = String(v[k] ?? ''); if (!pp) return w; if (EN_ON) return ''; const [a, b] = pp.split('/'); return batchim(w) ? a : b; });
 }
 const qt = s => EN_ON ? `“${s}”` : `「${s}」`; // 이름 따옴표
@@ -16,10 +19,10 @@ const lc = document.createElement('canvas'), lx = lc.getContext('2d');
 const R = Math.random, rand = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, hyp = Math.hypot;
 const TAU = Math.PI * 2;
-const TS = 16, GRAV = 620, DAY = 45, GAME_LEN = 300;
+const TS = 16, GRAV = 620, DAY = 120, GIFT_LEN = 300; // DAY: 탁자 위 하루(초), GIFT_LEN: 5분 선물
 let DPR = 1, VW = 1, VH = 1, view = { x: 0, y: 0, w: 1, h: 1 };
 let W = null, V = null, tool = 'hand', uid = 0, T = 0;
-let started = false, ended = false, paused = false;
+let started = false, paused = false;
 
 /* ───────── 한국어 조사 ───────── */
 function batchim(w) { const c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return false; return (c - 0xAC00) % 28 !== 0; }
@@ -48,45 +51,18 @@ const HAIRS = ['#3a2618','#5a3a22','#1d1d1d','#8a5a2b','#2a2a3a'];
 const ROOFS = ['#c4533a','#b2482e','#8f5a3a','#a84a5a','#4f6fa0','#5d8a4a'];
 
 const TOOLS = [
-  { id: 'hand', ico: '✋', name: '손', cost: 0, desc: '✋ 사람이나 동물을 집어 들어요. 휙 놓으면 던져져요.' },
-  { id: 'rain', ico: '🌧️', name: '비', cost: 6, per: '/초', desc: '🌧️ 누르고 있는 동안 비가 내려요. 불을 끄고, 나무와 곡식을 키워요.' },
-  { id: 'seed', ico: '🌱', name: '씨앗', cost: 1, desc: '🌱 문지르면 나무가 심어져요. 마을엔 장작이 필요해요.' },
-  { id: 'bless', ico: '✨', name: '축복', cost: 20, desc: '✨ 치유하고 곡식을 영글게 해요. 사람들의 충성심이 올라가요.' },
-  { id: 'sheep', ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 마을의 고기가 되어요.' },
-  { id: 'human', ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
-  { id: 'bolt', ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
-  { id: 'wolf', ico: '🐺', name: '늑대', cost: 15, desc: '🐺 시련을 내려요. 사람들이 뭉치면 이겨낼지도.' },
-  { id: 'meteor', ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
+  { id: 'hand', at: 1, ico: '✋', name: '손', cost: 0, desc: '✋ 사람이나 동물을 집어 들어요. 휙 놓으면 던져져요.' },
+  { id: 'rain', at: 3, ico: '🌧️', name: '비', cost: 6, per: '/초', desc: '🌧️ 누르고 있는 동안 비가 내려요. 불을 끄고 밭의 세금이 빨리 차요.' },
+  { id: 'seed', at: 4, ico: '🌱', name: '씨앗', cost: 1, desc: '🌱 문지르면 나무가 심어져요. 숨바꼭질하기 좋아져요.' },
+  { id: 'bless', at: 7, ico: '✨', name: '축복', cost: 20, desc: '✨ 아픈 사람을 고치고 밭을 영글게 해요. 다들 영주님을 더 따라요.' },
+  { id: 'sheep', at: 6, ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 다들 이름부터 지어요.' },
+  { id: 'human', at: 10, ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
+  { id: 'party', at: 14, ico: '🎉', name: T2('잔치', 'Feast'), cost: 120, desc: T2('🎉 온 마을이 춤춰요. 잠깐 동안 세금이 세 배가 돼요. (10분에 한 번)', '🎉 The whole village dances. Taxes triple for a while. (Once per 10 min)') },
+  { id: 'bolt', at: 9, ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
+  { id: 'wolf', at: 12, ico: '🐺', name: '늑대', cost: 15, desc: '🐺 시련을 내려요. 사람들이 뭉치면 이겨낼지도.' },
+  { id: 'meteor', at: 16, ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
 ];
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
-
-/* ───────── 건물 · 마을 등급 ───────── */
-// wood·stone: 필요한 재료, time: 짓는 시간(초, 한 사람 기준), r: 차지하는 반지름, ring: 모닥불에서의 거리 [최소, 최대]
-const BUILD = {
-  house:    { name: '집',     wood: 5,  stone: 0,  time: 9,   r: 11, ring: [40, 220] },
-  field:    { name: '밭',     wood: 2,  stone: 0,  time: 5,   r: 15, ring: [40, 260] },
-  shrine:   { name: '영주님 깃발', wood: 10, stone: 0,  time: 16,  r: 11, ring: [34, 200] },
-  well:     { name: '우물',   wood: 3,  stone: 6,  time: 14,  r: 8,  ring: [26, 90] },
-  granary:  { name: '창고',   wood: 14, stone: 4,  time: 24,  r: 12, ring: [40, 160] },
-  windmill: { name: '풍차',   wood: 16, stone: 10, time: 40,  r: 10, ring: [90, 260] },
-  market:   { name: '장터',   wood: 20, stone: 14, time: 50,  r: 15, ring: [34, 130] },
-  bell:     { name: '종탑',   wood: 10, stone: 24, time: 60,  r: 9,  ring: [40, 150] },
-  statue:   { name: '영주님 동상', wood: 4,  stone: 36, time: 80,  r: 9,  ring: [36, 160] },
-  castle:   { name: '성',     wood: 40, stone: 70, time: 220, r: 26, ring: [110, 320] },
-};
-const UPGRADE = [null, { wood: 8, stone: 4, time: 12 }, { wood: 10, stone: 10, time: 16 }]; // 집 고치기 (기와집, 이층집)
-const LEVELS = [
-  { name: '야영지' },
-  { name: '움막촌', need: { house: 1 } },
-  { name: '작은 마을', need: { days: 6, pop: 8, house: 3 }, unlock: ['well', 'granary'], msg: '사람들이 돌을 캐기 시작했다. 우물과 창고를 지을 수 있다.' },
-  { name: '마을', need: { days: 20, pop: 16, shrine: 1, well: 1 }, unlock: ['windmill'], tier: 1, expand: true, msg: '탁자보가 한 뼘 펼쳐졌다. 기와집과 풍차를 지을 수 있다.' },
-  { name: '큰 마을', need: { days: 50, pop: 30, granary: 1, windmill: 1 }, unlock: ['market', 'bell'], msg: '장터가 서면 탁자 끝에서 나그네가 찾아온다.' },
-  { name: '읍내', need: { days: 120, pop: 45, market: 1, bell: 1 }, unlock: ['statue'], tier: 2, expand: true, msg: '탁자보가 또 펼쳐졌다. 사람들이 영주님 동상을 세우려 한다.' },
-  { name: '고을', need: { days: 240, pop: 60, statue: 1 }, unlock: ['castle'], expand: true, msg: '탁자 끝까지 땅이 넓어졌다. 이제 성을 쌓을 차례다.' },
-  { name: '탁자 왕국', need: { days: 400, pop: 80, castle: 1 }, msg: '탁자 위에 왕국이 섰다.' },
-];
-// days: 마을 나이(일). 하루 45초라 80일 ≈ 1시간. 손 안 대고 두면 탁자 왕국까지 5시간쯤
-const NEEDNAME = { days: '📅', pop: '인구', house: '집', shrine: '깃발', well: '우물', granary: '창고', windmill: '풍차', market: '장터', bell: '종탑', statue: '동상', castle: '성' };
 
 const DISC = [
   ['baby', '첫 울음', '첫 아기가 태어났다'],
@@ -108,6 +84,15 @@ const DISC = [
   ['traveler', '나그네', '탁자 끝에서 나그네가 찾아왔다'],
   ['expand', '탁자보', '탁자 위 땅이 넓어졌다'],
   ['kingdom', '탁자 왕국', '마을이 왕국이 되었다'],
+  ['cat', T2('고양이 퇴치', 'Cat Repellent'), T2('고양이 발을 돌려보냈다', 'You sent the cat paw home')],
+  ['thief', T2('현행범', 'Red-handed'), T2('도둑을 집어 올렸다', 'You picked up a thief')],
+  ['wedding', T2('중매', 'Matchmaker'), T2('두 사람을 이어 주었다', 'You brought two people together')],
+  ['fish', T2('손맛', 'Gone Fishing'), T2('탁자 위 물에서 뭔가를 낚았다', 'You caught something on a table')],
+  ['combo', T2('세금의 리듬', 'Tax Rhythm'), T2('세금을 스무 번 연달아 걷었다', 'You collected taxes 20 times in a row')],
+  ['six', T2('여섯', 'Six'), T2('주사위에서 6이 나왔다', 'You rolled a six')],
+  ['party', T2('잔치', 'Feast'), T2('온 마을이 춤을 췄다', 'The whole village danced')],
+  ['set', T2('한 벌', 'Full Set'), T2('잡동사니 한 벌을 다 모았다', 'You completed a set of junk')],
+  ['mini', T2('작은 탁자', 'The Small Table'), T2('사람들의 비밀을 알게 되었다', 'You learned their secret')],
 ];
 let found = {};
 try { found = JSON.parse(localStorage.getItem('tv_disc_v1') || '{}') || {}; } catch (e) { found = {}; }
@@ -120,26 +105,29 @@ const L = {
   sheepHeld: ['메에에!', '메에?!', '음메에에'],
   landOk: ['휴…', '다시는 안 해', '재밌…었다?', '어지러워', '살았다'],
   landHard: ['아이고…', '허리야…', '별이 보여', '으윽'],
-  day: ['오늘 날씨 좋네', '장작이 모자라', '영주님이 보고 계실까', '저 커다란 컵은 뭘까', '탁자 끝엔 뭐가 있을까', '배부르다', '세금 낼 날이 다가온다', '오늘도 평화롭다', '저 나무 좋다', '흥얼흥얼~'],
+  day: ['오늘 날씨 좋네', '못이 또 모자라', '영주님이 보고 계실까', '저 커다란 컵은 뭘까', '탁자 끝엔 뭐가 있을까', '배부르다', '세금 낼 날이 다가온다', '오늘도 평화롭다', '저 나무 좋다', '흥얼흥얼~'],
   fear: ['영주님 화나게 하지 말자', '조용히 일하자…', '방금 하늘 봤어?', '무릎이 저절로 꿇어져', '세금 꼬박꼬박 내자…'],
   love: ['영주님 감사합니다', '영주님 만세!', '영주님이 지켜주셔', '우리 영주님 최고'],
   kid: ['술래잡기 하자!', '까르르', '영주님 손은 왜 이렇게 커?', '나도 집 지을래', '헤헤'],
+  build: [T2('영차!', 'Heave!'), T2('뚝딱뚝딱', 'Bang bang'), T2('거의 다 됐어요!', 'Almost there!'), T2('못이 어디 갔지?', 'Where did the nail go?')],
+  chat: [T2('그거 들었어?', 'Did you hear?'), T2('진짜?', 'Really?'), T2('어제 고양이 봤어', 'I saw the cat yesterday'), T2('영주님 손 봤어? 엄청 커', "Seen the lord's hand? Huge"), T2('저 컵은 언제 치우지?', 'When will that mug be moved?'), T2('우리 탁자는 네모난 거 알아?', 'Did you know our world is a rectangle?'), T2('5분만 쉬자', "Let's rest 5 minutes"), T2('하하하', 'Hahaha')],
+  dance: ['♪', '♬', T2('얼쑤!', 'Woohoo!'), T2('좋다~!', 'Yeah!'), T2('한 바퀴 더!', 'One more spin!')],
+  tax: [T2('여기 세금이요', 'Here are my taxes'), T2('벌써요?', 'Already?'), T2('다 가져가세요…', 'Take it all…'), T2('영수증 주세요', 'Receipt, please')],
   rain: ['비다!', '농사 잘 되겠다', '시원하다~', '우산 없는데'],
   fire: ['불이야!!', '뜨거워!', '도망쳐!'],
   poke: ['?', '누구세요?', '하늘에서 뭔가…', '!', '방금 뭐였지?'],
-  hungry: ['배고파…', '꼬르륵', '먹을 것 좀…'],
 };
-const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', hunt: '사냥하는 중', build: '짓는 중', water: '물 긷는 중', pray: '경례하는 중',
-  quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중' };
+const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', build: '짓는 중', water: '물 긷는 중', pray: '경례하는 중',
+  quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중',
+  visit: T2('구경하는 중', 'looking around'), chat: T2('수다 떠는 중', 'chatting'), dance: T2('춤추는 중', 'dancing'), quest: T2('영주님을 기다리는 중', 'waiting for you') };
 
 // 영어일 때 데이터 표를 영어로 바꿔 끼운다 (en.js의 EN_DATA)
 if (EN_ON && window.EN_DATA) {
   const E = window.EN_DATA;
   NAMES.splice(0, NAMES.length, ...E.NAMES); VNAMES.splice(0, VNAMES.length, ...E.VNAMES);
   TOOLS.forEach(t => { const e = E.TOOLS[t.id]; if (e) { t.name = e[0]; t.desc = e[1]; if (e[2]) t.per = e[2]; } });
-  for (const k in BUILD) if (E.BUILD[k]) BUILD[k].name = E.BUILD[k];
-  LEVELS.forEach((l, i) => { const e = E.LEVELS[i]; if (e) { l.name = e[0]; if (e[1]) l.msg = e[1]; } });
-  Object.assign(NEEDNAME, E.NEEDNAME); Object.assign(TASKNAME, E.TASKNAME); Object.assign(L, E.L);
+  for (const k in E.TASKNAME) if (TASKNAME[k]) TASKNAME[k] = E.TASKNAME[k];
+  Object.assign(L, E.L);
   DISC.forEach(d => { const e = E.DISC[d[0]]; if (e) { d[1] = e[0]; d[2] = e[1]; } });
 }
 
@@ -199,5 +187,16 @@ const SFX = {
   crackle() { nz(.03, 3000, .06, 'highpass'); },
   bell() { [523, 1046, 1568].forEach((f, i) => tone(f, 2.2 - i * .5, 'sine', .09 / (i + 1))); tone(659, 1.6, 'sine', .03, 0, .02); },
   fanfare() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 1.1 : .28, 'triangle', .1, 0, i * .14)); tone(1318, 1.2, 'sine', .05, 0, .56); },
+  coin(n = 0) { const f = 988 * Math.pow(1.0595, Math.min(24, n)); tone(f, .07, 'square', .028); tone(f * 1.5, .16, 'triangle', .07, 0, .05); },
+  jackpot() { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, .22, 'triangle', .1, 0, i * .055)); },
+  buy() { nz(.08, 500, .3); tone(220, .12, 'triangle', .18, 330); tone(660, .25, 'triangle', .09, 990, .08); },
+  meow() { tone(520, .5, 'sawtooth', .05, 760); tone(760, .35, 'triangle', .06, 420, .38); },
+  slap() { nz(.14, 900, .5, 'lowpass', 120); tone(110, .2, 'sine', .35, 50); },
+  roll() { for (let i = 0; i < 7; i++) nz(.04, 1400 + i * 100, .16, 'bandpass', 0, i * .09 + i * i * .008); },
+  paper() { nz(.35, 3200, .1, 'bandpass', 1500); },
+  firework() { tone(500, .6, 'sine', .04, 1700); nz(.7, 1800, .22, 'bandpass', 300, .6); },
+  wipe() { nz(.12, 2600, .09, 'bandpass', 1400); },
+  toot() { tone(660, .18, 'square', .03); tone(660, .32, 'square', .03, 0, .24); },
+  note(f, v = .03) { tone(f, 1.3, 'triangle', v); tone(f * 2, .7, 'sine', v * .4); },
   stone() { tone(1900, .04, 'square', .03); nz(.06, 2600, .1, 'bandpass'); },
 };

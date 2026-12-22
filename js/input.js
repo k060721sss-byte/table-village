@@ -24,15 +24,35 @@ function holdPos(e, sx, sy) {
   const w = toWorld(sx, sy, HOLD_H + headH(e) * .85); if (w.miss) return;
   e.x = w.x; e.y = w.y; e.z = HOLD_H - groundH(w.x, w.y);
 }
+// 화면 위 동전 말풍선 (걷을 세금이 있는 건물)
+function pickCoin(sx, sy) {
+  let best = null, bd = VW < 700 ? 30 : 26;
+  for (const b of allB()) if (b.bub && ripe(b)) { const d = hyp(b.bub.x - sx, b.bub.y - sy); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+// 화면에서 누른 건물 (바닥 자리 또는 몸통)
+function pickB(sx, sy) {
+  let best = null, bd = 1; const px = view.h / C3.dist * 1.6;
+  for (const b of allB()) {
+    const g = groundH(b.x, b.y), s = toScreen(b.x, b.y, g + bTop(b) * .4); if (s.behind) continue;
+    const r = Math.max(16, bR(b.kind) * px), d = Math.max(Math.abs(s.x - sx) / r, Math.abs(s.y - sy) / Math.max(r * .8, bTop(b) * px * .55)); if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
 function beginAct(sx, sy) {
+  if (sheet) closeSheet();
+  if (placing) { const w = groundAt(sx, sy); if (w.miss) return; const near = hyp(w.x - placing.x, w.y - placing.y) < bR(placing.kind) + 26; act = near ? { type: 'place', dx: placing.x - w.x, dy: placing.y - w.y } : { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false, put: w }; return; }
+  if (tapEvent(sx, sy)) { act = { type: 'ev', lx: sx, ly: sy }; return; }
+  if (!window.VISIT) { const c = pickCoin(sx, sy); if (c) { W.lastAct = W.clock; W.idleWarned = false; collect(c); act = { type: 'coins', sx, sy, b: c }; return; } if (tapQuest(sx, sy)) { W.lastAct = W.clock; return; } }
   const w = groundAt(sx, sy); if (w.miss) return;
   const mr = W.memoR;
   if (w.x > mr.x - 4 && w.x < mr.x + mr.w + 4 && w.y > mr.y - 4 && w.y < mr.y + mr.h + 4) { $('#memo').classList.remove('hide'); discover('memo'); SFX.tick(); return; }
-  if (!tool) { act = { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false }; return; }
+  const rl = (world3.relPos || []).find(r => hyp(r.x - w.x, r.y - w.y) < 17); if (rl && (!tool || tool === 'hand')) { SFX.pop(); toast(`${rl.r.ico} <b>${rl.r.name}</b><small>${rl.r.desc}</small>`, 2600); return; }
+  if (!tool) { act = { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false, poke: w }; return; }
   W.lastAct = W.clock; W.idleWarned = false;
   if (tool === 'hand') {
     const e = pickS(sx, sy);
-    if (e) { grab(e); act = { type: 'hold', e, hist: [] }; moveAct(sx, sy); return; }
+    if (e) { e.x0 = e.x; e.y0 = e.y; grab(e); act = { type: 'hold', e, hist: [] }; moveAct(sx, sy); return; }
     const mw = toWorld(sx, sy, -BOARD_T + 44);
     if (hyp(mw.x - W.mug.x, mw.y - W.mug.y) < W.mug.r + 4 || hyp(w.x - W.mug.x, w.y - W.mug.y) < W.mug.r + 4) { toast(pick(['☕ 아직 따뜻하다', '☕ 거대한 커피잔이다', '☕ 마을 사람들은 이걸 "검은 호수"라 부른다'])); return; }
     act = { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false, poke: w }; return;
@@ -50,6 +70,9 @@ function beginAct(sx, sy) {
 }
 function moveAct(sx, sy) {
   if (!act) return;
+  if (act.type === 'ev') { const l = hyp(sx - act.lx, sy - act.ly); if (l > 3) { tapEvent(sx, sy, true, l); act.lx = sx; act.ly = sy; } return; }
+  if (act.type === 'coins') { const b = pickCoin(sx, sy); if (b) collect(b); return; }
+  if (act.type === 'place') { const w = groundAt(sx, sy); if (!w.miss && placing) movePlace(w.x + act.dx, w.y + act.dy); return; }
   if (act.type === 'pan') {
     if (!act.moved && hyp(sx - act.sx, sy - act.sy) > 6) { act.moved = true; camTween = null; }
     if (act.moved) panBy(act.lx, act.ly, sx, sy);
@@ -76,11 +99,14 @@ function endAct(cancel) {
     let vx = 0, vy = 0;
     if (h.length >= 2 && !cancel) { const a = h[0], b = h[h.length - 1], dt = Math.max(16, b.t - a.t) / 1000; vx = (b.x - a.x) / dt; vy = (b.y - a.y) / dt; }
     const sp = hyp(vx, vy), mx = 950; if (sp > mx) { vx *= mx / sp; vy *= mx / sp; }
-    e.held = false; e.air = true; e.vx = vx; e.vy = vy; e.vz = sp > 40 ? 50 + Math.min(sp, mx) * .33 : 0; e.bounced = false; e.zmax = e.z;
+    e.held = false; e.air = true; const w0 = act.hist[0]; if (w0) { e.x0 = e.x; e.y0 = e.y; } if (e.expel) { e.expel = false; setTimeout(() => { e.gone = true; part('ghost', e.x, e.y, { z: 8, vz: 14, max: 1.6, c: '#fff' }); }, 1400); } e.vx = vx; e.vy = vy; e.vz = sp > 40 ? 50 + Math.min(sp, mx) * .33 : 0; e.bounced = false; e.zmax = e.z;
     if (sp > 180) { W.st.throws++; SFX.throw(); if (e.kind === 'p') say(e, pick(['으아아아아!', '날아간다!!', '살려줘어!']), 1.6, true); }
   }
   if (act.type === 'rain') W.cloud.on = false;
-  if (act.type === 'pan' && !act.moved && act.poke && !cancel) poke(act.poke);
+  if (act.type === 'pan' && !act.moved && !cancel) {
+    if (act.put && placing) movePlace(act.put.x, act.put.y);
+    else if (act.poke) { const b = window.VISIT ? null : pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else poke(act.poke); }
+  }
   act = null;
 }
 /* 카메라 조작 */
@@ -119,7 +145,7 @@ cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   ptr = { x: e.clientX, y: e.clientY, fine: e.pointerType === 'mouse' };
-  if (!started || ended) return;
+  if (!started) return;
   if (ptrs.size >= 2) { camTween = null; endAct(true); beginGesture(); return; }
   if (e.button === 1 || e.button === 2) { camTween = null; gest = { pan: true, lx: e.clientX, ly: e.clientY }; return; }
   beginAct(e.clientX, e.clientY);
@@ -148,8 +174,10 @@ cv.addEventListener('wheel', e => {
   zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * .0013));
 }, { passive: false });
 addEventListener('keydown', e => {
-  if (!started || ended) return;
-  const n = parseInt(e.key, 10); if (n >= 1 && n <= TOOLS.length) selectTool(TOOLS[n - 1].id);
+  if (!started || cardOn) return;
+  if (/INPUT/.test(e.target.tagName)) return;
+  const n = parseInt(e.key, 10), ot = openTools(); if (ot[(n || 10) - 1] && e.key >= '0' && e.key <= '9') selectTool(ot[(n || 10) - 1].id);
+  if (e.key === 'Escape') { if (placing) endPlace(); else closeSheet(); } if (e.key === 'Enter' && placing) confirmPlace(); if (e.key === 'b' && !placing && !window.VISIT) sheet ? closeSheet() : openBuild();
   const k = e.key.toLowerCase();
   if (KEYDIR[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); }
 });
@@ -161,4 +189,8 @@ $('#memo').addEventListener('click', () => $('#memo').classList.add('hide'));
 $('#snd').addEventListener('click', () => { AU.on = !AU.on; localStorage.setItem('tv_snd', AU.on ? '1' : '0'); $('#snd').textContent = AU.on ? '🔊' : '🔇'; auInit(); if (AU.master) AU.master.gain.value = AU.on ? .55 : 0; });
 $('#snd').textContent = AU.on ? '🔊' : '🔇';
 addEventListener('resize', () => layout());
-document.addEventListener('visibilitychange', () => { paused = document.hidden || (typeof overlayOpen === 'function' && overlayOpen()); if (AU.ctx) { if (paused) AU.ctx.suspend(); else AU.ctx.resume(); } });
+document.addEventListener('visibilitychange', () => {
+  paused = document.hidden || (typeof overlayOpen === 'function' && overlayOpen());
+  if (AU.ctx) { if (paused) AU.ctx.suspend(); else AU.ctx.resume(); }
+  if (!document.hidden && started && W && !window.VISIT && nowMs() - W.g.seen > 5000) { const o = catchUp(); if (o.ms > 6e5 || o.day) showBack(o); }
+});

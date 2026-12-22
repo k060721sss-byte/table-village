@@ -42,14 +42,15 @@ function drawPerson(p) {
   // 팔
   ctx.strokeStyle = p.skin; ctx.lineWidth = 1.2; ctx.beginPath();
   const fleeing = p.task && p.task.type === 'flee';
-  const working = p.task && ((p.task.type === 'chop' && p.task.ph === 1) || (p.task.type === 'build' && !p.moving && !p.carry && p.task.t && p.task.t.woodIn >= p.task.t.woodNeed));
+  const working = p.task && ((p.task.type === 'chop' && p.task.ph === 1) || (p.task.type === 'build' && !p.moving && !p.carry));
   if (p.held || fleeing || p.praying || p.kneel > 0 || p.carry || p.cheer > 0 || p.drawing) { const s = p.held ? Math.sin(T * 25) * 1.5 : 0; ctx.moveTo(-2.6, -8.5 + by); ctx.lineTo(-4.2, -12.5 + by + s); ctx.moveTo(2.6, -8.5 + by); ctx.lineTo(4.2, -12.5 + by - s); }
   else if (working) { const s = Math.sin(T * 14); ctx.moveTo(2.6 * p.face, -8.5); ctx.lineTo(5 * p.face, -9 + s * 3); ctx.moveTo(-2.6 * p.face, -8.5); ctx.lineTo(-3.4 * p.face, -5.5); }
   else { ctx.moveTo(-2.7, -8.6 + by); ctx.lineTo(-3.4 - walk * .3, -5.3 + by); ctx.moveTo(2.7, -8.6 + by); ctx.lineTo(3.4 + walk * .3, -5.3 + by); }
   ctx.stroke();
   if (working && p.task.type === 'chop') { const s = Math.sin(T * 14); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5 * p.face, -9 + s * 3); ctx.lineTo(7 * p.face, -12 + s * 3); ctx.stroke(); ctx.fillStyle = '#b8b8c0'; ctx.fillRect(6.2 * p.face - 1, -13 + s * 3, 2.2, 2); }
   // 머리
-  ctx.fillStyle = p.char > 0 ? '#4a3a34' : p.skin; circ(0, -12.4 + by, 3);
+  ctx.fillStyle = p.char > 0 ? '#4a3a34' : p.sick ? '#b8d08a' : p.skin; circ(0, -12.4 + by, 3);
+  if (p.thief) { ctx.fillStyle = '#f2c9a0'; ctx.fillRect(-2.2, -13.3 + by, 4.4, 1.9); }
   ctx.fillStyle = p.hair;
   if (p.char > 0) { ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = .8; ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(i, -14.5 + by); ctx.lineTo(i * 1.6, -17.5 + by); } ctx.stroke(); }
   else { ctx.beginPath(); ctx.arc(0, -12.8 + by, 3.1, Math.PI * 1.02, Math.PI * 1.98); ctx.fill(); }
