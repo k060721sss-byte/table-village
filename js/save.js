@@ -36,7 +36,7 @@ function snapshot() {
 
 /* 예전 마을(v1: 8단계, 나무·돌·식량)을 지금 방식으로 옮긴다. 마을 모습은 그대로 두고 단계만 비슷한 자리로 */
 function fromV1(d) {
-  const lv = d.level || 0, st = [1, 3, 6, 10, 13, 16, 17, 18][Math.min(7, lv)], g = newG(), done = s => s && s.b, sh = d.shrine ? [Object.assign({ k: 'shrine' }, d.shrine)] : [];
+  const lv = d.level || 0, st = [1, 3, 9, 14, 17, 20, 21, 22][Math.min(7, lv)], g = newG(), done = s => s && s.b, sh = d.shrine ? [Object.assign({ k: 'shrine' }, d.shrine)] : [];
   const o = Object.assign({}, d, { v: 2, level: st - 1, g });
   if (lv >= 3) g.done.exp1 = 1; if (lv >= 5) g.done.exp2 = 1; if (lv >= 6) g.done.exp3 = 1;
   const cap = (l, k) => l.filter(done).slice(0, BLD[k].max(MAX_ST)).map(s => ({ x: s.x, y: s.y, b: 1, lv: Math.max(1, lvCap(k, st) - 2), roof: s.roof }));
@@ -44,8 +44,15 @@ function fromV1(d) {
   o.blds = [...(d.blds || []), ...sh].filter(b => done(b) && BLD[b.k]).map(b => ({ x: b.x, y: b.y, b: 1, k: b.k, rot: b.rot, lv: Math.max(1, Math.min(8, lvCap(b.k, st) - 2)) }));
   g.coin = Math.round(Q(st) * 6 + 60); g.seen = d.saved || nowMs(); g.hist = { 1: d.created || nowMs(), [st]: nowMs() }; g.moved = 1; return o;
 }
+/* 30단계짜리 저장(g.ver 없음)을 35단계로: 새 단계가 끼어든 만큼 뒤로 민다. 건물 레벨은 그대로 */
+const upSt = s => s <= 3 ? s : s === 4 ? 5 : s === 5 ? 7 : s === 6 ? 9 : s === 7 ? 10 : s <= 28 ? s + 4 : s === 29 ? 34 : 35;
+function toV3(d) {
+  const a = (d.level || 0) + 1, b = upSt(a), g = Object.assign({}, d.g, { ver: 3, cnt: {}, laws: [], hist: {} });
+  for (const k in d.g.hist || {}) g.hist[upSt(+k)] = d.g.hist[k]; g.coin = Math.round((g.coin || 0) * Q(b) / Q(a)); if (b >= 4) g.moved = 1;
+  return Object.assign({}, d, { level: b - 1, g });
+}
 function restore(d) {
-  if (d.v === 1) d = fromV1(d);
+  if (d.v === 1) d = fromV1(d); if (d.g && !d.g.ver) d = toV3(d);
   const w = W = baseWorld(d.GW, d.GH);
   Object.assign(w, { seed: d.seed, ox: d.ox, oy: d.oy, wT: d.wT, sT: d.sT, hT: d.hT, time: d.time, dayNum: d.dayNum, faith: d.faith, level: d.level || 0,
     lakeTiles: d.lakeTiles || 0, rock0: d.rock0, bellDay: d.bellDay, total: d.total || 0, sessions: (d.sessions || 1) + 1, created: d.created || Date.now(),

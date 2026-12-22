@@ -47,7 +47,7 @@ function fireTick(dt) {
 function moveTo(e, tx, ty, speed, dt) {
   const dx = tx - e.x, dy = ty - e.y, d = hyp(dx, dy);
   if (d < 2) { e.moving = false; return true; }
-  let sp = speed; if (e.swim) sp *= .45;
+  let sp = speed; if (e.swim) sp *= .45; if (e.kind === 'p' && !e.thief && hasLaw('run')) sp *= 1.6;
   if (isNight() && e.kind === 'wolf') sp *= 1.15;
   const s = Math.min(d, sp * dt);
   e.x += dx / d * s; e.y += dy / d * s;
@@ -167,6 +167,7 @@ function nearest(arr, p, ok) { let b = null, bd = 1e9; for (const o of arr) { if
 function chooseTask(p) {
   if (W.dance > 0) { const a = rand(0, TAU), r = rand(16, 46); return setTask(p, 'dance', null, { x: V.cx + Math.cos(a) * r, y: V.cy + Math.sin(a) * r * .7, wait: W.dance }); }
   if (p.age < 1) { const c = p.home && p.home.built ? p.home : { x: V.cx, y: V.cy }; const g = randGround(c.x, c.y, 50); setTask(p, 'play', null, { x: g.x, y: g.y, wait: rand(1, 3) }); return; }
+  if (hasLaw('line') && R() < .6) return setTask(p, 'line', null, { wait: rand(12, 20) });
   const site = nearest(allB(), p, b => !b.built && !b.gone && W.people.filter(q => q.task && q.task.t === b).length < 4);
   if (site && R() < .75) return setTask(p, 'build', site);
   const r = R(), near = (arr, ok, d) => { const o = nearest(arr, p, o => ok(o) && freeRes(o, p)); return o && hyp(o.x - p.x, o.y - p.y) < d ? o : null; };
@@ -192,6 +193,10 @@ function runTask(p, dt) {
     if (st ? moveTo(p, st.x + 4 * p.face, st.y + 12, 24, dt) : moveTo(p, V.cx + 8 * p.face, V.cy + 6, 24, dt)) { deliver(p); p.carry = null; releaseTask(p); }
   };
   switch (k.type) {
+    case 'call': k.w += dt; if (moveTo(p, k.x, k.y, 78, dt) || k.w > 12) arrive(p, k); break;
+    case 'line': { // 한 줄로 마을을 돈다
+      const l = W.people.filter(q => q.task && q.task.type === 'line'), a = W.clock * .11 - l.indexOf(p) * .115, x = V.cx + Math.cos(a) * 78, y = V.cy + Math.sin(a) * 52; k.wait -= dt; if (k.wait <= 0 || !onBoard(x, y, 6)) return releaseTask(p); moveTo(p, x, y, 30, dt); p.moving = true; break;
+    }
     case 'wander': case 'play': case 'visit':
       if (k.ph === 0) { k.w += dt; if (moveTo(p, k.x, k.y, k.type === 'play' ? 22 : 16, dt) || k.w > 20) k.ph = 1; }
       else { p.moving = false; if (k.look) p.face = p.x < k.look.x ? 1 : -1; k.wait -= dt; if (k.wait <= 0) releaseTask(p); }
@@ -303,9 +308,9 @@ function updatePerson(p, dt) {
   p.love = Math.max(.05, p.love - dt * .002); p.fear = Math.max(.03, p.fear - dt * .004);
   if (p.kneel > 0) { p.kneel -= dt; p.moving = false; return; }
   if (p.daze > 0) { p.daze -= dt; p.moving = false; return; }
-  if (p.q && qPerson(p, dt)) return; // 부탁이 있는 사람은 부탁대로
+  if (p.q && qPerson(p, dt)) return; // 소원을 비는 사람은 그대로
   if (p.inside) {
-    if (!isNight() || W.dance > 0 || !p.home || !p.home.built || p.home.gone) { p.inside = false; if (p.home) { p.x = p.home.x; p.y = p.home.y + 8; } if (!isNight() && R() < .3) say(p, pick(['잘 잤다!', '아함~', '좋은 아침!'])); }
+    if (!isNight() || hasLaw('night') || W.dance > 0 || !p.home || !p.home.built || p.home.gone) { p.inside = false; if (p.home) { p.x = p.home.x; p.y = p.home.y + 8; } if (!isNight() && R() < .3) say(p, pick(['잘 잤다!', '아함~', '좋은 아침!'])); }
     return;
   }
   // 탁자 위로 떨어졌으면 판으로 돌아가기
@@ -332,7 +337,7 @@ function updatePerson(p, dt) {
   }
   if (p.task && (p.task.type === 'flee' || p.task.type === 'fight')) p.task = null;
   // 밤 (잔치 중엔 안 잔다)
-  if (isNight() && W.dance <= 0) {
+  if (isNight() && W.dance <= 0 && !hasLaw('night') && !(p.task && p.task.type === 'call')) {
     if (p.carry) { runTask(p, dt); return; }
     if (p.home && p.home.built && !p.home.burning) {
       releaseTask(p); p.task = { type: 'home' };
@@ -345,14 +350,14 @@ function updatePerson(p, dt) {
     return;
   }
   if (p.task && (p.task.type === 'home' || p.task.type === 'sleep')) p.task = null;
-  if (W.dance > 0 && (!p.task || p.task.type !== 'dance')) { p.carry = null; releaseTask(p); }
+  if (W.dance > 0 && (!p.task || (p.task.type !== 'dance' && p.task.type !== 'call'))) { p.carry = null; releaseTask(p); }
   if (!p.task) chooseTask(p);
   runTask(p, dt);
   // 잡담
   p.speak -= dt;
   if (p.speak <= 0) {
     p.speak = rand(9, 22);
-    if (R() < .45) say(p, pick(p.age < 1 ? L.kid : p.fear > .5 ? L.fear : p.love > .45 ? L.love : L.day));
+    if (R() < .45) say(p, pick(p.age >= 1 && R() < .3 ? RUMOR[Math.max(0, eraIdx(ST()) - (R() < .3 ? 1 : 0))] : p.age < 1 ? L.kid : p.fear > .5 ? L.fear : p.love > .45 ? L.love : L.day));
   }
 }
 
@@ -459,7 +464,7 @@ function updWorldObjs(dt) {
         log('사람들이 우물물을 길어 날라 불을 껐다.', 'good', 'bucket', 10); discover('bucket');
         for (const p of W.people) if (!p.gone && hyp(p.x - h.x, p.y - h.y) < 80 && R() < .5) say(p, pick(['물 가져와!', '영차! 영차!', '휴, 껐다!']), 1.6);
       } else if (h.hp <= 0) wreck(h, 'fire');
-    } else if (h.built && R() < dt * (isNight() ? .9 : .35)) part('smoke', h.x + 6.5, h.y, { z: 23, vz: 12, vx: 3, max: 2.4, s: 1.6, c: 'rgba(230,230,230,.6)' });
+    } else if (h.built && houseTier(h.lv) !== 2 && h.lv > 3 && R() < dt * (isNight() ? .9 : .35)) part('smoke', h.x + (h.lv < 9 ? 0 : 6.5), h.y, { z: 26, vz: 12, vx: 3, max: 2.4, s: 1.6, c: 'rgba(230,230,230,.6)' });
   }
   for (const b of W.blds) if (b.built) {
     if ((b.kind === 'bakery' || b.kind === 'smithy' || b.kind === 'inn') && R() < dt * 1.2) part('smoke', b.x + 5, b.y - 3, { z: 32, vz: 13, vx: 3, max: 2.6, s: 2, c: b.kind === 'smithy' ? 'rgba(120,116,112,.6)' : 'rgba(240,236,230,.6)' });

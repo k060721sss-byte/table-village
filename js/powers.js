@@ -12,10 +12,6 @@ function grab(e) {
   } else if (e.kind === 'sheep') { say(e, pick(L.sheepHeld), 1.5, true); SFX.baa(); }
   else { say(e, '크르릉', 1.5, true); }
 }
-function poke(w) {
-  part('ring', w.x, w.y, { max: .6, s: 4, c: 'rgba(255,255,255,.8)' }); SFX.tick();
-  for (const p of W.people) if (!p.gone && !p.inside && hyp(p.x - w.x, p.y - w.y) < 55) { say(p, pick(L.poke), 1.5); p.fear = Math.min(1, p.fear + .02); }
-}
 function plantSeed(x, y) {
   if (!onBoard(x, y, 6) || !groundOk(x, y)) return;
   if (W.trees.some(t => hyp(t.x - x, t.y - y) < 10) || allB().some(b => hyp(b.x - x, b.y - y) < bR(b.kind) + 4) || hyp(x - V.cx, y - V.cy) < 24) return;
@@ -43,7 +39,7 @@ function doPower(id, w) {
     log('어디선가 늑대 울음소리가 들린다…', 'big', 'wolfDrop', 15);
     for (const p of W.people) if (!p.gone && hyp(p.x - x, p.y - y) < 150) p.fear = Math.min(1, p.fear + .15);
   } else if (id === 'human') {
-    W.st.humans++; SFX.clay();
+    W.st.humans++; count('clay'); SFX.clay();
     burst(x, y, 16, 'debris', () => ({ vx: rand(-20, 20), vy: rand(-10, 10), vz: rand(30, 90), g: 200, max: .9, c: '#9a6f45', s: rand(1.5, 2.5) }));
     setTimeout(() => {
       const p = newPerson(x, y, false); p.love = .45; W.people.push(p);
@@ -111,6 +107,7 @@ function lightning(x, y) {
     p.fear = Math.min(1, p.fear + .35);
     if (R() < .6) { p.kneel = rand(1.2, 2.2); releaseTask(p); say(p, pick(['영주님이 노하셨다!', '잘못했어요!', '히익!', '무, 무서워…']), 2); }
   }
+  qTool('bolt', gx, gy);
   if (!killed) log(night ? '어두운 밤하늘이 갈라졌다.' : '맑은 하늘에 번개가 쳤다.', '', 'bolt', 25);
 }
 function meteorImpact(m) {
@@ -155,6 +152,7 @@ function meteorImpact(m) {
     }
   }
   for (const p of W.people) if (!p.gone) p.fear = Math.min(1, p.fear + .6);
+  qTool('meteor', x, y);
 }
 function mugHit(m) {
   const mg = W.mug; W.shake = 14; W.flash = .5; SFX.boom(); SFX.splash();
@@ -230,7 +228,7 @@ function update(dt) {
   if (dn > W.dayNum) W.dayNum = dn;
   W.flash = Math.max(0, W.flash - dt * 2.2); W.shake = Math.max(0, W.shake - dt * 30); W.dance = Math.max(0, W.dance - dt);
   if (W.lightFx) { W.lightFx.t -= dt; if (W.lightFx.t <= 0) W.lightFx = null; }
-  updCloud(dt);
+  updCloud(dt); updRule(dt);
   fireAcc += dt; while (fireAcc >= .1) { if (W.fireCount || W.dirty || R() < .3) fireTick(.1); fireAcc -= .1; }
   if (AU.fire) AU.fire.gain.value = Math.min(.35, W.fireCount * .012);
   if (W.fireCount && R() < Math.min(.5, W.fireCount * .02)) SFX.crackle();
@@ -265,8 +263,8 @@ function update(dt) {
   updMeteors(dt); updParts(dt);
   // 충성심
   let gain = 1.4, pr = 0;
-  for (const p of W.people) { gain += .04 + .08 * (p.love + p.fear); if (p.praying) pr++; }
-  gain += pr * .5; const sh = shrineB(); if (sh) gain += 1 + sh.lv * .08; if (hasBld('statue')) gain *= 1.2;
+  for (const p of W.people) { gain += .04 + .08 * (p.love + p.fear); if (p.praying && !p.q) pr++; }
+  gain += pr * .5; const sh = shrineB(); if (sh) gain += 1 + sh.lv * .08; if (hasBld('statue')) gain *= 1.2; if (hasLaw('bow')) gain *= 1.4;
   W.faith = Math.min(maxFaith(), W.faith + gain * dt);
   const pop = popNow(); W.st.maxPop = Math.max(W.st.maxPop, pop); if (pop >= 20) discover('pop20');
   sampleT -= dt; if (sampleT <= 0) { sampleT = 20; W.popHist.push(pop); }

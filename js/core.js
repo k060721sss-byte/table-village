@@ -53,14 +53,16 @@ const ROOFS = ['#c4533a','#b2482e','#8f5a3a','#a84a5a','#4f6fa0','#5d8a4a'];
 const TOOLS = [
   { id: 'hand', at: 1, ico: '✋', name: '손', cost: 0, desc: '✋ 사람이나 동물을 집어 들어요. 휙 놓으면 던져져요.' },
   { id: 'rain', at: 3, ico: '🌧️', name: '비', cost: 6, per: '/초', desc: '🌧️ 누르고 있는 동안 비가 내려요. 불을 끄고 밭의 세금이 빨리 차요.' },
-  { id: 'seed', at: 4, ico: '🌱', name: '씨앗', cost: 1, desc: '🌱 문지르면 나무가 심어져요. 숨바꼭질하기 좋아져요.' },
-  { id: 'bless', at: 7, ico: '✨', name: '축복', cost: 20, desc: '✨ 아픈 사람을 고치고 밭을 영글게 해요. 다들 영주님을 더 따라요.' },
-  { id: 'sheep', at: 6, ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 다들 이름부터 지어요.' },
-  { id: 'human', at: 10, ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
-  { id: 'party', at: 14, ico: '🎉', name: T2('잔치', 'Feast'), cost: 120, desc: T2('🎉 온 마을이 춤춰요. 잠깐 동안 세금이 세 배가 돼요. (10분에 한 번)', '🎉 The whole village dances. Taxes triple for a while. (Once per 10 min)') },
-  { id: 'bolt', at: 9, ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
-  { id: 'wolf', at: 12, ico: '🐺', name: '늑대', cost: 15, desc: '🐺 시련을 내려요. 사람들이 뭉치면 이겨낼지도.' },
-  { id: 'meteor', at: 16, ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
+  { id: 'law', at: 4, ico: '⚖️', name: T2('법', 'Law'), cost: 20, desc: T2('⚖️ 법을 하나 정해요. 정하는 순간 온 마을이 그대로 해요.', '⚖️ Declare one law. The whole village obeys at once.') },
+  { id: 'seed', at: 5, ico: '🌱', name: '씨앗', cost: 1, desc: '🌱 문지르면 나무가 심어져요. 숨바꼭질하기 좋아져요.' },
+  { id: 'bless', at: 10, ico: '✨', name: '축복', cost: 20, desc: '✨ 아픈 사람을 고치고 밭을 영글게 해요. 다들 영주님을 더 따라요.' },
+  { id: 'sun', at: 6, ico: '☀️', name: T2('해', 'Sun'), cost: 25, desc: T2('☀️ 해를 밀어요. 낮이면 밤이 되고, 밤이면 아침이 돼요.', '☀️ Push the sun. Day turns to night, night to morning.') },
+  { id: 'sheep', at: 9, ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 다들 이름부터 지어요.' },
+  { id: 'human', at: 11, ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
+  { id: 'party', at: 18, ico: '🎉', name: T2('잔치', 'Feast'), cost: 120, desc: T2('🎉 온 마을이 춤춰요. 잠깐 동안 세금이 세 배가 돼요. (10분에 한 번)', '🎉 The whole village dances. Taxes triple for a while. (Once per 10 min)') },
+  { id: 'bolt', at: 13, ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
+  { id: 'wolf', at: 16, ico: '🐺', name: '늑대', cost: 15, desc: '🐺 시련을 내려요. 사람들이 뭉치면 이겨낼지도.' },
+  { id: 'meteor', at: 20, ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
 ];
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 
@@ -84,6 +86,10 @@ const DISC = [
   ['traveler', '나그네', '탁자 끝에서 나그네가 찾아왔다'],
   ['expand', '탁자보', '탁자 위 땅이 넓어졌다'],
   ['kingdom', '탁자 왕국', '마을이 왕국이 되었다'],
+  ['law', T2('첫 번째 법', 'The First Law'), T2('말 한마디에 온 마을이 따랐다', 'One word, and the whole village obeyed')],
+  ['sun', T2('해 굴리기', 'Rolling the Sun'), T2('해를 손으로 밀었다', 'You pushed the sun by hand')],
+  ['judge', T2('명판결', 'Wise Judgment'), T2('범인을 알아봤다', 'You picked the right culprit')],
+  ['obey', T2('손짓 한 번', 'One Gesture'), T2('손가락 하나로 열 명을 불렀다', 'Ten people came running to one finger')],
   ['cat', T2('고양이 퇴치', 'Cat Repellent'), T2('고양이 발을 돌려보냈다', 'You sent the cat paw home')],
   ['thief', T2('현행범', 'Red-handed'), T2('도둑을 집어 올렸다', 'You picked up a thief')],
   ['wedding', T2('중매', 'Matchmaker'), T2('두 사람을 이어 주었다', 'You brought two people together')],
@@ -98,7 +104,7 @@ let found = {};
 try { found = JSON.parse(localStorage.getItem('tv_disc_v1') || '{}') || {}; } catch (e) { found = {}; }
 
 const L = {
-  thanks: ['감사합니다 영주님!', '영주님 만세!', '역시 영주님!', '성은이 망극하옵니다~', '영주님 최고!', '열심히 짓겠습니다!'],
+  thanks: ['감사합니다 영주님!', '영주님 만세!', '역시 영주님!', '성은이 망극하옵니다~', '영주님 최고!', '분부대로 하겠습니다!'],
   denied: ['아… 알겠습니다', '다음엔 허락해 주세요…', '영주님 뜻이라면…', '끙…'],
   cheer: ['만세!', '영주님 만세!', '와아아!', '드디어!', '우리가 해냈어!', '야호!', '잘 지었다!'],
   held: ['으아아!', '내려주세요!', '높아요!!', '영주님?!', '나 날고 있어!', '엄마아!', '살려줘!'],
@@ -114,12 +120,19 @@ const L = {
   dance: ['♪', '♬', T2('얼쑤!', 'Woohoo!'), T2('좋다~!', 'Yeah!'), T2('한 바퀴 더!', 'One more spin!')],
   tax: [T2('여기 세금이요', 'Here are my taxes'), T2('벌써요?', 'Already?'), T2('다 가져가세요…', 'Take it all…'), T2('영수증 주세요', 'Receipt, please')],
   rain: ['비다!', '농사 잘 되겠다', '시원하다~', '우산 없는데'],
+  unlaw: [T2('휴…', 'Phew…'), T2('이제 막 익숙해졌는데', 'I was just getting used to it'), T2('다음 법은 뭘까', 'What will the next one be?')],
+  dusk: [T2('벌써 밤이야?', 'Night already?'), T2('방금 점심 먹었는데', 'I just had lunch'), T2('해가 굴러갔어!', 'The sun rolled away!')],
+  dawn: [T2('나 방금 누웠는데', 'I just lay down'), T2('벌써 아침?!', 'Morning already?!'), T2('해가 뛰어올랐어!', 'The sun jumped up!')],
   fire: ['불이야!!', '뜨거워!', '도망쳐!'],
   poke: ['?', '누구세요?', '하늘에서 뭔가…', '!', '방금 뭐였지?'],
+  call: [T2('부르셨습니까!', 'You called?!'), T2('대령했습니다!', 'At your service!'), T2('갑니다, 가요!', 'Coming, coming!'), T2('제가 1등!', 'I was first!'), T2('헉… 헉… 왔습니다', 'Huff… puff… here')],
+  awe: [T2('손이다…', 'The Hand…'), T2('그늘이 졌어', 'A shadow…'), T2('위, 위에…', 'Up, up there…'), T2('저 여기 있습니다', 'I am right here, my lord'), T2('숨 참아', 'Hold your breath')],
+  hurry: [T2('네, 네!!', 'Yes, yes!!'), T2('다 돼 갑니다!', 'Nearly done!'), T2('빨리빨리!', 'Faster, faster!'), T2('보고 계신다!', "We're being watched!")],
+  wow: [T2('집이 변했어!', 'The house changed!'), T2('기적이다!', "It's a miracle!"), T2('어제까진 풀이었는데', 'It was grass yesterday')],
 };
 const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', build: '짓는 중', water: '물 긷는 중', pray: '경례하는 중',
   quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중',
-  visit: T2('구경하는 중', 'looking around'), chat: T2('수다 떠는 중', 'chatting'), dance: T2('춤추는 중', 'dancing'), quest: T2('영주님을 기다리는 중', 'waiting for you') };
+  visit: T2('구경하는 중', 'looking around'), call: T2('부르심을 받는 중', 'answering your call'), line: T2('줄 서는 중', 'walking in line'), chat: T2('수다 떠는 중', 'chatting'), dance: T2('춤추는 중', 'dancing'), quest: T2('영주님을 기다리는 중', 'waiting for you') };
 
 // 영어일 때 데이터 표를 영어로 바꿔 끼운다 (en.js의 EN_DATA)
 if (EN_ON && window.EN_DATA) {
@@ -169,6 +182,7 @@ const SFX = {
   thud() { tone(130, .16, 'sine', .3, 55); nz(.12, 500, .15); },
   scream() { tone(720, .45, 'square', .035, 380); },
   pop() { tone(680, .08, 'sine', .14, 1250); },
+  call() { tone(392, .16, 'triangle', .1); tone(587, .3, 'triangle', .09, 0, .09); },
   chime() { tone(880, .5, 'triangle', .1); tone(1320, .6, 'triangle', .08, 0, .09); tone(1760, .8, 'triangle', .06, 0, .18); },
   thunder() { nz(.22, 3500, .5, 'highpass'); nz(2.4, 260, .9, 'lowpass', 50, .06); },
   boom() { nz(2.8, 320, 1, 'lowpass', 35); tone(70, 1.4, 'sine', .55, 28); },

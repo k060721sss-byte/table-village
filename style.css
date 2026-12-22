@@ -86,6 +86,7 @@ button{font-family:inherit}
 .tool .key{position:absolute;top:4px;left:7px;font-size:9px;color:#b3a48e}
 .tool.on{background:#ffe07a;transform:translateY(-5px);box-shadow:0 6px 0 rgba(0,0,0,.3)}
 .tool.poor{opacity:.45}.tool.nope{animation:shake .3s}
+.tool.pulse{animation:pulse .9s infinite}
 .tool.new:after{content:"";position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #fff}
 #bBuild{pointer-events:auto;flex:none;width:78px;height:78px;border:0;border-radius:22px;background:#6b8f4a;color:#fff;box-shadow:0 5px 0 #41592a;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;margin-bottom:4px;position:relative}
 #bBuild .ic{font-size:30px;line-height:1.05}#bBuild:active{transform:translateY(3px);box-shadow:0 2px 0 #41592a}

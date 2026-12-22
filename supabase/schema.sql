@@ -7,7 +7,7 @@ create table if not exists public.tables (
   token_hash text not null,
   god        text not null check (char_length(god) between 1 and 12),     -- 신의 이름 (닉네임)
   name       text not null check (char_length(name) between 1 and 20),    -- 마을 이름
-  level      int  not null check (level between 0 and 30),
+  level      int  not null check (level between 0 and 60),
   pop        int  not null check (pop between 0 and 2000),
   days       int  not null check (days between 0 and 100000),
   data       text not null check (char_length(data) < 300000),           -- 압축한 마을 (게임이 만든 것 그대로)
@@ -63,3 +63,7 @@ returns int language sql security definer set search_path = public as $$
   update tables set likes = likes + 1 where id = p_id returning likes;
 $$;
 grant execute on function public.like_table(text) to anon;
+
+-- 이미 만든 서버에서 30단계 위도 받으려면 이 두 줄만 실행
+alter table public.tables drop constraint if exists tables_level_check;
+alter table public.tables add constraint tables_level_check check (level between 0 and 60);

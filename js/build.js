@@ -4,8 +4,9 @@
 const BS = 1.28; // 건물 크기 배율 (자리·모형·높이에 함께 적용)
 const bR = k => (BLD[k].r || 12) * BS;
 // 건물 꼭대기 높이 (세금 말풍선 자리)
-const BTOP = { house: 30, field: 9, shrine: 56, well: 20, ranch: 16, granary: 28, bakery: 34, windmill: 44, market: 18, smithy: 32, bell: 46, inn: 36, school: 32, statue: 36, observ: 38, fountain: 26, ferris: 62, castle: 66, balloon: 74, train: 28, light: 60, band: 34, rocket: 60, mini: 30 };
-const bTop = b => (BTOP[b.kind] + (b.kind === 'house' ? houseTier(b.lv) * 4 : 0)) * bScale(b);
+const HTOP = [17, 25, 23, 28, 30, 38, 44]; // 집 모습마다
+const BTOP = { altar: 22, totem: 26, rack: 16, kiln: 16, stairs: 60, field: 9, shrine: 56, well: 20, ranch: 16, granary: 28, bakery: 34, windmill: 44, market: 18, smithy: 32, bell: 46, inn: 36, school: 32, statue: 36, observ: 38, fountain: 26, ferris: 62, castle: 66, balloon: 74, train: 28, light: 60, band: 34, rocket: 60, mini: 30 };
+const bTop = b => (b.kind === 'house' ? HTOP[houseTier(b.lv)] : BTOP[b.kind]) * bScale(b);
 const bScale = b => BS * (b.kind === 'field' || b.kind === 'castle' ? 1 : 1 + Math.min(.18, (b.lv - 1) * .012));
 
 function okArea(x, y, r) { for (let dy = -r; dy <= r; dy += 6) for (let dx = -r; dx <= r; dx += 6) if (!onBoard(x + dx, y + dy) || !groundOk(x + dx, y + dy)) return false; return true; }
@@ -35,7 +36,7 @@ const buildCost = k => costOf(k, newLv(k, ST()));
 let placing = null; // { kind, b(옮기는 중), x, y, ok, g(미리보기) }
 function askBuild(k) {
   if (!canBuildMore(k)) return;
-  if (BLD[k].min >= .5 && curSite()) { toast(T2('🔨 큰 공사는 한 번에 하나만<small>부탁을 들어주면 빨리 끝나요</small>', '🔨 One big project at a time<small>Favors make it finish sooner</small>'), 2200); return; }
+  if (BLD[k].min >= .5 && curSite()) { toast(T2('🔨 큰 공사는 한 번에 하나만<small>소원을 들어주면 빨리 끝나요</small>', '🔨 One big project at a time<small>Wishes make it finish sooner</small>'), 2200); return; }
   const c = buildCost(k); if (W.g.coin < c) return poor(c);
   if (BLD[k].project) { W.g.coin -= c; startProject(k); SFX.buy(); closeSheet(); saveGame(); return; }
   startPlace(k);
@@ -46,7 +47,7 @@ function startPlace(kind, b) {
   placing = { kind, b, x: s.x, y: s.y, ok: true, g: ghostOf(kind, b) }; world3.R.add(placing.g);
   camTween = { t: 0, from: { ...C3 }, to: { tx: s.x, ty: s.y + 10, dist: clamp(C3.dist, C3.fitD * .34, C3.fitD * .6), pitch: C3.pitch, yaw: C3.yaw }, dur: .5 };
   $('#place').classList.remove('hide'); document.body.classList.add('placing');
-  $('#placeT').textContent = b ? K2('{n} 옮기기', 'Move: {n}', { n: BLD[kind].name }) : K2('{n}{n:을/를} 어디에 지을까요?', 'Where should the {n} go?', { n: BLD[kind].name });
+  $('#placeT').textContent = b ? K2('{n} 옮기기', 'Move: {n}', { n: BLD[kind].name }) : K2('{n}{n:을/를} 어디에 세우라 할까요?', 'Where shall the {n} stand?', { n: BLD[kind].name });
 }
 function movePlace(x, y) { const p = placing; if (!p) return; p.x = clamp(x, 10, W.BW - 10); p.y = clamp(y, 10, W.BH - 10); p.ok = spotOk(p.kind, p.x, p.y, p.b); }
 function endPlace() { if (!placing) return; placing.g.removeFromParent(); placing = null; $('#place').classList.add('hide'); document.body.classList.remove('placing'); }
@@ -73,8 +74,8 @@ function newB(kind, x, y, lv = 1, o = {}) {
 }
 function addSite(kind, x, y, lv) {
   const len = buildMs(kind), b = newB(kind, x, y, lv, { t0: nowMs(), t1: nowMs() + len, len });
-  SFX.thud(); burst(x, y, 10, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
-  let n = 0; for (const p of W.people.filter(p => !p.gone && !p.inside && !p.q && p.age >= 1).sort((a, c) => hyp(a.x - x, a.y - y) - hyp(c.x - x, c.y - y))) { if (n++ > 3) break; setTask(p, 'build', b); if (n === 1) say(p, pick(L.thanks), 2, true); }
+  SFX.thud(); pillar(x, y, bR(kind), '#fff0b8', 1); W.shake = Math.max(W.shake, 3); burst(x, y, 10, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
+  let n = 0; for (const p of W.people.filter(p => !p.gone && !p.inside && !p.q && p.age >= 1).sort((a, c) => hyp(a.x - x, a.y - y) - hyp(c.x - x, c.y - y))) { if (n++ > 3) break; setTask(p, 'build', b); p.kneel = .9 + n * .15; if (n === 1) say(p, T2('여기 말씀이십니까! 짓겠습니다!', 'Here, my lord? At once!'), 2.2, true); }
   if (len > 25000) log(K2('<b>{n}</b> 공사가 시작되었다.', 'Work on the <b>{n}</b> has begun.', { n: BLD[kind].name }), 'good');
   return b;
 }
@@ -82,8 +83,8 @@ function addSite(kind, x, y, lv) {
 function tapSite(b) {
   const left = b.t1 - nowMs(), s = toScreen(b.x, b.y, groundH(b.x, b.y) + 22); b.pop = .15; SFX.chop();
   burst(b.x, b.y, 4, 'chip', () => ({ z: 8, vx: rand(-30, 30), vy: rand(-10, 10), vz: rand(30, 70), g: 300, max: .6, c: '#d6a868', s: 1.4 }));
-  if (b.len <= 130000) { const d = Math.min(left, Math.max(400, b.len * .035)); b.t1 -= d; b.t0 -= d; floatTxt(s.x, s.y, T2('뚝딱!', 'Bang!'), '#ffe07a', 15); }
-  else { floatTxt(s.x, s.y, dur(left), '#fff', 15); tip(T2('🙋 부탁과 사건을 해결하면 공사가 앞당겨져요.', '🙋 Favors and events speed up construction.'), 3000); }
+  if (b.len <= 130000) { const d = Math.min(left, Math.max(400, b.len * .035)); b.t1 -= d; b.t0 -= d; floatTxt(s.x, s.y, pick([T2('뚝딱!', 'Bang!'), T2('어서!', 'Hurry!'), T2('빨리!', 'Faster!')]), '#ffe07a', 15); const p = W.people.find(p => p.task && p.task.t === b); if (p && R() < .35) say(p, pick(L.hurry), 1.3, true); }
+  else { floatTxt(s.x, s.y, dur(left), '#fff', 15); tip(T2('🙏 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙏 Wishes and events speed up construction.'), 3000); }
 }
 function upgrade(b) {
   if (!b || !b.built) return false;
@@ -94,13 +95,17 @@ function upgrade(b) {
   burst(b.x, b.y, 12, 'mote', () => ({ x: b.x + rand(-12, 12), z: rand(0, h * .6), vz: rand(25, 60), vx: rand(-20, 20), max: 1.3, c: pick(['#ffd34a', '#fff3c4']), s: 1.8 }));
   part('ring', b.x, b.y, { max: .6, s: bR(b.kind) * 1.8, c: 'rgba(255,220,110,.9)', grow: true });
   for (const p of W.people) if (!p.gone && !p.inside && hyp(p.x - b.x, p.y - b.y) < 60) p.cheer = 1.6;
-  if (b.kind === 'house' && houseTier(b.lv) !== t0) { log([, '초가집 한 채가 <b>기와집</b>이 되었다.', '집 한 채가 <b>이층집</b>으로 올라갔다.', T2('이층집 한 채가 <b>저택</b>이 되었다.', 'A two-story house became a <b>mansion</b>.')][houseTier(b.lv)], 'good', 'tier' + houseTier(b.lv), 25); if (houseTier(b.lv) === 2) discover('floor2'); }
+const t1 = houseTier(b.lv);
+  if (b.kind === 'house' && t1 !== t0) { // 하룻밤 새가 아니라 눈앞에서 바뀐다
+    pillar(b.x, b.y, 17, '#ffe9a0', 1.4); W.lightFx = { x: b.x, y: b.y, r: 90, t: .8 }; SFX.bless(); bow(b.x, b.y, 80, 1.6, L.wow, .7);
+    log(K2('손길이 닿자 <b>{a}</b>{a:이/가} <b>{b}</b>{b:이/가} 되었다.', 'At your touch, a <b>{a}</b> became a <b>{b}</b>.', { a: HOUSES[t0][1], b: HOUSES[t1][1] }), 'good', 'tier' + t1, 25); if (t1 === 5) discover('floor2');
+  }
   return true;
 }
 const lowest = k => ofKind(k).filter(b => b.built && b.lv < lvCap(k, ST())).sort((a, b) => a.lv - b.lv)[0];
 function poor(c) {
   const need = c - W.g.coin, t = need / I() * 60000; SFX.sad();
-  toast(K2('🪙 {n} 모자라요<small>{t} 정도 걷으면 돼요. 부탁을 들어주면 더 빨라요</small>', '🪙 {n} short<small>About {t} of taxes. Favors are faster</small>', { n: fmt(need), t: dur(t) }), 2200);
+  toast(K2('🪙 {n} 모자라요<small>{t} 정도 걷으면 돼요. 소원을 들어주면 더 빨라요</small>', '🪙 {n} short<small>About {t} of taxes. Wishes are faster</small>', { n: fmt(need), t: dur(t) }), 2200);
   const e = $('#coinPill'); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
 }
 const DONE = {

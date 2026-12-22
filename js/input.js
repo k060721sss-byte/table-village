@@ -63,6 +63,7 @@ function beginAct(sx, sy) {
     if (!W.found.rainTip) { W.found.rainTip = 1; tip('🌧️ 누른 채로 움직이면 구름이 따라와요'); }
     return;
   }
+  if (tool === 'sun') { if (W.sunGo > 0 || !spend(TOOL.sun.cost, 'sun')) return; act = { type: 'sun', sx, lx: sx, mv: 0 }; W.sunUI = 1.4; return; }
   if (tool === 'seed') { act = { type: 'seed', lx: w.x, ly: w.y }; plantSeed(w.x, w.y); return; }
   if (tool === 'meteor' && !onBoard(w.x, w.y)) { toast('☄️ 탁자는 아껴주세요'); return; }
   if (!spend(TOOL[tool].cost, tool)) return;
@@ -73,6 +74,7 @@ function moveAct(sx, sy) {
   if (act.type === 'ev') { const l = hyp(sx - act.lx, sy - act.ly); if (l > 3) { tapEvent(sx, sy, true, l); act.lx = sx; act.ly = sy; } return; }
   if (act.type === 'coins') { const b = pickCoin(sx, sy); if (b) collect(b); return; }
   if (act.type === 'place') { const w = groundAt(sx, sy); if (!w.miss && placing) movePlace(w.x + act.dx, w.y + act.dy); return; }
+  if (act.type === 'sun') { const d = Math.min(Math.abs(sx - act.lx) / Math.min(VW, 900) * DAY * 1.1, DAY - act.mv); act.lx = sx; act.mv += d; if (d > 0) pushSun(d); W.sunUI = 1.4; return; }
   if (act.type === 'pan') {
     if (!act.moved && hyp(sx - act.sx, sy - act.sy) > 6) { act.moved = true; camTween = null; }
     if (act.moved) panBy(act.lx, act.ly, sx, sy);
@@ -103,9 +105,10 @@ function endAct(cancel) {
     if (sp > 180) { W.st.throws++; SFX.throw(); if (e.kind === 'p') say(e, pick(['으아아아아!', '날아간다!!', '살려줘어!']), 1.6, true); }
   }
   if (act.type === 'rain') W.cloud.on = false;
+  if (act.type === 'sun') { if (act.mv < 4) sunAuto(); sunDone(); }
   if (act.type === 'pan' && !act.moved && !cancel) {
     if (act.put && placing) movePlace(act.put.x, act.put.y);
-    else if (act.poke) { const b = window.VISIT ? null : pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else poke(act.poke); }
+    else if (act.poke) { const b = window.VISIT ? null : pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else summon(act.poke); }
   }
   act = null;
 }

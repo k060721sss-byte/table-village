@@ -59,6 +59,9 @@ function drawPerson(p) {
   else if (p.praying || p.kneel > 0) { ctx.fillRect(-1.6 + p.face * .5, -12.2 + by, .9, .35); ctx.fillRect(.8 + p.face * .5, -12.2 + by, .9, .35); }
   else { ctx.fillRect(-1.5 + p.face * .6, -12.6 + by, .75, .9); ctx.fillRect(.8 + p.face * .6, -12.6 + by, .75, .9); }
   if (p.love > .5 && !p.held) { ctx.fillStyle = 'rgba(255,120,140,.5)'; circ(-1.9, -11.2 + by, .7); circ(1.9, -11.2 + by, .7); }
+  if (hasLaw('hat') && p.age >= 1) { // 모자 법
+    const c = ['#d8433a', '#3d7be4', '#2a2a30', '#2fa67a', '#e4b23d'][p.id % 5]; ctx.fillStyle = c; if (p.id % 5 === 2) { ctx.fillRect(-2.3, -20.4 + by, 4.6, 5.2); ctx.fillRect(-4, -15.6 + by, 8, 1.2); } else { ctx.beginPath(); ctx.moveTo(-3.4, -14.6 + by); ctx.lineTo(0, -21 + by); ctx.lineTo(3.4, -14.6 + by); ctx.fill(); ctx.fillStyle = '#fff'; circ(0, -21 + by, 1.1); }
+  }
   // 짐
   if (p.carry === 'wood') { ctx.fillStyle = '#8a5a30'; rr(-4.5, -17.3 + by, 9, 2.5, 1.2); ctx.fill(); ctx.fillStyle = '#d8aa70'; circ(4.3, -16 + by, 1.1); }
   if (p.carry === 'stone') { ctx.fillStyle = '#9a968e'; rr(-3.6, -17.6 + by, 7.2, 3.4, 1.4); ctx.fill(); ctx.fillStyle = '#c4c0b6'; circ(-1, -16.8 + by, 1.1); }

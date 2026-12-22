@@ -7,16 +7,16 @@ const nowMs = () => Date.now();
 const dayKey = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
 function newG() {
   return { coin: 30, cnt: {}, relics: {}, done: {}, buffs: [], mood: 60, seen: nowMs(), proj: null, gift: 0, day0: dayKey(), lastDay: dayKey(), stamps: 1, cards: [],
-    partyAt: 0, tot: { coin: 0, req: 0, evt: 0, card: 0 }, hist: { 1: nowMs() }, end: 0 };
+    partyAt: 0, ver: 3, laws: [], tot: { coin: 0, req: 0, evt: 0, card: 0 }, hist: { 1: nowMs() }, end: 0 };
 }
-const ST = () => W.level + 1; // 1~30단계
+const ST = () => W.level + 1; // 1~35단계
 const allB = () => [...W.houses, ...W.fields, ...W.blds];
 const ofKind = k => k === 'house' ? W.houses : k === 'field' ? W.fields : W.blds.filter(b => b.kind === k);
 const hasBld = k => BLD[k].project ? !!W.g.done[k] : W.blds.some(b => b.kind === k && (b.built || b.fix));
 const shrineB = () => W.blds.find(b => b.kind === 'shrine' && b.built);
 const lvOf = k => { const b = ofKind(k)[0]; return b ? b.lv : 0; };
 const popNow = () => { let n = 0; for (const p of W.people) if (!p.gone && !p.falling && !p.thief) n++; return n; };
-const hcap = h => 3 + Math.min(2, houseTier(h.lv));
+const hcap = h => HOUSES[houseTier(h.lv)][2];
 const capacity = () => { let c = 2; for (const h of W.houses) if (h.built || h.fix) c += hcap(h); if (hasBld('castle')) c += 6; return c; };
 const relicN = () => Object.keys(W.g.relics).length;
 const setDone = id => RELICS.every(r => r.set !== id || W.g.relics[r.id]);
@@ -42,6 +42,7 @@ let incMul = 1;
 function calcMul(away) {
   const g = W.g; let m = (1 + popNow() * .01) * (.8 + .4 * g.mood / 100) * (1 + relicPow() * .02);
   if (hasBld('school')) m *= 1.1;
+  m *= (hasLaw('run') ? 1.08 : 1) * (hasLaw('night') ? 1.2 : 1) * (hasLaw('happy') ? .95 : 1);
   if (away) { if (hasBld('light')) m *= 1.2; } else for (const b of g.buffs) if (b.t > nowMs()) m *= b.m;
   return m;
 }
@@ -50,6 +51,7 @@ function incOf(b, mul = incMul) {
   let v = incBase(b.kind, b.lv); if (!v) return 0;
   if (b.kind === 'field') v *= (hasBld('well') ? 1.25 : 1) * (hasBld('windmill') ? 1.4 : 1);
   if (b.kind === 'castle' && hasBld('wing')) v *= 2;
+  if (b.kind === 'house' && hasLaw('hush')) v *= 1.15;
   const S = season(); if (S.k === 'all' || S.k === b.kind || (S.k === 'shop' && b.kind !== 'house' && b.kind !== 'field')) v *= S.m;
   return v * mul;
 }
@@ -57,7 +59,7 @@ const totalInc = mul => { let s = 0; for (const b of allB()) if (b.built) s += i
 let incNow = 0;
 const I = () => Math.max(40, incNow); // 지금 분당 세금 (보상 계산 기준)
 const awayCap = () => 120 + (hasBld('granary') ? 120 + 25 * lvOf('granary') : 0); // 자리 비운 동안 쌓이는 한도(분)
-const bubSec = () => ST() < 3 ? 5 : ST() < 6 ? 9 : 16;
+const bubSec = () => ST() < 3 ? 5 : ST() < 9 ? 9 : 16;
 const ripe = b => b.built && b.pend >= Math.max(1, incOf(b) / 60 * bubSec());
 
 let combo = 0, comboT = 0;
@@ -70,6 +72,7 @@ function collect(b, auto) {
     v *= 1 + Math.min(20, combo) * .02;
     if (R() < (setDone('pocket') ? .08 : .04)) { v *= 5; big = true; }
     if (combo === 20) discover('combo');
+    if (b.kind === 'altar') { W.faith = Math.min(maxFaith(), W.faith + 5); floatTxt(top.x, top.y - 24, pick(['🍠', '🍠', '🍠', '🥔', '🧦', '🥚', '🍐']) + ' 👑', '#fff', 22); }
     count('tax'); big ? SFX.jackpot() : SFX.coin(combo);
     if (R() < .08) { const p = nearest(W.people, b, p => !p.gone && !p.inside && p.age >= 1 && hyp(p.x - b.x, p.y - b.y) < 60); if (p) say(p, pick(L.tax), 1.8); }
     if (combo >= 5 && combo % 5 === 0) floatTxt(top.x, top.y - 26, K2('{n}연속!', '{n} combo!', { n: combo }), '#ffe07a', 18);
@@ -88,7 +91,7 @@ function earn(v, sx, sy, n = 6) {
   if (sx !== undefined) for (let k = 0; k < Math.min(n, 14); k++) flyCoin(sx, sy, k);
 }
 const reward = (min, sx, sy, n = 10) => { const v = Math.max(10, min * I()); earn(v, sx, sy, n); if (sx !== undefined) floatTxt(sx, sy - 10, '+' + fmt(v), '#ffe07a', 20); return v; };
-function mood(d) { const g = W.g; if (d < 0 && hasBld('statue')) d *= .6; g.mood = clamp(g.mood + d, 0, 100); }
+function mood(d) { const g = W.g; if (d < 0) d *= (hasBld('statue') ? .6 : 1) * (hasBld('totem') ? .8 : 1); g.mood = clamp(g.mood + d, 0, 100); }
 function buff(id, m, min, ico) { const g = W.g; g.buffs = g.buffs.filter(b => b.id !== id && b.t > nowMs()); g.buffs.push({ id, m, t: nowMs() + min * 60000, ico }); }
 function count(k, n = 1) { const c = W.g.cnt; c[k] = (c[k] || 0) + n; }
 
@@ -99,10 +102,11 @@ const GTXT = {
   hl: (n, l) => n > 1 ? K2('{l}레벨 집 {n}채', '{n} houses at Lv.{l}', { l, n }) : K2('집 {l}레벨로 올리기', 'A house to Lv.{l}', { l }),
   fl: (n, l) => K2('{l}레벨 밭 {n}개', '{n} fields at Lv.{l}', { l, n }),
   pop: n => K2('인구 {n}명', '{n} villagers', { n }), relic: n => K2('잡동사니 {n}가지', '{n} kinds of junk', { n }),
-  tax: n => T2('세금 걷기', 'Collect taxes'), req: n => T2('부탁 들어주기', 'Do favors'), evt: n => T2('탁자 사건 해결', 'Handle table events'),
+  tax: n => T2('세금 걷기', 'Collect taxes'), req: n => T2('소원 들어주기', 'Grant wishes'), evt: n => T2('탁자 사건 해결', 'Handle table events'),
   card: n => T2('청에 답하기', 'Answer petitions'), party: n => T2('잔치 열기', 'Throw a feast'),
+  call: n => T2('빈 땅을 눌러 부르기', 'Tap the ground to summon'), law: n => T2('법 정하기', 'Declare a law'), sun: n => T2('해 밀기', 'Push the sun'), clay: n => T2('흙으로 사람 빚기', 'Mold a person'),
 };
-const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙋', evt: '🐾', card: '📜', party: '🎉' };
+const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙏', evt: '🐾', card: '📜', party: '🎉', call: '👆', law: '⚖️', sun: '☀️', clay: '🧑' };
 function goalState(gl) {
   const [t, a, b] = gl; let have, need;
   if (t === 'n') { need = b; have = BLD[a].project ? (W.g.done[a] ? 1 : 0) : ofKind(a).filter(o => o.built || o.fix).length; }
@@ -121,24 +125,27 @@ function newsOf(st) {
   for (const k of KINDS) if (BLD[k].at === st) out.push([BLD[k].ico, BLD[k].name, BLD[k].eff]);
   if (NEWS[st]) out.push(NEWS[st]);
   const L0 = houseTier(st - 1), L1 = houseTier(st);
-  if (L1 !== L0) out.push(['🏘️', [, T2('기와집', 'Tiled houses'), T2('이층집', 'Two-story houses'), T2('저택', 'Mansions')][L1], T2('집을 올리면 모습이 바뀐다', 'Houses change shape as they level up')]);
+if (L1 !== L0) out.push(['🏠', HOUSES[L1][1], T2('집을 올리면 이 모습으로 바뀐다', 'Raise a house and it turns into this')]);
+  for (const l of LAWS) if (l.st === st && st > 4) out.push([l.ico, `「${l.name}」`, T2('새 법', 'New law') + ' · ' + l.eff]);
+  if (st === 14 || st === 25) out.push(['⚖️', T2('법 한 자리 더', 'One more law'), T2('법을 하나 더 함께 둘 수 있다', 'Keep one more law in force')]);
   return out;
 }
 function stageUp() {
   if (!canUp() || ST() >= MAX_ST) return;
   const g = W.g, prev = ST(); W.level++; g.cnt = {}; g.hist[ST()] = nowMs();
   const st = ST(), gift = 3 * I(); earn(gift, VW / 2, VH * .4, 14); W.faith = maxFaith(); mood(5);
-  SFX.fanfare(); W.flash = .3; fireworks(eraIdx(st) !== eraIdx(prev) ? 9 : 4); W.dance = Math.max(W.dance, 9);
-  log(eraIdx(st) !== eraIdx(prev) ? K2('{v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('마을이 <b>{n}단계</b>가 되었다.', 'The village reached <b>stage {n}</b>.', { n: st }), 'gold');
+  const era = eraIdx(st) !== eraIdx(prev);
+  SFX.fanfare(); W.flash = .3; decree(2.4); setTimeout(() => { fireworks(era ? 9 : 4); W.dance = Math.max(W.dance, 9); }, 2300);
+  log(eraIdx(st) !== eraIdx(prev) ? K2('영주님 말씀대로, {v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('영주님이 <b>{n}단계</b>를 선포하셨다.', 'The lord proclaimed <b>stage {n}</b>.', { n: st }), 'gold');
   buildTools(); saveGame(); updateHud(true);
-  if (st >= MAX_ST) { g.end = 1; discover('kingdom'); setTimeout(ending, 2600); } else setTimeout(() => showStage(st, gift), 900);
+  if (st >= MAX_ST) { g.end = 1; discover('kingdom'); setTimeout(ending, 3600); } else setTimeout(() => showStage(st, gift), 2500);
 }
 
 /* ───────── 공사 (실제 시간) ───────── */
 const curSite = () => W.g.proj || W.blds.find(b => !b.built && !b.fix && b.t1 - b.t0 > 25000) || null;
 const prog = b => b.built ? 1 : clamp((nowMs() - b.t0) / Math.max(1, b.t1 - b.t0), 0, 1);
 const buildMs = (k) => BLD[k].min * 60000 * (hasBld('smithy') && BLD[k].min > 1 ? .85 : 1) + (k === 'house' ? Math.min(12, W.houses.length * 2) * 1000 : 0);
-function speed(min) { // 부탁·사건으로 공사 앞당기기
+function speed(min) { // 소원·사건으로 공사 앞당기기
   const s = curSite(); if (!s) return 0;
   const lim = s.len * CUT_MAX - (s.cut || 0), d = Math.min(min * 60000, lim, s.t1 - nowMs()); if (d <= 0) return 0;
   s.cut = (s.cut || 0) + d; s.t1 -= d; s.t0 -= d; return d;

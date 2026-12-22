@@ -9,8 +9,8 @@ Object.assign(EN, {
   '소리': 'Sound',
   '⤢ 전체 보기': '⤢ Full view',
   '탁자위의<br><span>마을</span>': 'A Village<br><span>on the Table</span>',
-  '✋ 집어서 던지고': '✋ Pick them up and toss them',
-  '🌧️ 비를 내리고': '🌧️ Make it rain',
+  '⚖️ 법을 정하고': '⚖️ Declare laws',
+  '☀️ 해를 밀고': '☀️ Push the sun',
   '세상 시작하기': 'Begin the world',
   '📮 내 탁자 자랑하기': '📮 Show off my table',
   '🏠 내 탁자로': '🏠 Back to my table',
@@ -192,8 +192,8 @@ Object.assign(EN, {
 Object.assign(EN, {
   // ── 영주 (index.html)
   '5분만 · 영주 놀이': '5분만 · Playing lord',
-  '탁자 위에 작은 마을이 생겼다.<br>당신은 그곳을 다스리는 <b>영주</b>다.': 'A tiny village appeared on the table.<br>You are the <b>lord</b> who rules it.',
-  '⚡ 가끔은 본때도 보이고': '⚡ Show them who\'s boss now and then',
+  '탁자 위에 작은 마을이 생겼다.<br>당신은 그곳을 다스리는 <b>영주</b>다.<br>해도 비도 당신이 정한다.': 'A tiny village appeared on the table.<br>You are the <b>lord</b> who rules it.<br>Sun and rain do as you say.',
+  '✋ 가끔은 집어 던지고': '✋ Toss someone now and then',
   '새 마을 만들기': 'Start a new village',
   '영주의 이름': 'Your name, my lord',
   '예: 커피 좋아하는 영주': 'e.g. The Coffee-Loving Lord',
@@ -287,7 +287,7 @@ window.EN_DATA = {
     kingdom: ['Table Kingdom', 'The village became a kingdom'],
   },
   L: {
-    thanks: ['Thank you, my lord!', 'Long live the lord!', 'Our lord is wise!', 'You honor us, my lord~', 'Best lord ever!', 'We\'ll build it well!'],
+    thanks: ['Thank you, my lord!', 'Long live the lord!', 'Our lord is wise!', 'You honor us, my lord~', 'Best lord ever!', 'As you command!'],
     denied: ['Ah… understood', 'Maybe next time…', 'If that\'s your will…', 'Hmph…'],
     cheer: ['Hooray!', 'Long live the lord!', 'Woohoo!', 'Finally!', 'We did it!', 'Yahoo!', 'Nicely built!'],
     held: ['Waaah!', 'Put me down!', 'Too high!!', 'My lord?!', 'I\'m flying!', 'Mommy!', 'Help!'],

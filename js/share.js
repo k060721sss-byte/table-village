@@ -61,7 +61,7 @@ function shareData() { const d = snapshot(); d.god = godName() || tr('이름 없
 async function uploadMine(withThumb = true) {
   if (!SRV || window.VISIT) return null;
   const d = shareData(), id = await rpc('save_table', {
-    p_id: store.get(MYID_KEY) || null, p_token: token(), p_god: d.god.slice(0, 12), p_name: V.name.slice(0, 20), p_level: W.level,
+    p_id: store.get(MYID_KEY) || null, p_token: token(), p_god: d.god.slice(0, 12), p_name: V.name.slice(0, 20), p_level: Math.min(30, W.level),
     p_pop: popNow(), p_days: W.dayNum, p_data: await pack(d), p_thumb: withThumb ? thumbnail() : null,
   });
   store.set(MYID_KEY, id);

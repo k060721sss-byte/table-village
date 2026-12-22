@@ -5,17 +5,35 @@
 function gable(w, h, d, m, y) { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(0, h); sh.lineTo(w / 2, 0); sh.lineTo(-w / 2, 0); return mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2), m, 0, y, 0); }
 function makeHouse(h) {
   const g = new THREE.Group(), built = new THREE.Group(), site = new THREE.Group(), tier = houseTier(h.lv);
-  const roofC = tier === 1 ? 0x4c5a6e : tier >= 2 ? new THREE.Color(h.roof).multiplyScalar(tier === 3 ? .7 : .82).getHex() : new THREE.Color(h.roof).getHex();
-  const wallM = lam(tier >= 2 ? 0xf2e6cc : 0xecd6a8), roofM = lam(roofC, { flatShading: true }), winM = lam(0x8fb0c4, { emissive: 0xffc860, emissiveIntensity: 0 });
+  const roofC = [0x71803c, 0xb8924c, 0xd4b055, 0, 0x4c5a6e][tier] || new THREE.Color(h.roof).multiplyScalar(tier === 6 ? .7 : tier === 5 ? .82 : 1).getHex(), sd = Math.abs(Math.round(h.x * 7 + h.y * 3)) % 97;
+  const wallM = lam([0x8a6a44, 0x7d5c38, 0xc4a070][tier] || (tier >= 5 ? 0xf2e6cc : 0xecd6a8)), roofM = lam(roofC, { flatShading: true }), winM = lam(0x8fb0c4, { emissive: 0xffc860, emissiveIntensity: 0 });
   const dark = lam(0x6b4428), stoneM = lam(0xa8a296, { flatShading: true });
-  if (tier === 0) {
+  if (tier === 0) { // 나뭇잎 움막: 나뭇가지를 기대 세우고 잎을 덮었다
+    const leaf2 = lam(0x8d9a4a, { flatShading: true }), leaf3 = lam(0x59692f, { flatShading: true });
+    built.add(gable(19, 13, 15, roofM, .2), gable(9, 8, 15.6, winM, .1));
+    for (const z of [-7.4, 7.4]) for (const s of [-1, 1]) { const q = mesh(new THREE.CylinderGeometry(.55, .75, 19, 5), dark, s * 3.9, 7.4, z); q.rotation.z = s * .62; built.add(q); }
+    built.add(mesh(new THREE.CylinderGeometry(.6, .6, 20, 5).rotateX(Math.PI / 2), dark, 0, 13.3, 0));
+    for (let k = 0; k < 13; k++) { const s = k % 2 ? 1 : -1, u = .12 + ((k * 37 + sd) % 70) / 100, q = mesh(new THREE.IcosahedronGeometry(2.5 + (k * 13 + sd) % 3 * .5, 0), k % 3 ? leaf2 : leaf3, s * 9.6 * (1 - u), 13 * u + .5, -6 + (k * 5 + sd) % 13); q.scale.y = .5; q.rotation.z = -s * .9; built.add(q); }
+    built.add(mesh(new THREE.BoxGeometry(7, .5, 5), lam(0xb39a5c), 0, .3, 10));
+  } else if (tier === 1) { // 움집: 짚을 두른 원뿔
+    built.add(mesh(new THREE.CylinderGeometry(11.4, 12, 3.4, 12), wallM, 0, 1.7, 0), mesh(new THREE.CylinderGeometry(6.6, 14, 9, 12), roofM, 0, 6.8, 0), mesh(new THREE.ConeGeometry(7.6, 10, 12), roofM, 0, 15, 0));
+    for (let k = 0; k < 4; k++) { const q = mesh(new THREE.CylinderGeometry(.45, .55, 9, 5), dark, 0, 21, 0); q.rotation.set(Math.sin(k * 1.6) * .35, 0, Math.cos(k * 1.6) * .35); built.add(q); }
+    const fr = mesh(new THREE.BoxGeometry(9, 9.4, 5), dark, 0, 4.7, 10.2); built.add(fr, mesh(new THREE.BoxGeometry(5.6, 7.4, .8), winM, 0, 3.7, 12.8, false)); const cap = gable(11, 4, 7, roofM, 9); cap.position.z = 10.4; built.add(cap);
+    built.add(mesh(new THREE.CylinderGeometry(1.5, 1.2, 3, 8), lam(0x9a5f3c), 10, 1.5, 10));
+  } else if (tier === 2) { // 초가집: 흙벽, 두툼한 지붕. 굴뚝은 아직 없다
+    built.add(mesh(new THREE.BoxGeometry(24, 1.6, 17), stoneM, 0, .8, 0), mesh(new THREE.BoxGeometry(20, 9, 13), wallM, 0, 6, 0));
+    for (const px of [-10, 0, 10]) built.add(mesh(new THREE.BoxGeometry(1.2, 9, 1.2), dark, px, 6, 6.6));
+    const dome = mesh(new THREE.SphereGeometry(10, 14, 7, 0, TAU, 0, Math.PI / 2), roofM, 0, 9.6, 0); dome.scale.set(1.5, .98, 1.14); built.add(dome, mesh(new THREE.CylinderGeometry(1.5, 1.5, 15, 7).rotateZ(Math.PI / 2), lam(0xb8924c), 0, 19.2, 0));
+    built.add(mesh(new THREE.BoxGeometry(4.6, 7, .8), dark, -5, 5, 6.7, false), mesh(new THREE.BoxGeometry(4, 3, .8), winM, 5, 6.6, 6.7, false));
+    for (const [x, s] of [[12.6, 1], [14.6, .75]]) built.add(mesh(new THREE.SphereGeometry(2 * s, 8, 6), lam(0x6b4030), x, 1.9 * s, 7 - s * 2));
+  } else if (tier === 3) { // 굴뚝집
     built.add(mesh(new THREE.BoxGeometry(20, 12, 15), wallM, 0, 6, 0));
     built.add(gable(26, 10.5, 19, roofM, 12));
     built.add(mesh(new THREE.BoxGeometry(5, 8, .8), dark, 0, 4, 7.6, false));
     built.add(mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, -6, 7, 7.6, false), mesh(new THREE.BoxGeometry(4, 3.4, .8), winM, 6, 7, 7.6, false));
     built.add(mesh(new THREE.BoxGeometry(.8, 3.4, 4), winM, 10.1, 7, 0, false));
     built.add(mesh(new THREE.BoxGeometry(3, 7, 3), lam(0x7d6a5e), 5, 19, -3));
-  } else if (tier === 1) { // 기와집: 돌 기단, 넓은 처마, 기둥
+  } else if (tier === 4) { // 기와집: 돌 기단, 넓은 처마, 기둥
     built.add(mesh(new THREE.BoxGeometry(25, 3, 18), stoneM, 0, 1.5, 0));
     built.add(mesh(new THREE.BoxGeometry(21, 11, 14), wallM, 0, 8.5, 0));
     for (const px of [-10.5, 10.5]) for (const pz of [-7, 7]) built.add(mesh(new THREE.BoxGeometry(1.6, 11, 1.6), dark, px, 8.5, pz));
@@ -34,7 +52,7 @@ function makeHouse(h) {
     for (const wx of [-6.5, 6.5]) built.add(mesh(new THREE.BoxGeometry(4, 3.6, .8), winM, wx, 9, 7.7, false));
     for (const wx of [-7, 0, 7]) built.add(mesh(new THREE.BoxGeometry(3.6, 3.6, .8), winM, wx, 18, 7.7, false));
     built.add(mesh(new THREE.BoxGeometry(12, .8, 3.5), dark, 0, 15, 9.2));
-    if (tier === 3) { // 저택: 옆 탑, 금 장식
+    if (tier === 6) { // 저택: 옆 탑, 금 장식
       const gold = lam(0xe8b84a); built.add(mesh(new THREE.CylinderGeometry(4.6, 5, 27, 10), wallM, -12, 13.5, 3), mesh(new THREE.ConeGeometry(6.2, 11, 10), roofM, -12, 32, 3), mesh(new THREE.SphereGeometry(1.1, 8, 6), gold, -12, 38, 3));
       built.add(mesh(new THREE.BoxGeometry(2.2, 3.4, .6), winM, -12, 20, 7.8, false), mesh(new THREE.BoxGeometry(18, .9, 1.1), gold, 0, 33.6, 0));
     }
@@ -70,16 +88,48 @@ function makeBld(b) {
   const stone = lam(0xb4ada2, { flatShading: true }), stone2 = lam(0x8f897f, { flatShading: true }), wood = lam(0x8a5a32), dark = lam(0x5e3c22), plank = lam(0xc49a64);
   const red = lam(0xc4533a, { flatShading: true }), gold = new THREE.MeshPhongMaterial({ color: 0xe8b84a, shininess: 90, specular: 0xfff0c0 });
   const cream = lam(0xf4ead4, { flatShading: true }), glass = lam(0x9cc4d8, { emissive: 0xffd070, emissiveIntensity: 0 }), blue = lam(0x3f5f9a, { flatShading: true }), teal = lam(0x3a9a8a, { flatShading: true }); o.winM = glass;
+  const thatch = lam(0xcfa958, { flatShading: true }), clay = lam(0xb0764a, { flatShading: true }), low = b.lv < 5; // 5레벨 전에는 소박한 모습
   switch (b.kind) {
+    case 'altar': { // 돌탑: 레벨이 오르면 돌이 더 쌓인다
+      const n = Math.min(9, 3 + Math.floor(b.lv / 4)); built.add(mesh(new THREE.CylinderGeometry(9, 10, 2, 9), stone2, 0, 1, 0)); let y = 2;
+      for (let k = 0; k < n; k++) { const s = 6.4 * Math.pow(.86, k), h = 3.6 * Math.pow(.93, k), q = mesh(new THREE.DodecahedronGeometry(1, 0), k % 2 ? stone : stone2, Math.sin(k * 2.3) * .7, y + h * .45, Math.cos(k * 1.7) * .5); q.scale.set(s, h * .62, s * .9); q.rotation.y = k * 1.3; built.add(q); y += h * .92; }
+      const po = lam(0xa8553a, { flatShading: true }); for (const [x, z] of [[-3, 8.6], [0, 9.4], [2.8, 8.4]]) { const q = mesh(new THREE.DodecahedronGeometry(1.3, 0), po, x, 2.4, z); q.scale.x = 1.5; built.add(q); }
+      break;
+    }
+    case 'totem': { // 장승: 한 쌍, 레벨이 오르면 넷
+      const face = (x, z, c, s) => { built.add(mesh(new THREE.CylinderGeometry(2.6 * s, 2.9 * s, 20 * s, 8), wood, x, 10 * s, z), mesh(new THREE.CylinderGeometry(3.6 * s, 3 * s, 3 * s, 8), lam(c), x, 21 * s, z), mesh(new THREE.BoxGeometry(4 * s, .9 * s, .6), dark, x, 10.4 * s, z + 2.7 * s, false), mesh(new THREE.BoxGeometry(1.1 * s, 2.6 * s, 1.4), clay, x, 13.6 * s, z + 2.8 * s, false), mesh(new THREE.BoxGeometry(3 * s, 1.2 * s, .7), cream, x, 11.4 * s, z + 2.8 * s, false)); for (const e of [-1, 1]) built.add(mesh(new THREE.SphereGeometry(1.15 * s, 8, 6), lam(0xffffff), x + e * 1.4 * s, 16.4 * s, z + 2.1 * s, false), mesh(new THREE.SphereGeometry(.5 * s, 6, 5), lam(0x1a1210), x + e * 1.3 * s, 16.3 * s, z + 3.2 * s, false)); };
+      face(-4.6, 0, 0xc4533a, 1); face(4.6, 0, 0x3f5f9a, .9); if (b.lv >= 10) face(-9, 3.4, 0x2fa67a, .6); if (b.lv >= 15) face(9, 3.4, 0xe4b23d, .6);
+      break;
+    }
+    case 'rack': { // 건조대: 생선과 양말
+      const cs = [0x9fb8c4, 0xe4573d, 0x86a4b4, 0xf4ead4, 0x9fb8c4, 0x3d7be4, 0x86a4b4]; for (let r = 0; r < (low ? 2 : 3); r++) { const z = -5 + r * 5; for (const x of [-10, 10]) for (const s of [-1, 1]) { const q = mesh(new THREE.CylinderGeometry(.45, .55, 13, 5), wood, x, 6, z + s * 1.4); q.rotation.x = -s * .23; built.add(q); } built.add(mesh(new THREE.CylinderGeometry(.4, .4, 22, 5).rotateZ(Math.PI / 2), dark, 0, 11.8, z)); for (let k = 0; k < 7; k++) { const sock = cs[k] !== 0x9fb8c4 && cs[k] !== 0x86a4b4, q = mesh(sock ? new THREE.BoxGeometry(1.7, 3.8, .7) : new THREE.ConeGeometry(1.1, 4.8, 5), lam(cs[(k + r * 2) % 7], { flatShading: true }), -7.8 + k * 2.6, 9.2, z); built.add(q); if (sock) built.add(mesh(new THREE.BoxGeometry(2.6, 1.3, .7), q.material, -7.3 + k * 2.6, 7.2, z)); } }
+      break;
+    }
+    case 'kiln': { // 가마터: 비탈에 엎드린 흙 가마
+      const o1 = lam(0xff7a28, { emissive: 0xff5010, emissiveIntensity: .9 }); for (let k = 0; k < (low ? 2 : 3); k++) { const q = mesh(new THREE.SphereGeometry(8 - k * 1.4, 12, 6, 0, TAU, 0, Math.PI / 2), clay, 5 - k * 7, .2, -2); q.scale.y = 1.05; built.add(q); }
+      built.add(mesh(new THREE.CylinderGeometry(1.8, 2.4, 9, 8), clay, low ? -5 : -10, 8, -3), mesh(new THREE.BoxGeometry(4.4, 4.4, 1), o1, 5, 2.4, 5.6, false), mesh(new THREE.BoxGeometry(6.4, 1.4, 1.6), stone2, 5, 5.2, 5.4)); for (let k = 0; k < 5; k++) built.add(mesh(new THREE.CylinderGeometry(1.2, .8, 2.4 + k % 3 * .6, 8), lam([0x8a4a2e, 0xc98a5a, 0x5e7a72][k % 3]), -8 + k * 2.7, 1.4, 8 + k % 2 * 1.4));
+      break;
+    }
+    case 'stairs': { // 하늘 계단: 레벨이 오를수록 높아진다
+      const n = Math.min(26, 14 + b.lv * 3); for (let k = 0; k < n; k++) { const a = k * .42, r0 = 8.4, q = mesh(new THREE.BoxGeometry(8, 1.5, 4), k % 2 ? cream : stone, Math.cos(a) * r0, 2 + k * 2.5, Math.sin(a) * r0); q.rotation.y = -a; built.add(q); } built.add(mesh(new THREE.CylinderGeometry(3, 4, n * 2.5 + 2, 10), cream, 0, n * 1.25 + 1, 0), mesh(new THREE.CylinderGeometry(12, 13, 2, 14), stone2, 0, 1, 0)); const cl = lam(0xffffff, { transparent: true, opacity: .9 }), y = n * 2.5 + 5; for (const [x, z, s] of [[-7, 2, 6], [0, -2, 7.6], [7, 2, 6], [1, 6, 5]]) built.add(mesh(new THREE.IcosahedronGeometry(s, 1), cl, x, y, z, false));
+      o.climb = [0, 1, 2].map(k => { const f = mesh(new THREE.CapsuleGeometry(1.2, 2.4, 3, 6), lam(new THREE.Color(TUNICS[k * 2])), 0, 0, 0); built.add(f); return f; }); o.steps = n;
+      break;
+    }
     case 'shrine': shrineInto(built, o); break;
     case 'ranch': {
       for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; if (Math.abs(a - Math.PI / 2) < .3) continue; built.add(mesh(new THREE.BoxGeometry(1.2, 6, 1.2), plank, Math.cos(a) * 16, 3, Math.sin(a) * 11.5)); const n = mesh(new THREE.BoxGeometry(6.4, .9, .7), plank, Math.cos(a + .22) * 15.7, 4.3, Math.sin(a + .22) * 11.3); n.rotation.y = -Math.atan2(Math.cos(a + .22) * 11.3, -Math.sin(a + .22) * 15.7); if (Math.abs(a + .22 - Math.PI / 2) > .4) built.add(n); }
-      built.add(mesh(new THREE.BoxGeometry(12, 8, 8), red, -4, 4, -4), gable(15, 5.5, 10, lam(0x7a4a34, { flatShading: true }), 8)); built.children[built.children.length - 1].position.set(-4, 8, -4);
-      built.add(mesh(new THREE.BoxGeometry(4, 5.4, .5), cream, -4, 2.8, .2, false));
+      if (low) { const rf = mesh(new THREE.BoxGeometry(14, 1.6, 11), thatch, -4, 7.6, -4); rf.rotation.x = .28; built.add(rf); for (const [x, z, h] of [[-10, -8, 9], [2, -8, 9], [-10, 0, 6.4], [2, 0, 6.4]]) built.add(mesh(new THREE.CylinderGeometry(.6, .7, h, 6), dark, x, h / 2, z)); }
+      else built.add(mesh(new THREE.BoxGeometry(12, 8, 8), red, -4, 4, -4), gable(15, 5.5, 10, lam(0x7a4a34, { flatShading: true }), 8)), built.children[built.children.length - 1].position.set(-4, 8, -4), built.add(mesh(new THREE.BoxGeometry(4, 5.4, .5), cream, -4, 2.8, .2, false));
       for (const [x, z] of [[7, -3], [9.4, -1], [8, .6]]) built.add(mesh(new THREE.CylinderGeometry(1.7, 1.7, 3, 10).rotateZ(Math.PI / 2), lam(0xe0c070), x, 1.7, z));
       break;
     }
     case 'bakery': {
+      if (low) { // 화덕 하나와 짚 지붕
+        const rf = mesh(new THREE.BoxGeometry(23, 1.8, 16), thatch, 0, 13.6, -1); rf.rotation.x = .16; built.add(rf); for (const x of [-9.6, 9.6]) for (const [z, h] of [[-7, 14.6], [5.4, 12]]) built.add(mesh(new THREE.CylinderGeometry(.7, .8, h, 6), dark, x, h / 2, z));
+        const q = mesh(new THREE.SphereGeometry(6.4, 12, 7, 0, TAU, 0, Math.PI / 2), clay, -3.4, 1.4, -2); built.add(q, mesh(new THREE.CylinderGeometry(7, 7.4, 1.6, 12), stone2, -3.4, .8, -2), mesh(new THREE.BoxGeometry(4, 3.4, 1), lam(0xff7a28, { emissive: 0xff5010, emissiveIntensity: .9 }), -3.4, 3.2, 4, false));
+        built.add(mesh(new THREE.BoxGeometry(6.4, 3.4, 5), plank, 6, 1.7, 5)); for (let k = 0; k < 4; k++) built.add(mesh(new THREE.SphereGeometry(1.2, 8, 6), lam(0xd99a4e), 4 + k * 1.5, 4.2, 4.4 + k % 2 * 1.6, false));
+        break;
+      }
       built.add(mesh(new THREE.BoxGeometry(19, 13, 14), cream, 0, 6.5, 0), gable(23, 9, 17, lam(0xd8854a, { flatShading: true }), 13), mesh(new THREE.BoxGeometry(4, 14, 4), lam(0xa8583c), 5.5, 21, -3));
       const aw = mesh(new THREE.BoxGeometry(17, .7, 6), red, 0, 9.4, 9); aw.rotation.x = .35; built.add(aw); for (let k = -1; k < 2; k++) { const s = mesh(new THREE.BoxGeometry(2.6, .8, 6), cream, k * 5.4, 9.5, 9, false); s.rotation.x = .35; built.add(s); }
       built.add(mesh(new THREE.BoxGeometry(4, 7, .8), dark, -5, 3.5, 7, false), mesh(new THREE.BoxGeometry(7, 4, .8), glass, 3.4, 5, 7, false), mesh(new THREE.BoxGeometry(9, 2, 3), plank, 3.4, 2, 8.4));
@@ -153,6 +203,7 @@ function makeBld(b) {
     case 'well': {
       built.add(mesh(new THREE.CylinderGeometry(6, 6.6, 5, 12, 1, true), stone, 0, 2.5, 0), mesh(new THREE.TorusGeometry(6, 1, 6, 14).rotateX(Math.PI / 2), stone2, 0, 5, 0));
       built.add(mesh(new THREE.CircleGeometry(5.2, 14).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x2a6a9a, shininess: 120 }), 0, 3, 0, false));
+      if (low) { const p = mesh(new THREE.CylinderGeometry(.6, .8, 18, 6), wood, -7, 8, -2); p.rotation.z = -.35; built.add(p, mesh(new THREE.CylinderGeometry(.12, .12, 8, 4), dark, -3.6, 12, -2), mesh(new THREE.CylinderGeometry(1.5, 1.1, 2.4, 8), wood, -3.6, 7.4, -2)); break; }
       built.add(mesh(new THREE.BoxGeometry(1.2, 13, 1.2), wood, -5.5, 6.5, 0), mesh(new THREE.BoxGeometry(1.2, 13, 1.2), wood, 5.5, 6.5, 0));
       built.add(mesh(new THREE.CylinderGeometry(.7, .7, 11, 6).rotateZ(Math.PI / 2), dark, 0, 10.5, 0));
       built.add(gable(15, 5, 9, red, 13));
@@ -160,6 +211,10 @@ function makeBld(b) {
       break;
     }
     case 'granary': {
+      if (low) { // 다락 움막: 기둥 위에 올린 짚 창고
+        for (const px of [-5, 5]) for (const pz of [-4, 4]) built.add(mesh(new THREE.CylinderGeometry(.8, .9, 6, 6), dark, px, 3, pz)); built.add(mesh(new THREE.CylinderGeometry(8.6, 8.6, 1.2, 12), wood, 0, 6.4, 0), mesh(new THREE.CylinderGeometry(6.8, 6.4, 7, 12), lam(0xc4a070, { flatShading: true }), 0, 10.4, 0), mesh(new THREE.ConeGeometry(10.4, 9, 12), thatch, 0, 18, 0), mesh(new THREE.BoxGeometry(3.4, 4, 1), dark, 0, 9.6, 6.5, false));
+        const ld = mesh(new THREE.BoxGeometry(2.6, 9, .6), plank, 0, 3.4, 9.4); ld.rotation.x = -.42; built.add(ld); break;
+      }
       for (const px of [-7, 7]) for (const pz of [-5, 5]) built.add(mesh(new THREE.CylinderGeometry(1, 1, 5, 6), dark, px, 2.5, pz));
       built.add(mesh(new THREE.BoxGeometry(18, 1.2, 13), dark, 0, 5.6, 0));
       built.add(mesh(new THREE.BoxGeometry(17, 10, 12), plank, 0, 11.2, 0));
@@ -230,7 +285,7 @@ function makeBld(b) {
   }
   if (b.kind === 'castle') { if (hasBld('wing')) wingInto(built, o); built.scale.setScalar(1.15); }
   flagsInto(b, built, r);
-  siteParts(o, Math.min(r, 24), ['granary', 'market', 'bakery', 'ranch', 'inn', 'train'].includes(b.kind) ? plank : stone, dark); Object.assign(o, site.userData);
+  siteParts(o, Math.min(r, 24), ['granary', 'rack', 'totem', 'market', 'bakery', 'ranch', 'inn', 'train'].includes(b.kind) ? plank : stone, dark); Object.assign(o, site.userData);
   bake(built, false, Object.values(o)); g.add(built, site); g.rotation.y = b.rot || 0; world3.R.add(g);
   return o;
 }
@@ -243,7 +298,7 @@ function wingInto(built, o) {
 }
 // 레벨이 오를수록 둘레에 작은 깃발이 늘어난다 (5레벨마다 하나, 넷까지)
 function flagsInto(b, built, r) {
-  if (['shrine', 'mini', 'castle'].includes(b.kind)) return; const n = Math.min(4, Math.floor(b.lv / 5)), m = lam(0xffd24a, { side: THREE.DoubleSide }), p = lam(0x7a4e2a);
+  if (['shrine', 'mini', 'castle', 'altar', 'totem', 'stairs'].includes(b.kind)) return; const n = Math.min(4, Math.floor(b.lv / 5)), m = lam(0xffd24a, { side: THREE.DoubleSide }), p = lam(0x7a4e2a);
   for (let k = 0; k < n; k++) { const x = [-1, 1, -1, 1][k] * r * .95, z = [1, 1, -1, -1][k] * r * .7; built.add(mesh(new THREE.CylinderGeometry(.35, .35, 12, 5), p, x, 6, z), mesh(new THREE.ConeGeometry(2, 5, 3).rotateZ(-Math.PI / 2), m, x + 2.6, 10.4, z)); }
 }
 
@@ -332,6 +387,7 @@ function animB(b, o, dt, dk) {
   if (o.turn) o.turn.rotation.y = Math.sin(T * .15) * 1.6;
   if (o.float) { o.float.position.y = 6 + Math.sin(T * .8) * 5; o.float.rotation.y = T * .15; }
   if (o.beam) { o.beam.visible = dk > .2; o.beam.rotation.y = T * .7; o.beamM.opacity = dk * .34; }
+  if (o.climb) o.climb.forEach((f, k) => { const u = (T * .55 + k * o.steps / 3) % o.steps, a = u * .42; f.position.set(Math.cos(a) * 9, 4.6 + u * 2.5 + Math.abs(Math.sin(T * 5 + k)) * .6, Math.sin(a) * 9); });
   if (o.folk) o.folk.forEach((f, k) => { const a = T * (.25 + k * .05) + k * 1.7; f.position.set(Math.cos(a) * (3 + k), 16 + Math.abs(Math.sin(T * 6 + k)) * .3, Math.sin(a) * (2.4 + k * .7)); });
   if (o.ship) { // 2분마다 천장까지 다녀온다
     const c = T % 120, u = c < 14 ? c : 0; o.shipFl.visible = u > 0 && (u < 7 || u > 9); if (c < .05 + dt) SFX.firework();

@@ -1,6 +1,6 @@
 /* 진짜 게임 코드로 일주일을 빨리 돌리는 봇.  python3 -m http.server 8123 을 켜 두고
      node tools/bot.js normal|hard|light [최대 날짜]
-   그리기만 끄고 시계(Date.now, setTimeout)를 가짜로 바꿔, 사람 속도로 누르며 30단계까지 걸리는 시간을 잰다. */
+   그리기만 끄고 시계(Date.now, setTimeout)를 가짜로 바꿔, 사람 속도로 누르며 35단계까지 걸리는 시간을 잰다. */
 const { chromium } = require('playwright');
 const PLAN = { normal: [20, [9, 13, 18, 22.5], 8], hard: [60, [8.5, 11, 13, 16, 18.5, 21, 23], 20], light: [10, [9, 21], 6] };
 (async () => {
@@ -29,7 +29,9 @@ const PLAN = { normal: [20, [9, 13, 18, 22.5], 8], hard: [60, [8.5, 11, 13, 16, 
       if (W.card && W.card.age > 4) { answerCard(R() < .6); B.busy = 1; return; }
       if (W.ev && W.ev.t0 > 1.5) { const o = W.ev.o.find(o => !o.hit && o.m.visible !== false); if (o) { const [x, y] = evXY(o); if (R() < .8) tapEvent(x, y); B.busy = .45; return; } }
       if (W.g.gift >= GIFT_LEN) { takeGift(); B.busy = 1; return; }
-      if (ST() >= 14 && goals().some(g => g.g[0] === 'party' && !g.ok) && W.faith >= TOOL.party.cost && T > (B.pt || 0)) { W.faith -= TOOL.party.cost; party(); B.pt = T + 30; B.busy = 2; return; }
+      if (ST() >= 18 && goals().some(g => g.g[0] === 'party' && !g.ok) && W.faith >= TOOL.party.cost && T > (B.pt || 0)) { W.faith -= TOOL.party.cost; party(); B.pt = T + 30; B.busy = 2; return; }
+      const want = t => goals().some(g => g.g[0] === t && !g.ok), bare = () => { const s = farSpot(V.cx, V.cy, 30, 90); return s || { x: V.cx, y: V.cy + 20 }; };
+      if (T > (B.gt || 0)) { B.gt = T + 6; if (want('call')) { summon(bare()); B.busy = 1.5; return; } if (want('law') && W.faith >= LAW_COST) { proclaim(LAWS[0].id); B.busy = 4; return; } if (want('sun') && W.faith >= TOOL.sun.cost) { W.faith -= TOOL.sun.cost; sunAuto(); sunDone(); B.busy = 2; return; } if (want('clay') && W.faith >= TOOL.human.cost) { W.faith -= TOOL.human.cost; doPower('human', bare()); B.busy = 2; return; } }
       const s = allB().find(b => !b.built && b.len <= 130000); if (s) { tapSite(s); B.busy = .35; return; }
       if (T > (B.sh || 0)) { if (B.shop()) { B.busy = .8; return; } B.sh = T + 5; }
       const q = W.quests.find(q => T - q.born > 5); if (q) { if (R() < .85) finishQuest(q); else dropQuest(q); B.busy = 13; return; }
