@@ -108,7 +108,7 @@ function endAct(cancel) {
   if (act.type === 'sun') { if (act.mv < 4) sunAuto(); sunDone(); }
   if (act.type === 'pan' && !act.moved && !cancel) {
     if (act.put && placing) movePlace(act.put.x, act.put.y);
-    else if (act.poke) { const b = window.VISIT ? null : pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else summon(act.poke); }
+    else if (act.poke) { const b = window.VISIT ? null : pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else if (tool === 'hand') summon(act.poke); }
   }
   act = null;
 }

@@ -100,7 +100,7 @@ function goalTap(i) {
   if (t === 'hl') return openBuild('house'); if (t === 'fl') return openBuild('field');
   if (t === 'pop') { tip(T2('👥 집이 늘고 레벨이 오르면 식구가 늘어요. 흙으로 사람을 빚을 수도 있어요.', '👥 More and better houses bring more villagers. You can also mold one from clay.')); return openBuild('house'); }
   if (t === 'req') { if (W.quests[0]) return focusQuest(W.quests[0]); return tip(T2('🙏 곧 누군가 하늘에 대고 소원을 빌 거예요.', '🙏 Someone will make a wish soon.')); }
-  if (t === 'call') return tip(T2('👆 손 도구로 빈 땅을 누르세요. 다들 달려와 엎드려요.', '👆 Tap empty ground with the hand. They come running.'));
+  if (t === 'call') { selectTool('hand', true); return tip(T2('👆 손 도구로 빈 땅을 누르세요. 다들 달려와 엎드려요.', '👆 Tap empty ground with the hand. They come running.')); }
   if (t === 'law') return openLaw();
   if (t === 'sun') { selectTool('sun', true); return tip(T2('☀️ 화면을 꾹 누른 채 옆으로 미세요. 해가 따라와요.', '☀️ Press and drag sideways. The sun follows.')); }
   if (t === 'clay') { selectTool('human', true); return tip(TOOL.human.desc); }
@@ -267,7 +267,7 @@ function hintTick(dt) {
   const site = allB().find(b => !b.built), rp = allB().filter(ripe), p = o => { hintAt = o; };
   if (canUp()) return tip(T2('👑 다 됐어요! 왼쪽의 빨간 버튼을 눌러 선포하세요.', '👑 All set! Press the red button on the left.'), 900);
   if (site) { p(site); return tip(T2('🔨 공사장을 톡톡 두드리면 빨리 끝나요.', '🔨 Tap the site to build faster.'), 900); }
-  if (ST() === 1 && !W.g.cnt.call) { p({ x: V.cx + 46, y: V.cy + 22 }); return tip(T2('👆 빈 땅을 눌러 보세요. 사람들이 달려올 거예요.', '👆 Tap the empty ground. They will come running.'), 900); }
+  if (ST() === 1 && !W.g.cnt.call && tool === 'hand') { p({ x: V.cx + 46, y: V.cy + 22 }); return tip(T2('👆 빈 땅을 눌러 보세요. 사람들이 달려올 거예요.', '👆 Tap the empty ground. They will come running.'), 900); }
   if (ST() === 1 && !W.houses.length) { bb.classList.add('pulse'); return tip(T2('🔨 짓기를 눌러 첫 집을 지으라 명하세요.', '🔨 Press Build and order the first house.'), 900); }
   if (rp.length && (W.g.cnt.tax || 0) < 3) { p(rp[0]); return tip(T2('🪙 건물 위에 뜬 동전을 눌러 세금을 걷으세요.', '🪙 Tap the coin above the building to collect taxes.'), 900); }
   const gk = goalKinds(), can = [...gk].some(k => BLD[k] && ((canBuildMore(k) && W.g.coin >= buildCost(k)) || (lowest(k) && W.g.coin >= costOf(k, lowest(k).lv + 1))));
