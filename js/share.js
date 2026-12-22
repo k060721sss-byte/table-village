@@ -60,10 +60,12 @@ function godName() { return (store.get(GOD_KEY) || '').trim(); }
 function shareData() { const d = snapshot(); d.god = godName() || tr('이름 없는 영주'); return d; }
 async function uploadMine(withThumb = true) {
   if (!SRV || window.VISIT) return null;
-  const d = shareData(), id = await rpc('save_table', {
-    p_id: store.get(MYID_KEY) || null, p_token: token(), p_god: d.god.slice(0, 12), p_name: V.name.slice(0, 20), p_level: Math.min(30, W.level),
+  const d = shareData(), body = {
+    p_id: store.get(MYID_KEY) || null, p_token: token(), p_god: d.god.slice(0, 12), p_name: V.name.slice(0, 20), p_level: W.level,
     p_pop: popNow(), p_days: W.dayNum, p_data: await pack(d), p_thumb: withThumb ? thumbnail() : null,
-  });
+  };
+  // 서버가 아직 30까지만 받으면(400) 30으로 낮춰 다시 올린다
+  const id = await rpc('save_table', body).catch(e => { if (body.p_level > 30 && / 400$/.test(e.message)) return rpc('save_table', { ...body, p_level: 30 }); throw e; });
   store.set(MYID_KEY, id);
   return id;
 }
