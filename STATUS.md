@@ -80,6 +80,8 @@
 | `tools/sim.js`, `tools/bot.js` | 속도 재기 (위 '속도') |
 | `MAP.md`, `tools/map.js` | 함수 지도 (`이름:줄`). `stamp.js`가 자동으로 다시 만듦 |
 | `supabase/schema.sql` | 탁자 공유 서버(Supabase) 테이블·함수. 사용자가 SQL 편집기에서 한 번 실행해야 함 |
+| `banner.jpg`, `banner.en.jpg` | 허브 등록용 대표이미지 (1500×650, 한국어·영어). 아직 허브에 등록하지 않음 |
+| `tools/banner/banner.py` | 대표이미지를 게임 모형으로 렌더하는 Blender 파이썬. 쓰는 법은 파일 첫머리 |
 | `preview.jpg` | 스크린샷 (1500×650) |
 | `PLAN.md` | 고도화 계획 · 남은 일 |
 
