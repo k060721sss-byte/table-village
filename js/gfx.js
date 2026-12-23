@@ -110,6 +110,18 @@ function gshare(key, o) { return G_ALL[key] || (G_ALL[key] = Object.assign(gmat(
 
 /* ───────── 꺼내 쓰기 ───────── */
 // 모형 하나를 묶음으로: 첫 조각은 몸통, 나머지는 g.P[이름] 으로 움직인다. lv: 어디까지 그릴지(낮은 단계 모습)
+// 안 움직이는 같은 재질의 모형들을 한 덩어리로 굳힌다 (그리기 한 번)
+function gmerge(list, mat) { // [[이름, x, y, z, 돌림, 크기]…]
+  let nv = 0, ni = 0; for (const [n] of list) for (const p of MD[n]) { nv += p.geo.attributes.position.count; ni += p.geo.index.count; }
+  const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, i = 0, col = null;
+  for (const [n, x, y, z, a, s] of list) for (const p of MD[n]) {
+    const g = p.geo, sp = g.attributes.position.array, sn = g.attributes.normal.array, sc = g.attributes.acol, c = Math.cos(a), t = Math.sin(a), m = sp.length / 3; col = sc; C.set(sc.array, v * 4);
+    for (let k = 0; k < m; k++) { const X = (sp[k * 3] + p.pivot[0]) * s, Z = (sp[k * 3 + 2] + p.pivot[2]) * s, u = sn[k * 4], w = sn[k * 4 + 2]; P[(v + k) * 3] = x + X * c + Z * t; P[(v + k) * 3 + 1] = y + (sp[k * 3 + 1] + p.pivot[1]) * s; P[(v + k) * 3 + 2] = z - X * t + Z * c; N[(v + k) * 4] = u * c + w * t; N[(v + k) * 4 + 1] = sn[k * 4 + 1]; N[(v + k) * 4 + 2] = -u * t + w * c; }
+    const si = g.index.array; for (let k = 0; k < si.length; k++) I[i + k] = si[k] + v; v += m; i += si.length;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('acol', new THREE.BufferAttribute(C, 4, col ? col.normalized : true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+}
 function gmodel(name, mat, lv, shadow = true) {
   const g = new THREE.Group(), l = MD[name]; g.P = {}; g.h = 0; if (!l) { console.warn('모형 없음', name); return g; }
   for (const p of l) {

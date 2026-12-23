@@ -9,7 +9,7 @@ BS:4 · bR:5 · HTOP:7 · BTOP:8 · bTop:10 · bScale:11 · okArea:13 · spotOk:
 BOARD_T:5 · HOLD_H:5 · SPR_SCALE:5 · WATER_Y:5 · C3:6 · renderer:7 · scene:7 · camera:7 · sun:7 · hemi:7 · campLight:7 · fireLight:7 · fxLight:7 · world3:7 · ray:8 · v3:8 · plane3:8 · ndc:8 · init3D:9 · RQ:27 · autoQ:28 · layout:33 · camClamp:53 · camApply:59 · toWorld:67 · toScreen:73 · hAt:74 · groundH:82 · computeHeights:83 · baseY:93 · headH:98
 
 ## js/city.js
-cityReq:6 · cityOk:7 · needCity:8 · BRX:17 · spotFix:18 · CHAIR:19 · lit:20 · blackout:21 · roadT:25 · ROAD:25 · cityDirty:26 · LANES:27 · onRoad:28 · roadNodes:29 · planRoads:34 · ROADW:66 · buildRoads:67 · glowT:89 · cobT:90 · NOOKC:99 · growNooks:100 · cityNooks:111 · nookAt:117 · CARC:120 · cityStreet:121 · peekB:150 · peekT:150 · chairPeek:151 · cityChair:158 · brAt:173 · cityBridge:174 · routeOf:185 · FARP:186 · TRIPSAY:187 · setRoute:193 · flyWait:194 · updPlane:195 · landPlane:200 · routeHtml:205 · pick2:209 · cityPlane:210 · cityInto:226 · PHS:235 · cityAnim:241 · cityFall:252 · fallH:255 · blow:258 · stampFx:266 · stampAt:267 · cityStamp:271 · stewardKeep:283 · stewardPlan:286 · stewP:291 · stewT:291 · stewardRow:292 · stewardGo:296 · CITYP:303 · hallT:304 · calcDay:304 · updCity:305 · cityDraw:310 · cityKite:315
+cityReq:6 · cityOk:7 · needCity:8 · BRX:17 · spotFix:18 · CHAIR:19 · lit:20 · blackout:21 · roadT:25 · ROAD:25 · cityDirty:26 · LANES:27 · onRoad:28 · roadNodes:29 · planRoads:34 · ROADW:66 · buildRoads:67 · glowT:89 · cobT:90 · NOOKC:99 · growNooks:100 · NONOOK:111 · cityNooks:112 · nookAt:118 · CARC:121 · cityStreet:122 · peekB:151 · peekT:151 · chairPeek:152 · cityChair:159 · brAt:174 · cityBridge:175 · routeOf:186 · FARP:187 · TRIPSAY:188 · setRoute:194 · flyWait:195 · updPlane:196 · landPlane:201 · routeHtml:206 · pick2:210 · cityPlane:211 · cityInto:227 · PHS:236 · cityAnim:242 · cityFall:253 · fallH:256 · blow:259 · stampFx:267 · stampAt:268 · cityStamp:272 · stewardKeep:284 · stewardPlan:287 · stewP:292 · stewT:292 · stewardRow:293 · stewardGo:297 · CITYP:304 · hallT:305 · calcDay:305 · updCity:306 · cityDraw:311 · cityKite:316
 
 ## js/core.js
 $:4 · EN_ON:8 · K:9 · T2:11 · K2:12 · fillT:13 · qt:16 · cv:17 · lc:18 · lx:18 · R:19 · rand:19 · pick:19 · clamp:20 · lerp:20 · hyp:20 · TAU:21 · TS:22 · GRAV:22 · DAY:22 · GIFT_LEN:22 · DPR:23 · VW:23 · VH:23 · view:23 · W:24 · V:24 · tool:24 · uid:24 · T:24 · started:25 · paused:25 · batchim:28 · J:29 · makeNoise:32 · fbm:42 · NAMES:45 · VNAMES:47 · TUNICS:48 · SKINS:49 · HAIRS:50 · ROOFS:51 · TOOLS:53 · TOOL:69 · DISC:71 · found:108 · L:111 · TASKNAME:138 · AU:153 · auInit:154 · noiseLoop:165 · tone:170 · nz:177 · SFX:184
@@ -27,7 +27,7 @@ FUR:4 · EV:5 · evXY:103 · evT:104 · lastEv:104 · updEvent:105 · startEvent
 FK:6 · FB:7 · FX_BITS:8 · FS:9 · FRIG:11 · RIG_V:14 · G_LIFT:30 · folkMat:31 · FMAT:47 · FA:47 · folkSet:49 · initFolk:58 · lin:64 · fQ:65 · fQ2:65 · fE:65 · fV:65 · fS:65 · fM:65 · fAx:65 · HATC:66 · hatV:66 · folkPut:68 · folkDone:74 · FST:76 · ang:76 · LOOKS:77 · NEAR:78 · posePerson:80 · poseBeast:126 · NIGHT_EYE:134 · DAY_EYE:134 · SICKC:134 · SOOT:134 · fT:134 · updFolk:135
 
 ## js/gfx.js
-MD:5 · G_TIME:6 · G_SNOW:6 · gunzip:10 · inflate:14 · loadModels:30 · G_VERT:52 · G_FRAG:53 · gmat:55 · G_ALL:108 · gshare:109 · gmodel:113 · gcut:122 · gband:124 · ginst:131
+MD:5 · G_TIME:6 · G_SNOW:6 · gunzip:10 · inflate:14 · loadModels:30 · G_VERT:52 · G_FRAG:53 · gmat:55 · G_ALL:108 · gshare:109 · gmerge:114 · gmodel:125 · gcut:134 · gband:136 · ginst:143
 
 ## js/guide.js
 ASK:6 · THX:62 · thank:68 · ASK2:69 · ASKUP:86 · QHOW:88 · chief:115 · about:122 · pay:123 · stepBuild:124 · stepUp:131 · stepLv:138 · stepFaith:143 · stepOf:145 · GD:172 · nowStep:174 · pinGoal:182 · hintAt:185 · hintT:185 · EASY:186 · hintTick:187 · PILLS:205 · showHelp:214
@@ -45,7 +45,7 @@ ignite:5 · fireTick:11 · ROAM:48 · CAMP:49 · wallOf:50 · moveTo:51 · randG
 startGame:5 · godTitle:31 · interview:51 · newGame:70 · askNew:79 · showStart:83 · last:101 · camTween:101 · stepCam:102 · frame:109 · i18nDom:124 · langSwitch:131
 
 ## js/models.js
-NOFLAG:5 · LOWK:6 · roofTint:8 · makeHouse:9 · raise:11 · makeBld:17 · beamT:37 · shrineInto:39 · relicRow:50 · relicSlot:51 · buildRelics:52 · makeTrain:59 · freeG:70 · syncB:72 · animB:86 · ghostOf:105
+NOFLAG:5 · LOWK:6 · roofTint:8 · makeHouse:9 · raise:11 · makeBld:17 · beamT:37 · shrineInto:39 · relicRow:50 · relicSlot:51 · buildRelics:52 · makeTrain:60 · freeG:71 · syncB:73 · animB:87 · ghostOf:106
 
 ## js/powers.js
 grab:5 · plantSeed:15 · doPower:26 · bless:54 · forTiles:73 · lightning:80 · meteorImpact:115 · mugHit:159 · updMeteors:166 · updCloud:183 · partyCd:215 · party:216 · fireAcc:226 · birdT:226 · breedT:226 · spreadT:226 · sampleT:226 · musT:226 · musI:226 · update:227 · seasonFx:294

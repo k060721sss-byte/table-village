@@ -104,6 +104,19 @@ def person(lo):
     return m
 
 
+def person_far():  # 전체 보기에서만 쓰는 아주 가벼운 사람. 폰에서 열 몇 픽셀이라 실루엣과 색만 남긴다
+    m = Model('folk_far', 21, dist=5, ao=.85); m.cull = False; m.solid = {TORSO, HEAD, ARML, ARMR, LEGL, LEGR, CAP}; m.push(k=1.35)
+    def T(t): m.tag = t; m.part('main')
+    for t, s in ((LEGL, -1), (LEGR, 1)): T(t); m.lathe([(1.25, .1), (1.1, 4.8)], 3, s * 1.24, 0, .1, 0xffffff, PANTS, 80)
+    T(TORSO); m.lathe([(2.95, 3.5), (2.5, 6.4), (1.0, 9.9)], 6, c=0xffffff, mask=TUNIC, sm=70, sz=.8)
+    for t, s in ((ARML, -1), (ARMR, 1)): T(t); m.tube([(s * 2.2, 8.9, 0), (s * 3.05, 6.4, .1)], .95, 0xffffff, 3, TUNIC, 80, False, r1=1.0); m.tube([(s * 3.05, 6.4, .1), (s * 3.38, 4.4, .25)], .78, 0xffffff, 3, SKIN, 80, False, r1=.7)
+    T(HEAD); m.ball(3.3, 0, HY, 0, 0xffffff, 7, 4, SKIN, k=(1, .97, .96))
+    T(CAP); shell(m, 3.66, lambda a, b: b > (.5 if a < .8 else .1 if a < 1.35 else -.4), n=7, rows=5)
+    T(BUN); m.ball(1.35, 0, HY + 3.9, -.9, 0xffffff, 4, 3, HAIR)
+    T(SKIRT); m.lathe([(3.25, 1.5), (2.7, 5.3)], 6, c=0xffffff, mask=TUNIC, sm=70, sz=.88)
+    return m
+
+
 for w_ in (0, 1): MODELS['folk_lo' if w_ else 'folk'] = lambda w=w_: person(w)
 
 

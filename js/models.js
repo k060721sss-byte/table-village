@@ -50,9 +50,10 @@ function shrineInto(built, o) {
 const relicRow = () => ST() < 46 ? 13 : 18; // 기념품이 생기면 촘촘히 놓는다
 function relicSlot(i) { const n = relicRow(), k = i % n, top = i >= n; return top ? { x: 34 + k * (W.BW - 80) / (n - 1), y: -34 } : { x: 185 + k * (W.BW - 205) / (n - 1), y: W.BH + 36 }; }
 function buildRelics() {
-  const w = world3; if (w.relG) w.relG.removeFromParent();
+  const w = world3; if (w.relG) { w.relG.removeFromParent(); w.relG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } const L = [];
   w.relG = new THREE.Group(); w.R.add(w.relG); w.relPos = [];
-  RELICS.forEach((r, i) => { if (!W.g.relics[r.id] || !MD['r_' + r.id]) return; const s = relicSlot(i), g = gmodel('r_' + r.id, gshare('prop', { bare: 1 })); g.position.set(s.x, -BOARD_T, s.y); g.rotation.y = Math.sin(i * 7.3) * .5; g.scale.setScalar(1.12); w.relG.add(g); w.relPos.push({ r, x: s.x, y: s.y }); });
+  RELICS.forEach((r, i) => { if (!W.g.relics[r.id] || !MD['r_' + r.id]) return; const s = relicSlot(i); L.push(['r_' + r.id, s.x, -BOARD_T, s.y, Math.sin(i * 7.3) * .5, 1.12]); w.relPos.push({ r, x: s.x, y: s.y }); });
+  if (L.length) w.relG.add(gmerge(L, gshare('prop', { bare: 1 })));
 }
 
 /* 장난감 기차: 판 둘레를 도는 철길과 기차 */

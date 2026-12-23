@@ -439,3 +439,7 @@ def R_magnet(m): m.push(0, 2.6, 0); [m.box(5, 5, 10, q * 7, -2.6, 9, 0xe0392c, .
 def R_teabag(m): m.box(15, 2.6, 18, 0, 0, 0, 0xe8d8b4, 1.2, seg=4); m.box(13, 2.4, 11, 0, .4, 3, 0x8a5a30, 1); m.tube([(0, 1.6, -8), (4, .5, -14), (12, .4, -13), (15, .4, -5)], .25, WHITE, 4); m.box(7, .5, 7, 16, 0, -1, 0x5a9a46, 0, ry=.4)
 @relic
 def R_chairleg(m): m.lathe([(8, 0), (9, 1.6), (9, 6), (7, 6), (6.6, 2.4), (0, 2.4)], 20, 0, 0, 0, [0xc4574a, 0xc4574a, 0xe8b0a0, 0xa84438, 0xa84438]); [m.torus(9, .4, 0, 1.6 + k * 1.4, 0, 0xe8b0a0, 20, 4) for k in range(4)]; m.ball(2, 0, 3.4, 0, WHITE, 8, 5)
+
+# ───────── 멀리서 보는 사람 (folk.py)
+from folk import person_far
+MODELS['folk_far'] = person_far

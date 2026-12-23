@@ -133,7 +133,8 @@ function poseBeast(a, s, o) {
 }
 const NIGHT_EYE = '#ff3020', DAY_EYE = '#201a18', SICKC = '#b8d08a', SOOT = '#3a302c', fT = new Float32Array(12);
 function updFolk(dt) {
-  const w3 = world3, dk = darkness(), hop = hasLaw('hop'), far = C3.dist > C3.fitD * .24, [near, nearX, lo, loX] = w3.folk, A = far ? lo : near, X = far ? loX : nearX;
+  const w3 = world3, dk = darkness(), hop = hasLaw('hop'), far = C3.dist > C3.fitD * .24, vfar = C3.dist > C3.fitD * .62; if (vfar && !w3.folk[4] && MD.folk_far) w3.folk.push(...folkSet(world3.R, 'folk', [['folk_far', 'main']], 300)); // 전체 보기: 아주 가벼운 사람
+  const [near, nearX, lo, loX, tiny] = w3.folk, A = vfar && tiny ? tiny : far ? lo : near, X = far ? loX : nearX;
   for (const m of [...w3.folk, w3.sheep, w3.wolf]) m.count = 0; let nf = 0, nw = 0;
   G_LIFT.value = .07 + dk * .3; // 낮에도 그늘진 얼굴이 보일 만큼
   const vw = C3.dist * camera.aspect * .5 + 60, vb = C3.dist * .68 + 60, vf = C3.dist * .45 + 60, ease = 1 - Math.exp(-dt * 14), turn = 1 - Math.exp(-dt * 10);

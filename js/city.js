@@ -108,10 +108,11 @@ function growNooks() {
   }
   const hit = o => L.some(c => hyp(o.x - c.x, o.y - c.y) < 15); W.trees = W.trees.filter(o => !hit(o)); W.bushes = W.bushes.filter(o => !hit(o)); W.rocks = W.rocks.filter(o => o.res || !hit(o)); w3.nookSet = null;
 }
+const NONOOK = [];
 function cityNooks(dk) {
-  const w3 = world3; if (!ROAD || !w3.nooks) { if (w3.nookI) w3.nookI.forEach(m => { m.count = 0; }); return; }
-  if (!w3.nookI) w3.nookI = [0, 1, 2, 3, 4].map(k => ginst(w3.R, 'nook' + k, 90, { thin: 1 }));
-  if (w3.nookSet !== w3.nooks) { w3.nookSet = w3.nooks; const n = [0, 0, 0, 0, 0]; for (const c of w3.nooks) setI(w3.nookI[c.k], n[c.k]++, c.x, groundH(c.x, c.y) - .3, c.y, c.s, c.s, c.s, c.a, c.c); n.forEach((v, k) => doneI(w3.nookI[k], v)); }
+  const w3 = world3; if ((!ROAD || !w3.nooks) && !w3.chH) { if (w3.nookI) w3.nookI.forEach(m => { m.count = 0; }); return; }
+  if (!w3.nookI) w3.nookI = [0, 1, 2, 3, 4].map(k => ginst(w3.R, 'nook' + k, 110, { thin: 1 }));
+  const list = w3.nooks || NONOOK; if (w3.nookSet !== list) { w3.nookSet = list; const n = [0, 0, 0, 0, 0]; for (const c of w3.chH ? list.concat(w3.chH) : list) setI(w3.nookI[c.k], n[c.k]++, c.x, c.h !== undefined ? c.h : groundH(c.x, c.y) - .3, c.y, c.s, c.s, c.s, c.a, c.c); n.forEach((v, k) => doneI(w3.nookI[k], v)); }
   const g = dk > .15 && !blackout() ? lit() ? 1.3 : .5 : 0; for (const m of w3.nookI) m.material.U.uGlow.value = g;
 }
 const nookAt = (x, y, r) => !!(world3 && world3.nooks && world3.nooks.some(c => hyp(c.x - x, c.y - y) < r));
@@ -158,14 +159,14 @@ function chairPeek(dt) {
 function cityChair(dt, dk) {
   const w3 = world3, st = ST(); if (st < 41 || !cityOk()) return; const C = CHAIR(), key = (st >= 55 ? 4 : st >= 51 ? 3 : st >= 46 ? 2 : 1) + (W.g.done.bridge1 ? 'b' : '');
   if (w3.chairK !== key) { // 의자 위 마을은 단계마다 커진다
-    w3.chairK = key; if (w3.chairG) { w3.chairG.removeFromParent(); } const g = w3.chairG = new THREE.Group(); g.position.set(C.x, C.top, C.y); w3.R.add(g); const ch = gmodel('chair', gshare('prop', { bare: 1 })); ch.scale.setScalar(3); g.add(ch);
-    const n = [0, 0, 5, 11, 17][+key[0]], mats = w3.chM || (w3.chM = [0xe4573d, 0x3d7be4, 0x2fa67a, 0xf0b040].map(t => gmat({ tint: t }))), L = w3.chL = [];
-    for (let k = 0; k < n; k++) { const [x, y] = [[-34, -30], [34, -30], [-34, 12], [34, 12], [0, -34], [-68, -36], [68, -36], [-68, 6], [68, 6], [-66, 46], [66, 46], [-34, -66], [34, -66], [0, -72], [-70, -72], [70, -72], [-36, 50]][k], h = gmodel('nook' + [0, 1, 4, 0, 2, 1, 0, 3, 0, 1, 0, 0, 3, 2, 0, 1, 3][k], mats[k % 4]); h.position.set(x, 7, y); h.rotation.y = Math.sin(k * 5) * .22; h.scale.setScalar(1.12); g.add(h); L.push([C.x + x, C.y + y]); }
+    w3.chairK = key; if (w3.chairG) { w3.chairG.removeFromParent(); } w3.nookSet = null; const g = w3.chairG = new THREE.Group(); g.position.set(C.x, C.top, C.y); w3.R.add(g); const ch = gmodel('chair', gshare('prop', { bare: 1 })); ch.scale.setScalar(3); g.add(ch);
+    const n = [0, 0, 5, 11, 17][+key[0]], L = w3.chL = []; w3.chH = []; // 집은 길가 집과 한꺼번에 그린다
+    for (let k = 0; k < n; k++) { const [x, y] = [[-34, -30], [34, -30], [-34, 12], [34, 12], [0, -34], [-68, -36], [68, -36], [-68, 6], [68, 6], [-66, 46], [66, 46], [-34, -66], [34, -66], [0, -72], [-70, -72], [70, -72], [-36, 50]][k], q = [0, 1, 4, 0, 2, 1, 0, 3, 0, 1, 0, 0, 3, 2, 0, 1, 3][k]; w3.chH.push({ k: q, x: C.x + x, y: C.y + y, h: C.top + 7, s: 1.12, a: Math.sin(k * 5) * .22, c: NOOKC[k % 4] }); L.push([C.x + x, C.y + y]); }
     if (n) { const f = gmodel('campfire', gshare('camp', {})); f.position.set(0, 7, 4); g.add(f); const p = gmodel('pole', gshare('pole', {})); p.position.set(-10, 7, 10); p.scale.setScalar(1.4); g.add(p); }
     if (!w3.chGlow) { w3.chGlow = mkI(w3.R, w3.blobGeo, new THREE.MeshBasicMaterial({ color: 0xffb452, alphaMap: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 40, false); w3.chGlow.receiveShadow = false; w3.chGlow.renderOrder = 2; }
     L.forEach(([x, y], k) => setI(w3.chGlow, k, x, C.top + 8.6, y + 10, 26, 1, 20, 0, 0xffffff)); if (n) setI(w3.chGlow, L.length, C.x, C.top + 9, C.y + 4, 34, 1, 30, 0, 0xffffff); doneI(w3.chGlow, n ? L.length + 1 : 0); w3.chN = n;
   }
-  if (w3.chM) for (const m of w3.chM) m.U.uGlow.value = dk > .15 ? 1.4 : 0; w3.chGlow.material.opacity = dk * .75; w3.chGlow.visible = dk > .1 && w3.chN > 0;
+  w3.chGlow.material.opacity = dk * .75; w3.chGlow.visible = dk > .1 && w3.chN > 0;
   for (let k = 0; k < Math.min(9, w3.chN / 2); k++) { const a = T * (.12 + k * .02) + k * 2, r = 24 + k * 7; w3.guests.push({ id: k * 5 + 2, c: TUNICS[k % TUNICS.length], x: C.x + Math.cos(a) * r, y: C.top + 7 + Math.abs(Math.sin(T * 7 + k)) * .5, z: C.y + 6 + Math.sin(a) * r * .8, yaw: -a, k: 1 }); }
   cityBridge(dt, C);
 }

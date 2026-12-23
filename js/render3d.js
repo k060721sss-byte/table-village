@@ -350,7 +350,7 @@ function render3D(dt) {
   w3.pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   updFolk(dt); // 사람과 동물
   camApply();
-  renderer.shadowMap.needsUpdate = (++shTick % (RQ.q < 1 ? 5 : 3)) === 0;
+  renderer.shadowMap.needsUpdate = (++shTick % (RQ.q < 1 || C3.dist > C3.fitD * .62 ? 6 : 3)) === 0; // 멀리서는 그림자를 덜 자주 고친다
   renderer.render(scene, camera);
 }
 
