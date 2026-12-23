@@ -183,7 +183,7 @@ function chooseTask(p) {
   if (p.age < 1) { const c = p.home && p.home.built ? p.home : { x: V.cx, y: V.cy }; const g = randGround(c.x, c.y, 50); setTask(p, 'play', null, { x: g.x, y: g.y, wait: rand(1, 3) }); return; }
   if (hasLaw('line') && R() < .6) return setTask(p, 'line', null, { wait: rand(12, 20) });
   const site = nearest(allB(), p, b => !b.built && !b.gone && W.people.filter(q => q.task && q.task.t === b).length < 4);
-  if (site && R() < .75) return setTask(p, 'build', site);
+  if (site && !BLD[site.kind].fix && R() < .75) return setTask(p, 'build', site);
   const r = R(), near = (arr, ok, d) => { const o = nearest(arr, p, o => ok(o) && freeRes(o, p)); return o && hyp(o.x - p.x, o.y - p.y) < d ? o : null; };
   let o;
   if (r < .2 && (o = near(W.trees, o => o.growth > .7 && !o.burning && !o.charred, 380))) return setTask(p, 'chop', o);
@@ -531,7 +531,7 @@ function growTable() {
 // 장터가 있으면 탁자 끝에서 나그네가 선물을 들고 온다
 function travelers(dt) {
   if (!hasBld('market')) return;
-  travelT -= dt; if (travelT > 0) return; travelT = rand(200, 320);
+  travelT -= dt; if (travelT > 0) return; travelT = rand(200, 320) * (hasBld('spa') ? .5 : 1);
   if (popNow() >= capacity() + 2) return;
   const side = (R() * 4) | 0, m = W.M * .6, x = side === 0 ? -m : side === 1 ? W.BW + m : rand(20, W.BW - 20), y = side === 2 ? -m : side === 3 ? W.BH + m : rand(20, W.BH - 20);
   const p = newPerson(x, y, false); p.traveler = true; W.people.push(p);

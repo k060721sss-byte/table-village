@@ -1,21 +1,23 @@
-"""모형 → assets/models.bin.   python export.py [이름 ...]   (bpy 가 깔린 파이썬으로)
+"""모형 → assets/models.bin.   python export.py [models|models2]   (bpy 가 깔린 파이썬으로)
+models2 는 34단계부터 받는 모형 묶음이다.
 형식: gzip( u32 머리말 길이, JSON 머리말, 채널별로 나눠 담은 숫자들 ). 읽는 쪽은 js/gfx.js"""
 import gzip, json, struct, sys, os, time
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import array
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models.bin')
+SET = sys.argv[1] if len(sys.argv) > 1 else 'models'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', SET + '.bin')
 
 
 def build(name):
-    import models; t = time.time(); r = models.MODELS[name]().finish(); return (*r, time.time() - t)
+    models = __import__(SET); t = time.time(); r = models.MODELS[name]().finish(); return (*r, time.time() - t)
 
 
 def zz(v): return (v << 1) ^ (v >> 31) if v >= 0 else ((-v) << 1) - 1
 
 
 def main():
-    import models
+    models = __import__(SET)
     names = [n for n in models.MODELS]
     with Pool(4) as p: res = p.map(build, names, chunksize=1)
     head, S = {}, [bytearray() for _ in range(16)]; nv = ni = 0

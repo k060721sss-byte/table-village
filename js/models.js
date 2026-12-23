@@ -2,21 +2,22 @@
 'use strict';
 
 /* ───────── 집과 건물 ───────── */
-const NOFLAG = ['shrine', 'mini', 'castle', 'altar', 'totem', 'stairs']; // 레벨 깃발(5레벨마다 하나, 넷까지)을 안 다는 것
+const NOFLAG = ['shrine', 'mini', 'castle', 'altar', 'totem', 'stairs', 'runway', 'sunlamp', 'lift', 'shop', 'park']; // 레벨 깃발(5레벨마다 하나, 넷까지)을 안 다는 것
 const LOWK = ['well', 'ranch', 'granary', 'kiln', 'bakery']; // 5레벨 전에는 소박한 모습
 // 지붕 색: 초가·기와는 정해진 색, 나머지는 집마다 고른 색
-function roofTint(h, tier) { return tier === 4 ? new THREE.Color(0x5d6d84) : new THREE.Color(h.roof).multiplyScalar(tier === 6 ? .62 : tier === 5 ? .85 : 1.12); }
-function makeHouse(h) { const tier = houseTier(h.lv), o = raise('house' + tier, roofTint(h, tier).getHex(), 13); o.tier = tier; return o; }
+function roofTint(h, tier) { return tier > 6 ? new THREE.Color(h.roof).multiplyScalar(1.05) : tier === 4 ? new THREE.Color(0x5d6d84) : new THREE.Color(h.roof).multiplyScalar(tier === 6 ? .62 : tier === 5 ? .85 : 1.12); }
+function makeHouse(h) { const tier = houseTier(h.lv), v = W.houses.indexOf(h), show = tier === 9 && v % 5 === 1 ? 8 : tier === 9 && v % 5 === 3 ? 7 : tier, o = raise(MD['house' + show] ? 'house' + show : 'house6', roofTint(h, tier).getHex(), 13); o.tier = tier; if (tier > 7) o.tall = [1, 1, .8, 1, 1.14, .88, 1.05][Math.max(0, v) % 7]; return o; } // 아파트는 집마다 높이가 조금씩 다르다
 // 모형 하나를 세운다: built 다 지은 모습, site 비계. 짓는 동안에는 같은 모형을 아래부터 잘라 보여 준다
 function raise(name, tint, r, lv) {
-  const g = new THREE.Group(), mat = gmat({ tint }), built = gmodel(name, mat, lv), site = gmodel('scaffold', gshare('scaffold', {}));
+  const g = new THREE.Group(), mat = gmat({ tint, thin: MD[name] && MD[name].two }), built = gmodel(name, mat, lv), site = gmodel('scaffold', gshare('scaffold', {}));
   const deck = mesh(new THREE.BoxGeometry(1, .7, 1), lam(0xb98d58), 0, 0, 0); site.add(deck);
   g.add(built, site); world3.R.add(g); const H = MD[name][0].h; site.children[0].scale.set(r / 13, clamp(H * .8 / 20, .5, 1.9), r / 13);
   return { g, built, site, deck, mat, name, r, H, P: built.P, was: true };
 }
 function makeBld(b) {
-  const r = Math.min(bR(b.kind), 24), k = b.kind, lv = b.lv, low = lv < 5 && LOWK.includes(k), name = k + (low ? '_lo' : '');
-  const o = raise(name, 0xffffff, r, k === 'altar' ? Math.min(6, Math.floor(lv / 4)) : k === 'totem' ? (lv < 10 ? 0 : lv < 15 ? 1 : 2) : k === 'rack' ? (lv < 5 ? 0 : 1) : k === 'stairs' ? Math.min(3, lv - 1) : undefined), P = o.P, { built } = o;
+  const r = Math.min(bR(b.kind), 24), k = b.kind, lv = b.lv, low = lv < 5 && LOWK.includes(k), nth = k === 'shop' || k === 'park' ? ofKind(k).length && ofKind(k).indexOf(b) >= 0 ? ofKind(k).indexOf(b) : ofKind(k).length : 0;
+  let name = k === 'shop' ? 'shop' + nth % 3 : k + (low ? '_lo' : ''); if (!MD[name]) { needCity(); name = 'smithy'; } // 모형이 아직 안 왔으면 잠깐 다른 모습
+  const o = raise(name, k === 'shop' ? [0xe4573d, 0x3d7be4, 0x2fa67a, 0xf0b040, 0x7a4fc9][nth % 5] : k === 'park' ? [0xe46aa5, 0xf0b040, 0x7a6ae0, 0xe4573d][nth % 4] : 0xffffff, r, k === 'altar' ? Math.min(6, Math.floor(lv / 4)) : k === 'totem' ? (lv < 10 ? 0 : lv < 15 ? 1 : 2) : k === 'rack' ? (lv < 5 ? 0 : 1) : k === 'stairs' ? Math.min(3, lv - 1) : undefined), P = o.P, { built } = o;
   const small = (n, c, r0, h) => { const m = new THREE.InstancedMesh(new THREE.CapsuleGeometry(r0, h, 2, 6), lam(0xffffff), n); for (let q = 0; q < n; q++) m.setColorAt(q, col.set(c(q))); m.frustumCulled = false; m.castShadow = true; built.add(m); return m; };
   if (k === 'shrine') shrineInto(built, o);
   if (P.bell) o.bell = P.bell; if (P.spin) o.spin = P.spin; if (P.turn) o.turn = P.turn; if (P.float) o.float = P.float; if (P.ship) { o.ship = P.ship; o.shipFl = P.flame; P.flame.castShadow = false; }
@@ -28,6 +29,7 @@ function makeBld(b) {
   }
   if (k === 'stairs') { o.steps = [17, 20, 23, 26][Math.min(3, lv - 1)]; P.top.position.y = o.steps * 2.5 + 4; o.climb = true; }
   if (k === 'mini') o.folk = small(6, () => pick(TUNICS), .34, .6);
+  if (BLD[k].at >= 36 && cityOk()) cityInto(b, o);
   if (k === 'castle') { built.scale.setScalar(1.15); if (!hasBld('wing')) { P.wing.removeFromParent(); delete P.wing; } }
   return o;
 }
@@ -45,11 +47,12 @@ function shrineInto(built, o) {
 
 /* 잡동사니: 탁자 가장자리에 놓이는 큰 물건들. 바닥(y=0)에 앉힌다 */
 // 탁자 둘레의 자리: 아래쪽 줄, 위쪽 줄 (머그·메모·연필 자리는 비운다)
-function relicSlot(i) { const n = 13, k = i % n, top = i >= n; return top ? { x: 34 + k * (W.BW - 80) / (n - 1), y: -34 } : { x: 185 + k * (W.BW - 205) / (n - 1), y: W.BH + 36 }; }
+const relicRow = () => ST() < 46 ? 13 : 18; // 기념품이 생기면 촘촘히 놓는다
+function relicSlot(i) { const n = relicRow(), k = i % n, top = i >= n; return top ? { x: 34 + k * (W.BW - 80) / (n - 1), y: -34 } : { x: 185 + k * (W.BW - 205) / (n - 1), y: W.BH + 36 }; }
 function buildRelics() {
   const w = world3; if (w.relG) w.relG.removeFromParent();
   w.relG = new THREE.Group(); w.R.add(w.relG); w.relPos = [];
-  RELICS.forEach((r, i) => { if (!W.g.relics[r.id]) return; const s = relicSlot(i), g = gmodel('r_' + r.id, gshare('prop', { bare: 1 })); g.position.set(s.x, -BOARD_T, s.y); g.rotation.y = Math.sin(i * 7.3) * .5; g.scale.setScalar(1.12); w.relG.add(g); w.relPos.push({ r, x: s.x, y: s.y }); });
+  RELICS.forEach((r, i) => { if (!W.g.relics[r.id] || !MD['r_' + r.id]) return; const s = relicSlot(i), g = gmodel('r_' + r.id, gshare('prop', { bare: 1 })); g.position.set(s.x, -BOARD_T, s.y); g.rotation.y = Math.sin(i * 7.3) * .5; g.scale.setScalar(1.12); w.relG.add(g); w.relPos.push({ r, x: s.x, y: s.y }); });
 }
 
 /* 장난감 기차: 판 둘레를 도는 철길과 기차 */
@@ -67,22 +70,24 @@ function makeTrain(R) {
 function freeG(g) { g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.keep) return; if (m.map) m.map.dispose(); m.dispose(); }); }); }
 // 자리·크기·공사 모습 맞추기
 function syncB(b, o) {
-  o.g.position.set(b.x, groundH(b.x, b.y), b.y); o.g.visible = !(placing && placing.b === b);
-  o.site.visible = !b.built;
+  const drop = BLD[b.kind].drop; o.g.position.set(b.x, groundH(b.x, b.y) + fallH(b), b.y); o.g.visible = !(placing && placing.b === b);
+  o.site.visible = !b.built && !fallH(b) && !BLD[b.kind].fix;
   if (o.was !== b.built) { // 공사 중에는 자르는 재질로
     o.was = b.built; if (!b.built && !o.cutM) o.cutM = gmat({ tint: o.mat.U.uTint.value.getHex(), cut: 1 });
-    o.built.children.forEach(c => { const main = c === o.P.main; if (main) { c.material = b.built ? o.mat : o.cutM; c.castShadow = b.built; } else c.visible = b.built; });
+    o.built.children.forEach(c => { const main = c === o.P.main; if (main) { c.material = b.built ? o.mat : o.cutM; c.castShadow = b.built; } else c.visible = b.built || !!drop; });
   }
-  const s = bScale(b), k = b.pop > 0 ? Math.sin(b.pop * 26) * Math.min(1, b.pop * 2.6) * .22 : 0; o.g.scale.set(s * (1 - k * .5), s * (1 + k), s * (1 - k * .5));
-  if (!b.built) {
+  const s = bScale(b), k = b.pop > 0 ? Math.sin(b.pop * 26) * Math.min(1, b.pop * 2.6) * .22 : 0; o.g.scale.set(s * (1 - k * .5), s * (1 + k) * (o.tall || 1), s * (1 - k * .5));
+  if (!b.built && drop) { const p = prog(b); o.cutM.U.uCut.value = 1e9; o.deck.visible = o.site.visible; o.deck.position.set(0, o.H * (.15 + .75 * p), 0); o.deck.scale.set(o.r * 1.7, 1, o.r * 1.4); } // 통째로 내려온 물건: 비계를 두르고 고친다
+  else if (!b.built) {
     const p = prog(b), k1 = b.kind === 'castle' ? 1.15 : 1, h = Math.max(.6, o.H * Math.min(1, p * 1.04)), q = gband(o.name, h); o.cutM.U.uCut.value = o.g.position.y + h * s * k1;
     o.deck.visible = p > .03 && p < .97; o.deck.position.set((q[0] + q[1]) / 2 * k1, (h - .3) * k1, (q[2] + q[3]) / 2 * k1); o.deck.scale.set(Math.max(.1, (q[1] - q[0] - 1.6) * k1), 1, Math.max(.1, (q[3] - q[2] - 1.6) * k1));
   }
 }
 function animB(b, o, dt, dk) {
+  if (o.city) cityAnim(b, o, dt, dk);
   if (o.spin) o.spin.rotation.z -= dt * (1.2 + Math.sin(T * .3) * .4);
   if (o.bell) { const p = phase(); o.bell.rotation.z = W.bellDay === W.dayNum && p < .22 ? Math.sin(T * 6) * .35 * Math.max(0, (.22 - p) / .15) : 0; }
-  o.mat.U.uGlow.value = dk > .15 ? 1.15 : 0;
+  o.mat.U.uGlow.value = dk > .15 && !blackout() ? 1.15 : 0;
   if (o.cloth) { const pa = o.cloth.geometry.attributes.position, c = o.base; for (let i = 0; i < pa.count; i++) { const u = c[i * 3] / o.FW; pa.array[i * 3 + 2] = Math.sin(T * 5 - u * 4) * 2.2 * u; } pa.needsUpdate = true; o.cloth.geometry.computeVertexNormals(); }
   if (o.wheel) { const a0 = o.wheel.rotation.z += dt * .22; for (let k = 0; k < 8; k++) { const a = a0 + k * Math.PI / 4; dmy.position.set(Math.cos(a) * 22, 32 + Math.sin(a) * 22, 0); dmy.rotation.set(0, 0, Math.sin(T * 1.1 + k) * .05); dmy.scale.setScalar(1); dmy.updateMatrix(); o.cabs.setMatrixAt(k, dmy.matrix); } o.cabs.instanceMatrix.needsUpdate = true; }
   if (o.turn) o.turn.rotation.y = Math.sin(T * .15) * 1.6;

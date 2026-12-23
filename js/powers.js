@@ -27,6 +27,8 @@ function doPower(id, w) {
   W.lastAct = W.clock; W.idleWarned = false;
   if (id === 'bless') { bless(w.x, w.y); qTool('bless', w.x, w.y); return; }
   if (id === 'party') return party();
+  if (id === 'blow') return blow(w.x, w.y);
+  if (id === 'stamp') return stampAt(w.x, w.y);
   if (id === 'bolt') return lightning(w.x, w.y);
   if (id === 'meteor') { W.meteors.push({ tx: w.x, ty: w.y, x: w.x + 260, y: w.y - 140, z: 520, t: 0, dur: 1.5 }); SFX.whistle(); W.st.meteors++; for (const p of W.people) if (!p.gone && !p.inside) { if (hyp(p.x - w.x, p.y - w.y) < 200 && R() < .5) say(p, pick(['저게 뭐야?!', '하늘이 무너진다!', '도망쳐!!']), 1.6); } return; }
   const x = clamp(w.x, 14, W.BW - 14), y = clamp(w.y, 14, W.BH - 14);
@@ -210,9 +212,9 @@ function updCloud(dt) {
 }
 
 /* ───────── 잔치 ───────── */
-const PARTY_CD = 10 * 60000;
+const partyCd = () => (hasBld('disco') ? 4 : 10) * 60000;
 function party() {
-  const g = W.g, left = g.partyAt + PARTY_CD - nowMs();
+  const g = W.g, left = g.partyAt + partyCd() - nowMs();
   if (left > 0) { W.faith = Math.min(maxFaith(), W.faith + TOOL.party.cost); toast(K2('🎉 아직 치우는 중이에요<small>{t} 뒤에 다시</small>', '🎉 Still cleaning up<small>again in {t}</small>', { t: dur(left) }), 1500); return; }
   const min = hasBld('band') ? 3 : 1.5; g.partyAt = nowMs(); count('party'); buff('party', 3, min, '🎉'); econT = 0;
   W.dance = Math.min(60, min * 60 * .5); mood(6); discover('party'); SFX.fanfare(); fireworks(6);
@@ -239,6 +241,7 @@ function update(dt) {
   W.people = W.people.filter(p => !p.gone);
   W.animals = W.animals.filter(a => !a.gone);
   homeT -= dt; if (homeT <= 0) { homeT = 2; housing(); }
+  updCity(dt);
   if (!window.VISIT) { updEcon(dt); updQuests(dt); updEvent(dt); updCards(dt); births(dt); travelers(dt); hintTick(dt); }
   else if (W.ev) updEvent(dt);
   if (hasBld('bell')) { const ph = phase(); if (W.bellDay !== W.dayNum && ph > .05 && ph < .2) {
@@ -257,7 +260,7 @@ function update(dt) {
       const m = W.trees.filter(t => t.growth > .9 && !t.burning && !t.charred);
       const t = m.length ? pick(m) : { x: rand(20, W.BW - 20), y: rand(20, W.BH - 20), pine: R() < .3 }, a = rand(0, TAU), r = rand(12, 30), x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r, i = tileAt(x, y);
       if (i >= 0 && W.moist[i] > .35 && groundOk(x, y) && (W.type[i] === 0 || W.type[i] === 4) && W.burnt[i] < .2 && hyp(x - V.cx, y - V.cy) > 60
-        && !W.trees.some(o => hyp(o.x - x, o.y - y) < 10) && !allB().some(b => hyp(b.x - x, b.y - y) < bR(b.kind) + 7) && !W.bushes.some(b => hyp(b.x - x, b.y - y) < 10))
+        && !W.trees.some(o => hyp(o.x - x, o.y - y) < 10) && !allB().some(b => hyp(b.x - x, b.y - y) < bR(b.kind) + 7) && !W.bushes.some(b => hyp(b.x - x, b.y - y) < 10) && !onRoad(x, y))
         W.trees.push(newTree(x, y, .05, t.pine));
     }
   }

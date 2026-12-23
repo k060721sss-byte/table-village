@@ -60,6 +60,8 @@ const TOOLS = [
   { id: 'sheep', at: 9, ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 다들 이름부터 지어요.' },
   { id: 'human', at: 11, ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
   { id: 'party', at: 18, ico: '🎉', name: T2('잔치', 'Feast'), cost: 120, desc: T2('🎉 온 마을이 춤춰요. 잠깐 동안 세금이 세 배가 돼요. (10분에 한 번)', '🎉 The whole village dances. Taxes triple for a while. (Once per 10 min)') },
+  { id: 'blow', at: 37, ico: '💨', name: T2('후 불기', 'Blow'), cost: 40, desc: T2('💨 후 불어요. 탁자 위로 올라온 것이 한 번에 날아가요. 연도 떠요.', '💨 One puff clears whatever is on the table. Kites fly, too.') },
+  { id: 'stamp', at: 45, ico: '💮', name: T2('도장', 'Stamp'), cost: 60, desc: T2('💮 쿵 찍은 자리 둘레 건물들이 1분치 세금을 바로 내요. (1분에 한 번)', '💮 Buildings around the stamp pay a minute of taxes at once. (Once a minute)') },
   { id: 'bolt', at: 13, ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
   { id: 'wolf', at: 16, ico: '🐺', name: '늑대', cost: 15, desc: '🐺 늑대를 풀어요. 사람들이 뭉치면 이겨낼지도.' },
   { id: 'meteor', at: 20, ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
@@ -99,6 +101,9 @@ const DISC = [
   ['party', T2('잔치', 'Feast'), T2('온 마을이 춤을 췄다', 'The whole village danced')],
   ['set', T2('한 벌', 'Full Set'), T2('잡동사니 한 벌을 다 모았다', 'You completed a set of junk')],
   ['mini', T2('작은 탁자', 'The Small Table'), T2('사람들의 비밀을 알게 되었다', 'You learned their secret')],
+  ['trip', T2('첫 비행', 'First Flight'), T2('종이비행기가 이웃 마을에 다녀왔다', 'A paper plane visited the neighbors')],
+  ['chair', T2('저건 누구 의자지', 'Whose Chair Is That'), T2('탁자 옆에 커다란 의자가 생겼다', 'A giant chair appeared beside the table')],
+  ['bridge', T2('탁자 너머', 'Beyond the Table'), T2('탁자와 의자가 이어졌다', 'The table and the chair are linked')],
 ];
 let found = {};
 try { found = JSON.parse(localStorage.getItem('tv_disc_v1') || '{}') || {}; } catch (e) { found = {}; }

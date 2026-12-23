@@ -28,17 +28,17 @@ function summon(w) {
 function arrive(p, k) {
   releaseTask(p); p.moving = false; p.face = p.x < k.cx ? 1 : -1; p.at = { x: k.cx, y: k.cy }; p.kneel = rand(1.8, 2.8); p.love = Math.min(1, p.love + .02);
   if (++k.c.n === 1) { if (!W.g.chief && p.age >= 1) W.g.chief = p.name; count('call'); } if (k.c.n < 4) say(p, k.c.n === 1 || R() < .6 ? pick(L.call) : '!', 2, true);
-  for (const q of W.quests.slice()) if (q.type === 'gather' && hyp(p.x - q.ring.x, p.y - q.ring.y) < q.r) { q.prog = Math.max(q.prog, k.c.n); updQuestUI(); if (q.prog >= q.need) finishQuest(q); }
+  for (const q of W.quests.slice()) if ((q.type === 'gather' || q.type === 'photo') && hyp(p.x - q.ring.x, p.y - q.ring.y) < q.r) { q.prog = Math.max(q.prog, k.c.n); updQuestUI(); if (q.prog >= q.need) finishQuest(q); }
 }
 
 /* ───────── 법: 말 한마디면 온 마을이 그대로 한다 ───────── */
 const hasLaw = id => W.g.laws.includes(id);
-const lawSlots = () => ST() < 14 ? 1 : ST() < 25 ? 2 : 3;
+const lawSlots = () => ST() < 14 ? 1 : ST() < 25 ? 2 : ST() < 40 ? 3 : 4;
 const LAW_COST = 20;
 function openLaw() {
   openSheet('law', T2('⚖️ 법', '⚖️ Laws'), '<div class="info law"></div>', () => {
     const st = ST(), l = LAWS.filter(o => o.st <= st).reverse(), nx = LAWS.find(o => o.st > st);
-    setHtml($('#shB .law'), `<p class="rd">${K2('정하면 그대로 된다. 지금 {a}/{b}개', 'What you say goes. {a}/{b} in force', { a: W.g.laws.length, b: lawSlots() })}${st < 25 ? ` <small>${K2('{n}단계에 한 자리 더', 'one more at stage {n}', { n: st < 14 ? 14 : 25 })}</small>` : ''}</p>` + l.map(o => { const on = hasLaw(o.id); return `<div class="brow${on ? ' want' : ''}"><i class="bi">${o.ico}</i><div class="bt"><b>${o.name}</b><p>${o.eff}</p></div><div class="ba"><button class="act${on ? '' : ' new'}${!on && W.faith < LAW_COST ? ' poor' : ''}" data-law="${o.id}">${on ? T2('없던 일로', 'Repeal') : T2('선포', 'Declare')}${on ? '' : `<b class="pr">👑 ${LAW_COST}</b>`}</button></div></div>`; }).join('')
+    setHtml($('#shB .law'), `<p class="rd">${K2('정하면 그대로 된다. 지금 {a}/{b}개', 'What you say goes. {a}/{b} in force', { a: W.g.laws.length, b: lawSlots() })}${st < 40 ? ` <small>${K2('{n}단계에 한 자리 더', 'one more at stage {n}', { n: st < 14 ? 14 : st < 25 ? 25 : 40 })}</small>` : ''}</p>` + l.map(o => { const on = hasLaw(o.id); return `<div class="brow${on ? ' want' : ''}"><i class="bi">${o.ico}</i><div class="bt"><b>${o.name}</b><p>${o.eff}</p></div><div class="ba"><button class="act${on ? '' : ' new'}${!on && W.faith < LAW_COST ? ' poor' : ''}" data-law="${o.id}">${on ? T2('없던 일로', 'Repeal') : T2('선포', 'Declare')}${on ? '' : `<b class="pr">👑 ${LAW_COST}</b>`}</button></div></div>`; }).join('')
       + (nx ? `<div class="brow lock"><i class="bi">🔒</i><div class="bt"><b>${nx.name}</b><p>${K2('{n}단계에 정할 수 있어요', 'From stage {n}', { n: nx.st })}</p></div></div>` : ''));
   });
 }

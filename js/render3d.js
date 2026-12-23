@@ -156,7 +156,7 @@ function render3D(dt) {
   G_TIME.value = T % 3600; { const v = G_SNOW.value, t = seasonTint === TINT.winter ? 1 : 0; if (v !== t) { G_SNOW.value = Math.abs(v - t) < .02 ? t : v + (t - v) * Math.min(1, dt * 1.5); } }
   // 빛
   const ph = phase(), dusk = ph > .66 && ph < .84 ? Math.sin((ph - .66) / .18 * Math.PI) : 0;
-  sun.intensity = lerp(2.4, .18, nf); hemi.intensity = lerp(1.15, .32, nf);
+  sun.intensity = lerp(2.4, .18, nf); hemi.intensity = lerp(1.15, lit() ? .46 : .32, nf);
   sun.color.setRGB(1, lerp(.94, .7, dusk), lerp(.85, .55, dusk));
   hemi.color.setRGB(lerp(.9, .35, nf), lerp(.94, .42, nf), 1);
   { // 그림자는 화면에 보이는 만큼만 그려 가까이 볼수록 또렷하다
@@ -215,7 +215,7 @@ function render3D(dt) {
   for (const gv of W.graves) { const a = gv.t > 40 ? 1 - (gv.t - 40) / 10 : 1; setI(w3.grave, ng++, gv.x, groundH(gv.x, gv.y) - .2, gv.y, 1, Math.max(.01, a), 1, 0, 0xffffff); }
   doneI(w3.grave, ng); w3.camp.position.set(V.cx, cgh, V.cy);
   for (let k = 0; k < 9; k++) { const row = Math.floor(k / 5), c = k % 5; setI(w3.log, nl++, V.cx - 20 - row, cgh + 1.2 + row * 2.1, V.cy + 6 - c * 2.3 + row, 9, 1.12, 1.12, .06 * (k % 3 - 1), k % 2 ? 0xb07a48 : 0x9c6a3c); }
-  for (const b of W.blds) if (!b.built) { const gh = groundH(b.x, b.y), r = bR(b.kind), k1 = Math.ceil((1 - prog(b)) * 7); for (let k = 0; k < k1; k++) { setI(w3.log, nl++, b.x - r - 6 + (k % 3) * .5, gh + 1.1 + Math.floor(k / 3) * 2.1, b.y + r * .5 - (k % 3) * 2.2, 8, 1, 1, 0, 0xb07a48); setI(w3.rock, nr++, b.x + r + 5 + (k % 3) * 2.4, gh + Math.floor(k / 3) * 1.8, b.y + r * .4 - (k % 2) * 2.2, 1.6, 1.6, 1.6, k, 0xffffff); } }
+  for (const b of W.blds) if (!b.built && !BLD[b.kind].fix) { const gh = groundH(b.x, b.y), r = bR(b.kind), k1 = Math.ceil((1 - prog(b)) * 7); for (let k = 0; k < k1; k++) { setI(w3.log, nl++, b.x - r - 6 + (k % 3) * .5, gh + 1.1 + Math.floor(k / 3) * 2.1, b.y + r * .5 - (k % 3) * 2.2, 8, 1, 1, 0, 0xb07a48); setI(w3.rock, nr++, b.x + r + 5 + (k % 3) * 2.4, gh + Math.floor(k / 3) * 1.8, b.y + r * .4 - (k % 2) * 2.2, 1.6, 1.6, 1.6, k, 0xffffff); } }
   // 소원: 바닥 고리, 목적지 깃발, 낚시찌
   let nq = 0;
   for (const q of W.quests) {
@@ -229,7 +229,7 @@ function render3D(dt) {
   w3.flame.position.set(V.cx, cgh + 1.2, V.cy);
   w3.flame.scale.set(.95 + Math.sin(T * 9) * .07, fs * (.85 + Math.sin(T * 13) * .13 + Math.sin(T * 21) * .07), .95 + Math.cos(T * 11) * .07); w3.flame.rotation.y = T * 2;
   // 집
-  const live = new Set();
+  const live = new Set(), litN = lit();
   for (const h of W.houses) {
     live.add(h); let o = w3.houses.get(h);
     if (o && o.tier !== houseTier(h.lv)) { o.g.removeFromParent(); freeG(o.g); o = null; }
@@ -237,7 +237,7 @@ function render3D(dt) {
     syncB(h, o);
     if (h.built) {
       o.mat.U.uBurn.value = h.burning ? .35 + clamp(1 - h.hp, 0, 1) * .65 : 0;
-      o.mat.U.uGlow.value = dk > .15 && (window.VISIT || W.people.some(p => p.home === h && p.inside)) ? 1.4 : 0;
+      o.mat.U.uGlow.value = dk > .15 && !blackout() && (window.VISIT || litN || W.people.some(p => p.home === h && p.inside)) ? 1.4 : 0;
     }
   }
   for (const [h, o] of w3.houses) if (!live.has(h)) { o.g.removeFromParent(); freeG(o.g); w3.houses.delete(h); }
@@ -254,10 +254,11 @@ function render3D(dt) {
   // 레벨 깃발, 건물 밑 그늘
   let npo = 0, nbs = 0;
   for (const b of allB()) {
-    if (placing && placing.b === b) continue; const r = bR(b.kind), s = bScale(b), gh = groundH(b.x, b.y); if (b.kind !== 'field') setI(w3.base, nbs++, b.x, gh + .45, b.y, r * 1.32, 1, r * 1.08, 0);
+    if (placing && placing.b === b) continue; const r = bR(b.kind), s = bScale(b), gh = groundH(b.x, b.y); if (b.kind !== 'field' && b.kind !== 'runway') setI(w3.base, nbs++, b.x, gh + .45, b.y, r * 1.32, 1, r * 1.08, 0);
     const n = b.built && !NOFLAG.includes(b.kind) ? Math.min(4, Math.floor(b.lv / 5)) : 0; for (let k = 0; k < n; k++) { const x = b.x + [-1, 1, -1, 1][k] * r * .98, y = b.y + [1, 1, -1, -1][k] * r * .74; setI(w3.pole, npo++, x, groundH(x, y) - .2, y, s, s, s, 0); }
   }
   doneI(w3.pole, npo); doneI(w3.base, nbs);
+  cityDraw(dt, dk);
   // 장난감 기차
   if (hasBld('train') && W.blds.some(b => b.kind === 'train' && b.built)) {
     const t = w3.train || (w3.train = makeTrain(w3.R)); t.u = (t.u + dt / 34) % 1;

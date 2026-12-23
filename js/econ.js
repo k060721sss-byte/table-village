@@ -7,9 +7,9 @@ const nowMs = () => Date.now();
 const dayKey = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
 function newG() {
   return { coin: 30, cnt: {}, relics: {}, done: {}, buffs: [], mood: 60, seen: nowMs(), proj: null, gift: 0, day0: dayKey(), lastDay: dayKey(), stamps: 1, cards: [],
-    partyAt: 0, ver: 3, laws: [], tot: { coin: 0, req: 0, evt: 0, card: 0 }, hist: { 1: nowMs() }, end: 0 };
+    partyAt: 0, ver: 3, chs: {}, route: '', fly: null, trips: 0, stampAt: 0, laws: [], tot: { coin: 0, req: 0, evt: 0, card: 0 }, hist: { 1: nowMs() }, end: 0 };
 }
-const ST = () => W.level + 1; // 1~35단계
+const ST = () => W.level + 1; // 1~MAX_ST단계
 const allB = () => [...W.houses, ...W.fields, ...W.blds];
 const ofKind = k => k === 'house' ? W.houses : k === 'field' ? W.fields : W.blds.filter(b => b.kind === k);
 const hasBld = k => BLD[k].project ? !!W.g.done[k] : W.blds.some(b => b.kind === k && (b.built || b.fix));
@@ -17,7 +17,7 @@ const shrineB = () => W.blds.find(b => b.kind === 'shrine' && b.built);
 const lvOf = k => { const b = ofKind(k)[0]; return b ? b.lv : 0; };
 const popNow = () => { let n = 0; for (const p of W.people) if (!p.gone && !p.falling && !p.thief) n++; return n; };
 const hcap = h => HOUSES[houseTier(h.lv)][2];
-const capacity = () => { let c = 2; for (const h of W.houses) if (h.built || h.fix) c += hcap(h); if (hasBld('castle')) c += 6; return c; };
+const capacity = () => { let c = 2; for (const h of W.houses) if (h.built || h.fix) c += hcap(h); if (hasBld('castle')) c += 6; if (hasBld('hotel')) c += 8; if (hasBld('blocks')) c += 10; return c; };
 const relicN = () => Object.keys(W.g.relics).length;
 const setDone = id => RELICS.every(r => r.set !== id || W.g.relics[r.id]);
 const season = () => SEASONS[((dayKey() - W.g.day0) % 4 + 4) % 4];
@@ -26,7 +26,8 @@ const seasonNext = () => SEASONS[((dayKey() - W.g.day0 + 1) % 4 + 4) % 4];
 /* ───────── 돈 표시 ───────── */
 function fmt(n) {
   n = Math.floor(n);
-  if (EN_ON) { for (const [u, s] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) if (n >= u * (u === 1e3 ? 10 : 1)) { const v = n / u; return (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10) + s; } return n.toLocaleString('en'); }
+  if (EN_ON) { for (const [u, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) if (n >= u * (u === 1e3 ? 10 : 1)) { const v = n / u; return (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10) + s; } return n.toLocaleString('en'); }
+  if (n >= 1e12) { const v = n / 1e12; return (v >= 100 ? Math.floor(v).toLocaleString() : Math.floor(v * 100) / 100) + '조'; }
   if (n >= 1e8) { const v = n / 1e8; return (v >= 100 ? Math.floor(v).toLocaleString() : Math.floor(v * 100) / 100) + '억'; }
   if (n >= 1e4) { const v = n / 1e4; return (v >= 100 ? Math.floor(v).toLocaleString() : Math.floor(v * 10) / 10) + '만'; }
   return n.toLocaleString();
@@ -41,9 +42,9 @@ function dur(ms) {
 let incMul = 1;
 function calcMul(away) {
   const g = W.g; let m = (1 + popNow() * .01) * (.8 + .4 * g.mood / 100) * (1 + relicPow() * .02);
-  if (hasBld('school')) m *= 1.1;
-  m *= (hasLaw('run') ? 1.08 : 1) * (hasLaw('night') ? 1.2 : 1) * (hasLaw('happy') ? .95 : 1);
-  if (away) { if (hasBld('light')) m *= 1.2; } else for (const b of g.buffs) if (b.t > nowMs()) m *= b.m;
+  if (hasBld('school')) m *= 1.1; if (hasBld('road')) m *= 1.1; if (hasBld('power')) m *= 1.1; if (setDone('trip')) m *= 1.15;
+  m *= (hasLaw('run') ? 1.08 : 1) * (hasLaw('night') ? 1.2 : 1) * (hasLaw('happy') ? .95 : 1) * (hasLaw('lights') ? 1.12 : 1);
+  if (away) { if (hasBld('light')) m *= 1.2; if (hasBld('lift')) m *= 1.2; } else for (const b of g.buffs) if (b.t > nowMs()) m *= b.m;
   return m;
 }
 const relicPow = () => Object.values(W.g.relics).reduce((a, n) => a + 1 + Math.min(4, n - 1) * .5, 0);
@@ -52,7 +53,8 @@ function incOf(b, mul = incMul) {
   if (b.kind === 'field') v *= (hasBld('well') ? 1.25 : 1) * (hasBld('windmill') ? 1.4 : 1);
   if (b.kind === 'castle' && hasBld('wing')) v *= 2;
   if (b.kind === 'house' && hasLaw('hush')) v *= 1.15;
-  const S = season(); if (S.k === 'all' || S.k === b.kind || (S.k === 'shop' && b.kind !== 'house' && b.kind !== 'field')) v *= S.m;
+  if (b.kind === 'shop') v *= (hasBld('sunlamp') ? 1.4 : 1) * (hasLaw('greet') ? 1.25 : 1);
+  const S = season(); if (S.k === 'all' || S.k === b.kind || (S.k === 'shop' && b.kind !== 'house' && b.kind !== 'field')) v *= hasBld('globe') ? S.m * 2 - 1 : S.m;
   return v * mul;
 }
 const totalInc = mul => { let s = 0; for (const b of allB()) if (b.built) s += incOf(b, mul); return s; };
@@ -91,7 +93,7 @@ function earn(v, sx, sy, n = 6) {
   if (sx !== undefined) for (let k = 0; k < Math.min(n, 14); k++) flyCoin(sx, sy, k);
 }
 const reward = (min, sx, sy, n = 10) => { const v = Math.max(10, min * I()); earn(v, sx, sy, n); if (sx !== undefined) floatTxt(sx, sy - 10, '+' + fmt(v), '#ffe07a', 20); return v; };
-function mood(d) { const g = W.g; if (d < 0) d *= (hasBld('statue') ? .6 : 1) * (hasBld('totem') ? .8 : 1); g.mood = clamp(g.mood + d, 0, 100); }
+function mood(d) { const g = W.g; if (d < 0) d *= (hasBld('spa') ? .5 : 1) * (hasBld('statue') ? .6 : 1) * (hasBld('totem') ? .8 : 1); g.mood = clamp(g.mood + d, 0, 100); }
 function buff(id, m, min, ico) { const g = W.g; g.buffs = g.buffs.filter(b => b.id !== id && b.t > nowMs()); g.buffs.push({ id, m, t: nowMs() + min * 60000, ico }); }
 function count(k, n = 1) { const c = W.g.cnt; c[k] = (c[k] || 0) + n; }
 
@@ -105,8 +107,9 @@ const GTXT = {
   tax: n => T2('세금 걷기', 'Collect taxes'), req: n => T2('소원 들어주기', 'Grant wishes'), evt: n => T2('탁자 사건 해결', 'Handle table events'),
   card: n => T2('청에 답하기', 'Answer petitions'), party: n => T2('잔치 열기', 'Throw a feast'),
   call: n => T2('사람들 부르기', 'Summon them'), law: n => T2('법 정하기', 'Declare a law'), sun: n => T2('해 밀기', 'Push the sun'), clay: n => T2('흙으로 사람 빚기', 'Mold a person'),
+  blow: n => T2('후 불기', 'Blow'), stamp: n => T2('도장 찍기', 'Stamp something'), trip: n => T2('비행기 다녀오기', 'Plane round trips'),
 };
-const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙋', evt: '🐾', card: '📜', party: '🎉', call: '👆', law: '⚖️', sun: '☀️', clay: '🧑' };
+const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙋', evt: '🐾', card: '📜', party: '🎉', call: '👆', law: '⚖️', sun: '☀️', clay: '🧑', blow: '💨', stamp: '💮', trip: '🛫' };
 function goalState(gl) {
   const [t, a, b] = gl; let have, need;
   if (t === 'n') { need = b; have = BLD[a].project ? (W.g.done[a] ? 1 : 0) : ofKind(a).filter(o => o.built || o.fix).length; }
@@ -129,7 +132,7 @@ if (L1 !== L0) out.push(['🏠', HOUSES[L1][1], T2('집을 올리면 이 모습�
   for (const l of LAWS) if (l.st === st && st > 4) out.push([l.ico, `「${l.name}」`, T2('새 법', 'New law') + ' · ' + l.eff]);
   if (st === 14 || st === 25) out.push(['⚖️', T2('법 한 자리 더', 'One more law'), T2('법을 하나 더 함께 둘 수 있다', 'Keep one more law in force')]);
   // 이 단계의 할 일과 이어지는 것을 맨 앞에 (카드에 크게 나오는 것)
-  const gk = (GOALS[st] || []).map(g => g[0]), id = st === 3 ? 'rain' : { law: 'law', sun: 'sun', clay: 'human', party: 'party' }[gk.find(k => ['law', 'sun', 'clay', 'party'].includes(k))], nw = (GOALS[st] || []).find(g => g[0] === 'n' && BLD[g[1]].at === st);
+  const gk = (GOALS[st] || []).map(g => g[0]), id = st === 3 ? 'rain' : { law: 'law', sun: 'sun', clay: 'human', party: 'party', blow: 'blow', stamp: 'stamp' }[gk.find(k => ['law', 'sun', 'clay', 'party', 'blow', 'stamp'].includes(k))], nw = (GOALS[st] || []).find(g => g[0] === 'n' && BLD[g[1]].at === st);
   const nm = id && TOOL[id].at === st ? TOOL[id].name : nw ? BLD[nw[1]].name : '', k = out.findIndex(o => o[1] === nm); if (k > 0) out.unshift(out.splice(k, 1)[0]);
   return out;
 }
@@ -141,13 +144,14 @@ function stageUp() {
   SFX.fanfare(); W.flash = .3; decree(2.4); setTimeout(() => { fireworks(era ? 9 : 4); W.dance = Math.max(W.dance, 9); }, 2300);
   log(eraIdx(st) !== eraIdx(prev) ? K2('영주님 말씀대로, {v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('영주님이 <b>{n}단계</b>를 선포하셨다.', 'The lord proclaimed <b>stage {n}</b>.', { n: st }), 'gold');
   buildTools(); saveGame(); updateHud(true);
-  if (st >= MAX_ST) { g.end = 1; discover('kingdom'); setTimeout(ending, 3600); } else setTimeout(() => showStage(st, gift), 2500);
+  if (st === 35) discover('kingdom'); if (st >= 30) needCity();
+  if (CHAPS[st]) setTimeout(() => chapter(st), 3600); else setTimeout(() => showStage(st, gift), 2500);
 }
 
 /* ───────── 공사 (실제 시간) ───────── */
 const curSite = () => W.g.proj || W.blds.find(b => !b.built && !b.fix && b.t1 - b.t0 > 25000) || null;
 const prog = b => b.built ? 1 : clamp((nowMs() - b.t0) / Math.max(1, b.t1 - b.t0), 0, 1);
-const buildMs = (k) => BLD[k].min * 60000 * (hasBld('smithy') && BLD[k].min > 1 ? .85 : 1) + (k === 'house' ? Math.min(12, W.houses.length * 2) * 1000 : 0);
+const buildMs = (k) => BLD[k].min * 60000 * (BLD[k].min > 1 ? (hasBld('smithy') ? .85 : 1) * (hasBld('cannery') ? .9 : 1) : 1) + (k === 'house' ? Math.min(12, W.houses.length * 2) * 1000 : 0);
 function speed(min) { // 소원·사건으로 공사 앞당기기
   const s = curSite(); if (!s) return 0;
   const lim = s.len * CUT_MAX - (s.cut || 0), d = Math.min(min * 60000, lim, s.t1 - nowMs()); if (d <= 0) return 0;
@@ -160,7 +164,7 @@ function startProject(k) {
 function finishProject() {
   const g = W.g, k = g.proj.kind; g.proj = null; g.done[k] = 1; SFX.fanfare();
   log(K2('<b>{n}</b>{n:을/를} 마쳤다!', 'Finished: <b>{n}</b>!', { n: BLD[k].name }), 'gold');
-  if (k.startsWith('exp')) growTable(); else { const c = W.blds.find(b => b.kind === 'castle'); if (c) { c.pop = .6; celebrate(c); world3.blds.forEach((o, b) => { if (b === c) o.dirty = true; }); } }
+  if (k.startsWith('exp')) growTable(); else if (CITYP[k]) CITYP[k](); else { const c = W.blds.find(b => b.kind === 'castle'); if (c) { c.pop = .6; celebrate(c); world3.blds.forEach((o, b) => { if (b === c) o.dirty = true; }); } }
   fireworks(3); saveGame();
 }
 
@@ -177,20 +181,21 @@ function updEcon(dt) {
     const v = incOf(b); if (v) { const mx = Math.max(b.pend, v * cap); b.pend = Math.min(mx, b.pend + v / 60 * dt); }
   }
   if (g.proj && n >= g.proj.t1) finishProject();
+  const pk = ofKind('park').filter(b => b.built).length; if (pk) g.mood = Math.min(100, g.mood + dt * .02 * pk);
   if (hasBld('fountain')) g.mood = Math.min(100, g.mood + dt * .02);
-  else if (g.mood > 60) g.mood -= dt * .006; else if (g.mood < 40) g.mood += dt * .03;
+  else if (g.mood > 60) g.mood -= dt * (hasBld('spa') ? .003 : .006); else if (g.mood < 40) g.mood += dt * .03;
   if (g.gift < GIFT_LEN) { g.gift += dt; if (g.gift >= GIFT_LEN) { SFX.chime(); tip(T2('🎁 5분이 지났어요. 선물을 받으세요!', '🎁 5 minutes passed. Claim your gift!')); autoUpload(); } }
   if (dayKey() !== g.lastDay) newDay(true);
 }
 function takeGift() {
   const g = W.g; if (g.gift < GIFT_LEN) { tip(T2('🎁 5분마다 선물이 하나씩 와요. 딱 5분만 더.', '🎁 A gift arrives every 5 minutes. Just 5 more.')); return; }
-  g.gift = 0; const r = $('#bGift').getBoundingClientRect(); reward(RW.gift, r.left, r.top, 12); SFX.jackpot();
+  g.gift = 0; const r = $('#bGift').getBoundingClientRect(); reward(RW.gift * (hasBld('phone') ? 2 : 1), r.left, r.top, 12); SFX.jackpot();
   if (ST() >= 5 && R() < .2) gainRelic(); else toast(pick([T2('🎁 5분 선물<small>…5분만 더?</small>', '🎁 5-minute gift<small>…just 5 more?</small>'), T2('🎁 5분 선물<small>아까도 5분만이라고 하셨어요</small>', '🎁 5-minute gift<small>That is what you said last time</small>')]), 1800);
 }
 
 /* ───────── 잡동사니 ───────── */
 function gainRelic(id) {
-  const g = W.g; if (!id) { const rest = RELICS.filter(r => !g.relics[r.id]); id = (rest.length && R() < .8 ? pick(rest) : pick(RELICS)).id; }
+  const g = W.g; if (!id) { const own = RELICS.filter(r => r.set !== 'trip'), rest = own.filter(r => !g.relics[r.id]); id = (rest.length && R() < .8 ? pick(rest) : pick(own)).id; } // 기념품은 비행기만 가져온다
   const r = RELIC[id], isNew = !g.relics[id], had = setDone(r.set); g.relics[id] = (g.relics[id] || 0) + 1;
   SFX.bless(); if (world3) buildRelics();
   showRelic(r, isNew);

@@ -4,27 +4,29 @@
 const BS = 1.28; // 건물 크기 배율 (자리·모형·높이에 함께 적용)
 const bR = k => (BLD[k].r || 12) * BS;
 // 건물 꼭대기 높이 (세금 말풍선 자리)
-const HTOP = [17, 25, 23, 28, 30, 38, 44]; // 집 모습마다
-const BTOP = { altar: 22, totem: 26, rack: 16, kiln: 16, stairs: 60, field: 9, shrine: 56, well: 20, ranch: 16, granary: 28, bakery: 34, windmill: 44, market: 18, smithy: 32, bell: 46, inn: 36, school: 32, statue: 36, observ: 38, fountain: 26, ferris: 62, castle: 66, balloon: 74, train: 28, light: 60, band: 34, rocket: 60, mini: 30 };
+const HTOP = [17, 25, 23, 28, 30, 38, 44, 40, 58, 95]; // 집 모습마다
+const BTOP = { altar: 22, totem: 26, rack: 16, kiln: 16, stairs: 60, field: 9, shrine: 56, well: 20, ranch: 16, granary: 28, bakery: 34, windmill: 44, market: 18, smithy: 32, bell: 46, inn: 36, school: 32, statue: 36, observ: 38, fountain: 26, ferris: 62, castle: 66, balloon: 74, train: 28, light: 60, band: 34, rocket: 60, mini: 30,
+  hotel: 58, cannery: 46, shop: 26, library: 52, cityhall: 52, power: 58, sunlamp: 104, park: 36, disco: 30, phone: 38, runway: 30, spa: 34, globe: 42, blocks: 76, calc: 40, lookout: 78, lift: 34 };
 const bTop = b => (b.kind === 'house' ? HTOP[houseTier(b.lv)] : BTOP[b.kind]) * bScale(b);
-const bScale = b => BS * (b.kind === 'field' || b.kind === 'castle' ? 1 : 1 + Math.min(.18, (b.lv - 1) * .012));
+const bScale = b => BS * (BLD[b.kind].fix ? 1 : b.kind === 'field' || b.kind === 'castle' ? 1 : 1 + Math.min(.18, (b.lv - 1) * .012));
 
 function okArea(x, y, r) { for (let dy = -r; dy <= r; dy += 6) for (let dx = -r; dx <= r; dx += 6) if (!onBoard(x + dx, y + dy) || !groundOk(x + dx, y + dy)) return false; return true; }
 function spotOk(kind, x, y, self) {
   const r = bR(kind);
   if (x < r + 4 || y < r + 6 || x > W.BW - r - 4 || y > W.BH - r - 2) return false;
   if (hyp(x - V.cx, y - V.cy) < r + 20 || !okArea(x, y, r * .8)) return false;
-  return !allB().some(o => o !== self && hyp(o.x - x, (o.y - y) * 1.15) < r + bR(o.kind) + 1);
+  return !allB().some(o => o !== self && !BLD[o.kind].fix && hyp(o.x - x, (o.y - y) * 1.15) < r + bR(o.kind) + 1);
 }
 function autoSpot(kind, self) {
-  const r = bR(kind), far = kind === 'castle' ? 90 : ['windmill', 'light', 'rocket', 'observ'].includes(kind) ? 80 : kind === 'field' || kind === 'ranch' ? 62 : 38;
+  const r = bR(kind), city = ST() >= 36 && kind !== 'field', ring = city ? BLD[kind].at >= 36 ? rand(170, 320) : rand(150, 380) : 0; // 도시가 되면 둘레 빈 땅으로 넓게 퍼진다
+  const far = city ? 60 : kind === 'castle' ? 90 : ['windmill', 'light', 'rocket', 'observ'].includes(kind) ? 80 : kind === 'field' || kind === 'ranch' ? 62 : 38;
   let best = null, bs = 1e9;
   for (let k = 0; k < 900; k++) {
     const d = far + r * .6 + k * .42 + rand(0, 26), a = rand(0, TAU), x = V.cx + Math.cos(a) * d, y = V.cy + Math.sin(a) * d * .8;
     if (!spotOk(kind, x, y, self)) continue;
     let near = 1e9; for (const o of allB()) if (o !== self) near = Math.min(near, hyp(o.x - x, (o.y - y) * 1.1) - r - bR(o.kind));
-    const s = d + W.trees.filter(t => hyp(t.x - x, t.y - y) < r + 4).length * 5 + Math.max(0, 13 - near) * 7; if (s < bs) { bs = s; best = { x, y }; }
-    if (best && k > 160 + bs) break;
+    const s = (city ? Math.abs(hyp(x - V.cx, (y - V.cy) * 1.15) - ring) * .8 + (nookAt(x, y, r + 8) ? 6 : 0) : d) + W.trees.filter(t => hyp(t.x - x, t.y - y) < r + 4).length * 5 + Math.max(0, (city ? 26 : 13) - near) * (city ? 5 : 7); if (s < bs) { bs = s; best = { x, y }; }
+    if (best && !city && k > 160 + bs) break;
   }
   if (!best) for (let y = 20; y < W.BH - 10; y += 9) for (let x = 20; x < W.BW - 10; x += 9) if (!best && spotOk(kind, x, y, self)) best = { x, y };
   return best;
@@ -39,6 +41,7 @@ function askBuild(k) {
   if (BLD[k].min >= .5 && curSite()) { toast(T2('🔨 큰 공사는 한 번에 하나만<small>소원을 들어주면 빨리 끝나요</small>', '🔨 One big project at a time<small>Wishes make it finish sooner</small>'), 2200); return; }
   const c = buildCost(k); if (W.g.coin < c) return poor(c);
   if (BLD[k].project) { W.g.coin -= c; startProject(k); SFX.buy(); closeSheet(); saveGame(); return; }
+  if (BLD[k].fix) { const s = spotFix(k); W.g.coin -= c; addSite(k, s.x, s.y, newLv(k, ST())); SFX.buy(); closeSheet(); saveGame(); camTo(clamp(s.x, 0, W.BW), s.y, .6); return; } // 자리가 정해진 것
   startPlace(k);
 }
 function startPlace(kind, b) {
@@ -54,8 +57,8 @@ function endPlace() { if (!placing) return; placing.g.removeFromParent(); placin
 function confirmPlace() {
   const p = placing; if (!p) return;
   if (!p.ok) { SFX.sad(); toast(T2('여긴 안 돼요', 'Not here'), 900); return; }
-  const { kind, b, x, y } = p; endPlace(); clearLand(kind, x, y);
-  if (b) { b.x = x; b.y = y; b.pop = .4; SFX.thud(); burst(x, y, 14, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' })); saveGame(); return; }
+  const { kind, b, x, y } = p; endPlace(); cityDirty(); clearLand(kind, x, y);
+  if (b) { b.x = x; b.y = y; b.pop = .4; SFX.thud(); burst(x, y, 14, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' })); cityDirty(); saveGame(); return; }
   const c = buildCost(kind); if (W.g.coin < c) return poor(c);
   W.g.coin -= c; addSite(kind, x, y, newLv(kind, ST())); SFX.buy(); saveGame();
 }
@@ -66,7 +69,7 @@ function clearLand(kind, x, y) {
   for (const p of W.people) if (hit(p) && !p.air && !p.held) { p.air = true; p.soft = true; p.vz = 90; p.vx = rand(-60, 60); p.vy = rand(20, 60); }
 }
 // 겹친 건물은 가까운 빈자리로 비켜 준다 (예전 마을을 옮겨 올 때)
-function untangle() { for (const b of allB().sort((a, c) => bR(a.kind) - bR(c.kind))) if (!spotOk(b.kind, b.x, b.y, b)) { const s = autoSpot(b.kind, b); if (s) { b.x = s.x; b.y = s.y; } } for (const b of allB()) clearLand(b.kind, b.x, b.y); }
+function untangle() { for (const b of allB().sort((a, c) => bR(a.kind) - bR(c.kind))) if (!BLD[b.kind].fix && !spotOk(b.kind, b.x, b.y, b)) { const s = autoSpot(b.kind, b); if (s) { b.x = s.x; b.y = s.y; } } for (const b of allB()) if (!BLD[b.kind].fix) clearLand(b.kind, b.x, b.y); }
 function newB(kind, x, y, lv = 1, o = {}) {
   const b = Object.assign({ kind, x, y, lv, built: false, t0: 0, t1: 0, len: 0, cut: 0, pend: 0, pop: 0, hp: 1, burning: false, rot: 0, gone: false, res: null }, o);
   if (kind === 'house' && !b.roof) b.roof = pick(ROOFS);
@@ -74,8 +77,9 @@ function newB(kind, x, y, lv = 1, o = {}) {
 }
 function addSite(kind, x, y, lv) {
   const len = buildMs(kind), b = newB(kind, x, y, lv, { t0: nowMs(), t1: nowMs() + len, len });
+  if (BLD[kind].drop) { b.fall = 1; SFX.whistle(); } // 영주님이 내려 주신다: 하늘에서 쿵 (city.js)
   SFX.thud(); pillar(x, y, bR(kind), '#fff0b8', 1); W.shake = Math.max(W.shake, 3); burst(x, y, 10, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
-  let n = 0; for (const p of W.people.filter(p => !p.gone && !p.inside && !p.q && p.age >= 1).sort((a, c) => hyp(a.x - x, a.y - y) - hyp(c.x - x, c.y - y))) { if (n++ > 3) break; setTask(p, 'build', b); p.kneel = .9 + n * .15; if (n === 1) say(p, T2('여기 말씀이십니까! 짓겠습니다!', 'Here, my lord? At once!'), 2.2, true); }
+  let n = 0; for (const p of W.people.filter(p => !p.gone && !p.inside && !p.q && p.age >= 1).sort((a, c) => hyp(a.x - x, a.y - y) - hyp(c.x - x, c.y - y))) { if (n++ > 3 || BLD[kind].fix) break; setTask(p, 'build', b); p.kneel = .9 + n * .15; if (n === 1) say(p, BLD[kind].drop ? T2('진짜 주셨다!! 고치겠습니다!', 'You really gave it to us!! We will fix it up!') : T2('여기 말씀이십니까! 짓겠습니다!', 'Here, my lord? At once!'), 2.2, true); }
   if (len > 25000) log(K2('<b>{n}</b> 공사가 시작되었다.', 'Work on the <b>{n}</b> has begun.', { n: BLD[kind].name }), 'good');
   return b;
 }
@@ -119,7 +123,7 @@ function completeSite(b, quiet) {
   if (quiet) return;
   burst(b.x, b.y, 14, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
   if (fix) { log(K2('부서진 <b>{n}</b>{n:을/를} 다시 고쳤다.', 'The <b>{n}</b> has been repaired.', { n: BLD[b.kind].name }), 'good', 'fix', 5); SFX.pop(); return; }
-  thank(b);
+  thank(b); cityDirty();
   if (b.kind === 'house') { const n = W.houses.filter(h => h.built).length; W.st.houses++; log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : K('{n}번째 집이 지어졌다.', { n }), 'good'); SFX.chime(); celebrate(b, L.cheer, 90); if (n === 1) toast(T2('🏠 첫 집이 생겼다<small>살 자리가 늘었고, 이제 세금이 쌓여요</small>', '🏠 The first house<small>Room for more people, and taxes start to pile up</small>'), 3000); return; }
   if (b.kind === 'field') { log('밭을 일구었다.', 'good'); SFX.chime(); if (W.fields.length === 1) toast(T2('🌾 첫 밭이 생겼다<small>이제 굶지 않아요. 밭에서도 세금이 쌓여요</small>', '🌾 The first field<small>No more hunger. Fields pay taxes, too</small>'), 3000); return; }
   log(DONE[b.kind] || K2('<b>{n}</b>{n:이/가} 완성되었다!', 'The <b>{n}</b> is finished!', { n: BLD[b.kind].name }), 'gold');

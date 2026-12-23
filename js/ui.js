@@ -86,7 +86,7 @@ function updateHud() {
   if (sheet && sheet.live) sheet.live();
 }
 function updGoals() {
-  const st = ST(), box = $('#goals'); if (st >= MAX_ST) { box.classList.add('hide'); return; }
+  const st = ST(), box = $('#goals'); if (st >= MAX_ST) { box.classList.remove('hide', 'ready'); setHtml(box, `<div class="gh">${T2('여기까지가 지금의 끝', 'The end, for now')}</div><p class="gn">🔦 ${T2('방바닥에서 온 불빛은 다음 이야기에서', 'The light on the floor comes next')}</p>`); $('#proj').classList.add('hide'); return; }
   const gl = goals(), up = canUp(), site = curSite(), ok = st + gl.map(g => +g.ok).join(''), nx = newsOf(st + 1)[0]; box.classList.toggle('hide', st < 2 && !W.g.cnt.call && !W.houses.length);
   if (GD.ok !== ok) { const o = GD.ok; GD.ok = ok; GD.fresh = o.length === ok.length && o.slice(0, -gl.length) === String(st) ? gl.findIndex((g, i) => g.ok && o[o.length - gl.length + i] === '0') : -1; if (GD.fresh >= 0) { GD.freshT = 1.2; SFX.chime(); } }
   let h = `<div class="gh">${K2('{n}단계까지', 'To stage {n}', { n: st + 1 })} <b>${gl.filter(g => g.ok).length}/${gl.length}</b></div>`;
@@ -132,9 +132,9 @@ function openBuild(focus) {
   const st = ST(), gk = goalKinds(), list = KINDS.filter(k => BLD[k].at <= st && !(BLD[k].project && W.g.done[k]));
   list.sort((a, b) => (gk.has(b) - gk.has(a)) || ((canBuildMore(b) && BLD[b].max(MAX_ST) === 1) - (canBuildMore(a) && BLD[a].max(MAX_ST) === 1)) || BLD[b].at - BLD[a].at);
   if (focus && list.includes(focus)) { list.splice(list.indexOf(focus), 1); list.unshift(focus); }
-  const nx = KINDS.find(k => BLD[k].at > st);
-  openSheet('build', T2('🔨 짓기', '🔨 Build'), list.map(k => `<div class="brow${gk.has(k) ? ' want' : ''}" data-k="${k}"></div>`).join('') + (nx ? `<div class="brow lock"><i class="bi">🔒</i><div class="bt"><b>${BLD[nx].name}</b><p>${K2('{n}단계에 열려요', 'Unlocks at stage {n}', { n: BLD[nx].at })}</p></div></div>` : ''),
-    () => document.querySelectorAll('#shB .brow[data-k]').forEach(e => setHtml(e, buildRow(e.dataset.k))));
+  const nx = KINDS.find(k => BLD[k].at > st), stw = ST() >= 36 && !window.VISIT;
+  openSheet('build', T2('🔨 짓기', '🔨 Build'), (stw ? '<div class="brow stw"></div>' : '') + list.map(k => `<div class="brow${gk.has(k) ? ' want' : ''}" data-k="${k}"></div>`).join('') + (nx ? `<div class="brow lock"><i class="bi">🔒</i><div class="bt"><b>${BLD[nx].name}</b><p>${K2('{n}단계에 열려요', 'Unlocks at stage {n}', { n: BLD[nx].at })}</p></div></div>` : ''),
+    () => { if (stw) setHtml($('#shB .stw'), stewardRow()); document.querySelectorAll('#shB .brow[data-k]').forEach(e => setHtml(e, buildRow(e.dataset.k))); });
 }
 function openInfo(b) {
   const D = BLD[b.kind];
@@ -142,10 +142,11 @@ function openInfo(b) {
     if (b.gone || !allB().includes(b)) return closeSheet();
     const cap = lvCap(b.kind, ST()), v = incOf(b), who = b.kind === 'house' ? W.people.filter(p => p.home === b && !p.gone).map(p => p.name).join(', ') : '';
     let h = `<p class="lvx">Lv.<b>${b.lv}</b> <small>/ ${cap}</small></p><p>${b.kind === 'mini' ? T2('아주 작은 사람들이 아주 작은 커피잔을 올려다보고 있다.', 'Very small people are looking up at a very small mug.') : D.eff}</p>`;
+    if (b.kind === 'runway' && b.built && !window.VISIT) h += routeHtml();
     if (v) h += `<p>🪙 ${fmt(v)}${T2('/분', '/min')}</p>`; if (who) h += `<p>👥 ${who}</p>`;
     h += '<div class="btns">';
     if (b.lv < cap) { const c = costOf(b.kind, b.lv + 1); h += `<button class="btn sm${W.g.coin < c ? ' poor' : ''}" data-upb="1">⬆ ${T2('레벨 올리기', 'Level up')} 🪙 ${fmt(c)}</button>`; }
-    h += `<button class="btn sub sm" data-move="1">✋ ${T2('옮기기', 'Move')}</button></div>`;
+    h += (D.fix ? '' : `<button class="btn sub sm" data-move="1">✋ ${T2('옮기기', 'Move')}</button>`) + '</div>';
     setHtml($('#shB .info'), h);
   });
   sheet.b = b;
@@ -176,6 +177,7 @@ $('#shB').addEventListener('pointerdown', e => { // 꾹 누르면 계속 올라�
 $('#shB').addEventListener('click', e => {
   const q = s => e.target.closest(s); let t;
   if ((t = q('[data-build]'))) askBuild(t.dataset.build);
+  else if (q('[data-steward]')) stewardGo(); else if ((t = q('[data-route]'))) { setRoute(t.dataset.route); if (sheet) sheet.live(); }
   else if ((t = q('[data-law]'))) proclaim(t.dataset.law);
   else if (q('[data-move]')) startPlace(sheet.b.kind, sheet.b);
   else if ((t = q('[data-r]'))) { const r = RELIC[t.dataset.r]; $('#relD').innerHTML = `${r.ico} <b>${r.name}</b> ${r.desc}`; $('#shB').scrollTop = 0; SFX.tick(); }
@@ -220,13 +222,32 @@ function showBack(o) {
 }
 // 비운 동안 있었던 일 한 줄 (시작 화면)
 function awayLine() { const l = W.people.filter(p => !p.gone && p.age >= 1), a = l.length ? pick(l).name : V.name, r = l.filter(p => p.name !== a); return fillT(pick(AWAY), { n: a, m: r.length ? pick(r).name : a }); }
+/* 장(章): 큰 이야기가 한 번 매듭지어지는 단계의 카드. 단계를 더 붙이면 여기에 하나 더 적는다 */
+const CHAPS = { 35: () => ending(), 55: () => ending2() };
+function chapter(st) { W.g.chs[st] = nowMs(); CHAPS[st](); saveGame(); }
+// 불러왔을 때: 못 본 장이 있으면 보여 준다. 예전에 35단계에서 끝을 본 마을에는 이어진다고 알려 준다
+function chapterCheck() {
+  const g = W.g; if (g.end && !g.chs[35]) { g.chs[35] = g.end; if (g.end > 1 && ST() === 35) return showCard(`<p class="kicker">${T2('탁자가 좁아졌어요', 'The table got small')}</p><h2 class="ttl">${T2('이야기가 이어져요', 'The story goes on')}</h2><p class="lead">${K2('{v}{v:은/는} 이제 <b>55단계</b>까지 자라요. 여기가 탁자 위인 걸 다들 알고 있으니, 이제 영주님 물건을 얻어 쓰겠답니다.', '{v} can now grow to <b>stage 55</b>. They know this is a table, so now they want to borrow your things.', { v: V.name })}</p><p class="ms">${T2('우유갑, 통조림, 알람시계부터요.', 'Milk cartons, cans and alarm clocks, to begin with.')}</p><button class="btn" data-ok>${T2('좋다', 'Very well')}</button>`); if (g.end === 1) g.chs[35] = 0; }
+  const st = Object.keys(CHAPS).map(Number).filter(s => s <= ST() && !g.chs[s]).pop(); if (st) chapter(st);
+}
+const chTime = (a, b) => { const g = W.g, ms = (g.hist[b] || nowMs()) - (g.hist[a] || g.hist[1]), d = ms / 864e5; return d >= 1 ? K2('{d}일 {h}시간', '{d}d {h}h', { d: Math.floor(d), h: Math.floor(d % 1 * 24) }) : dur(ms); };
+function ending2() {
+  const g = W.g, C = CHAIR(), t = Object.values(g.tot.route || {}).reduce((a, n) => a + n, 0); camTween = { t: 0, from: { ...C3 }, to: { tx: C.x, ty: -170, dist: C3.fitD * .62, pitch: .62, yaw: 0 }, dur: 2.4 };
+  showCard(`<p class="kicker">${K2('{n}단계', 'Stage {n}', { n: 55 })}</p><p class="era">${T2('탁자 너머', 'Beyond the Table')}</p>
+    <p class="ms">${T2('자 두 개를 이어 <b>의자</b>까지 건너갔다.<br>의자 사람들이 먼저 손을 흔들고 있었다.', 'Two rulers, end to end, reached the <b>chair</b>.<br>The people there were already waving.')}</p>
+    <p class="lead">${T2('저쪽에도 영주님이 있느냐고 물었다.<br>"그럼요. 5분만 있다가 온다고 했어요."', 'We asked if they had a lord, too.<br>"Of course. Said they would be back in five minutes."')}</p>
+    <div class="grid"><div><b>${chTime(35, 55)}</b><span>${T2('왕국에서 여기까지', 'Since the Kingdom')}</span></div><div><b>${popNow()}</b><span>${tr('지금 인구')}</span></div><div><b>${relicN()}/${RELICS.length}</b><span>${T2('잡동사니', 'Junk')}</span></div><div><b>${t}</b><span>${T2('비행', 'Flights')}</span></div><div><b>${W.houses.length + W.blds.length}</b><span>${T2('선 건물', 'Buildings')}</span></div><div><b>${g.tot.req}</b><span>${T2('들어준 소원', 'Wishes')}</span></div></div>
+    <p class="quote">"${T2('승강기 바구니에 쪽지가 올라왔어요. 저 아래 방바닥에도 불빛이 있답니다.', 'A note came up in the lift basket. There are lights down on the floor, too.')}"<small>— ${(chief() || { name: V.name }).name} (${T2('이장', 'Elder')})</small></p>
+    <p class="ms">${T2('여기까지가 지금의 끝이에요. 다음 단계를 짓고 있어요.', 'This is the end for now. More stages are being built.')}</p>
+    <div class="btns"><button class="btn" id="eShare">${tr('📮 자랑하기')}</button><button class="btn sub" data-ok>${T2('5분만 더', 'Just 5 more minutes')}</button></div>`, () => { SFX.fanfare(); fireworks(10); W.dance = 60; $('#eShare').onclick = () => { closeCard(); openShare(); }; });
+}
 function ending() {
-  discover('mini'); const g = W.g, ms = g.end > 1 ? g.end - g.hist[1] : nowMs() - g.hist[1], [title, sub] = godTitle().map(tr), iv = interview(); if (g.end === 1) g.end = nowMs();
+  discover('mini'); const g = W.g, ms = (g.hist[35] || nowMs()) - g.hist[1], [title, sub] = godTitle().map(tr), iv = interview();
   const d = ms / 864e5, tm = d >= 1 ? K2('{d}일 {h}시간', '{d}d {h}h', { d: Math.floor(d), h: Math.floor(d % 1 * 24) }) : dur(ms);
   camTween = null; const m = W.blds.find(b => b.kind === 'mini'); if (m) camTo(m.x, m.y, .3);
-  showCard(`<p class="kicker">${K2('{n}단계', 'Stage {n}', { n: MAX_ST })}</p><p class="era">${eraName(MAX_ST)}</p>
+  showCard(`<p class="kicker">${K2('{n}단계', 'Stage {n}', { n: 35 })}</p><p class="era">${eraName(35)}</p>
     <p class="ms">${T2('다들 진작 알고 있었다. 여기가 <b>탁자 위</b>라는 걸.<br>모른 척해 드렸을 뿐이다.', 'They had known all along that they live on a <b>table</b>.<br>They were just being polite.')}</p>
-    <p class="lead">${T2('사람들이 비밀로 하던 것은 <b>아주 작은 탁자</b>였다.<br>그 위에는 더 작은 마을이 있다.<br>방금 누가 하늘을 올려다봤다.', 'Their secret was <b>a very small table</b>.<br>On it sits an even smaller village.<br>Someone there just looked up.')}</p>
+    <p class="lead">${T2('사람들이 비밀로 하던 것은 <b>아주 작은 탁자</b>였다.<br>그 위에는 더 작은 마을이 있다.<br>방금 누가 하늘을 올려다봤다.</p><p class="ms">이제 숨길 것도 없으니, 영주님께 부탁할 게 많다고 한다.', 'Their secret was <b>a very small table</b>.<br>On it sits an even smaller village.<br>Someone there just looked up.</p><p class="ms">With no more secrets, they have a long list of things to ask you for.')}</p>
     <p class="god-sub">${K('{n}의 사람들은 당신을', { n: V.name })}</p><p class="god">${qt(title)}</p><p class="god-sub">${tr(batchim(title) ? '이라 불렀다.' : '라 불렀다.')} ${sub}</p>
     <div class="grid"><div><b>${tm}</b><span>${T2('걸린 시간', 'Time taken')}</span></div><div><b>${popNow()}</b><span>${tr('지금 인구')}</span></div><div><b>${relicN()}/${RELICS.length}</b><span>${T2('잡동사니', 'Junk')}</span></div><div><b>${g.tot.req}</b><span>${T2('들어준 소원', 'Wishes')}</span></div><div><b>${g.tot.evt}</b><span>${T2('탁자 사건', 'Events')}</span></div><div><b>${W.st.throws}</b><span>${tr('던진 횟수')}</span></div></div>
     ${iv ? `<p class="quote">"${iv.text}"<small>— ${iv.name} (${iv.age})</small></p>` : ''}

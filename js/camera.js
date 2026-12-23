@@ -46,7 +46,7 @@ function layout() {
 function camClamp() {
   if (!W) return;
   C3.dist = clamp(C3.dist, C3.fitD * .16, C3.fitD * 1.35); C3.pitch = clamp(C3.pitch, .42, 1.4);
-  C3.tx = clamp(C3.tx, -W.M, W.BW + W.M); C3.ty = clamp(C3.ty, -W.M, W.BH + W.M);
+  C3.tx = clamp(C3.tx, -W.M, W.BW + W.M); C3.ty = clamp(C3.ty, ST() >= 41 ? -470 : -W.M, W.BH + W.M); // 41단계부터는 의자 쪽까지
   $('#zoomReset').style.display = (C3.dist < C3.fitD * .9 || Math.abs(C3.yaw) > .05 || Math.abs(C3.pitch - .98) > .08) ? 'block' : 'none';
 }
 function camApply() {

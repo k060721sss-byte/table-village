@@ -36,6 +36,26 @@ const ASK = { // 건물마다: 왜 필요한가
   wing: T2('성에 방이 모자랍니다. 길 잃은 사람이 벌써 셋이나 삽니다.', 'The castle is short on rooms. Three lost people already live there.'),
   rocket: T2('천장이 뭔지 궁금합니다. 찍고만 오겠습니다.', 'What is the ceiling? We will just touch it and come back.'),
   stairs: T2('영주님을 직접 뵙고 싶습니다. 계단부터 놓겠습니다.', 'We want to meet you in person. We will start with stairs.'),
+  hotel: T2('영주님, 여기가 탁자 위인 거 압니다. 그래서 말인데요, 다 드신 우유갑 있으십니까?', 'We know this is a table, my lord. So… are you done with that milk carton?'),
+  cannery: T2('빈 통조림을 주시면 공장으로 쓰겠습니다. 참치 냄새는 참겠습니다.', 'Give us an empty can and we will make it a factory. We can live with the tuna smell.'),
+  road: T2('비가 오면 신발이 땅에 남습니다. 돌길을 깔고 싶습니다.', 'When it rains, our shoes stay in the mud. We want stone roads.'),
+  shop: T2('길이 생기니 다들 뭘 팔겠다고 합니다. 가게를 내게 해 주십시오.', 'Now that there are roads, everyone wants to sell something. Let us open shops.'),
+  library: T2('영주님 책이 너무 커서 한 장 넘기는 데 넷이 붙습니다. 안에 들어가 읽겠습니다.', 'Your books are so big it takes four of us to turn a page. We would rather read inside one.'),
+  cityhall: T2('세금 걷는 사람이 매번 늦습니다. 알람시계를 하나 주십시오.', 'The tax collector is always late. Could we have an alarm clock?'),
+  power: T2('밤이 너무 캄캄합니다. 리모컨 건전지 두 개만 빌려 주십시오.', 'Nights are too dark. Please lend us two batteries from the remote.'),
+  sunlamp: T2('가게들이 해 지면 문을 닫습니다. 밤에 뜨는 해가 있었으면 합니다.', 'Shops close at sunset. We wish the sun came up at night, too.'),
+  park: T2('건물만 있고 앉을 데가 없습니다. 화분 하나만 놓아 주십시오.', 'All buildings, nowhere to sit. Just one flowerpot, please.'),
+  disco: T2('관람차는 이제 안 어지럽습니다. 더 도는 것이 필요합니다.', 'The Ferris wheel no longer makes us dizzy. We need something that spins more.'),
+  phone: T2('소식을 전하러 집집마다 뛰어다닙니다. 큰 화면이 하나 있었으면 합니다.', 'We run door to door with the news. One big screen would help.'),
+  runway: T2('종이비행기가 늘 지나가기만 합니다. 내릴 자리를 만들어 주고 싶습니다.', 'Paper planes only ever fly by. We want to give them a place to land.'),
+  spa: T2('손님들이 씻을 데를 묻습니다. 커피잔은 아니라고 말해 두었습니다.', 'Visitors ask where to bathe. We told them not in the coffee mug.'),
+  globe: T2('겨울마다 꽃이 집니다. 안에 여름을 넣어 두고 싶습니다.', 'The flowers die every winter. We want to keep summer indoors.'),
+  blocks: T2('이사 오겠다는 사람이 줄을 섰습니다. 위로 쌓는 수밖에 없습니다.', 'People are lining up to move in. The only way is up.'),
+  calc: T2('세금이 손가락 발가락으로 안 세어집니다. 계산기를 주십시오.', 'We have run out of fingers and toes to count taxes. A calculator, please.'),
+  lookout: T2('저 의자에 불이 켜졌습니다! 높은 데서 보고 싶습니다.', 'There are lights on that chair! We want to see from higher up.'),
+  lift: T2('탁자 아래에 뭐가 있는지 아무도 모릅니다. 바구니를 내려 보겠습니다.', 'No one knows what is under the table. We will lower a basket.'),
+  bridge1: T2('의자 사람들이 매일 손을 흔듭니다. 자를 놓고 건너가 보겠습니다.', 'The chair people wave every day. We will lay a ruler and cross.'),
+  bridge2: T2('절반까지 갔더니 저쪽에서도 마중을 나왔습니다. 마저 잇겠습니다.', 'We got halfway, and they came out to meet us. Let us finish it.'),
   mini: T2('저희끼리 만들 게 있습니다. 아직은 비밀입니다.', 'We are making something. It is still a secret.'),
 };
 // 다 지으면 이장이 하는 말: 부탁한 까닭이 풀렸다는 걸 보여 준다
@@ -58,6 +78,9 @@ const ASK2 = { // 나머지 할 일마다
   law: [T2('저희는 시키는 건 잘합니다. 법을 하나 정해 주십시오.', 'We are good at doing as told. Please give us a law.')],
   sun: [T2('해가 저절로 움직이는 줄 아는 사람이 있습니다. 보여 주시지요.', 'Some think the sun moves by itself. Please show them.')],
   clay: [T2('일손이 모자라면… 빚으시면 된다고 들었습니다.', 'If we are short on hands… I heard you can mold some.')],
+  blow: [T2('탁자에 자꾸 뭐가 올라옵니다. 후 불어 주시면 다 날아갈 텐데요.', 'Things keep climbing onto the table. One puff from you would clear them all.')],
+  stamp: [T2('서류가 산더미입니다. 도장 좀 쿵 찍어 주십시오.', 'The paperwork is piling up. Please give it a good stamp.')],
+  trip: [T2('비행기가 이웃 마을에 다녀오는 중입니다. 저희끼리 다녀오니 염려 마십시오.', 'The plane is off to the neighbors. It flies by itself, no need to worry.')],
   party: [T2('다들 일만 했습니다. 하루만 놀게 해 주십시오.', 'All work so far. Please give us one day to play.')],
 };
 const ASKUP = [T2('말씀하신 것을 다 했습니다. 다음으로 넘어가도 되겠습니까?', 'All done as you said. May we move on?'), T2('영주님, 다 됐습니다! 온 마을에 알려 주십시오.', 'My lord, it is done! Please tell the whole village.')];
@@ -80,6 +103,11 @@ const QHOW = {
   lazy: T2('⚡ 게으름뱅이 바로 옆 땅을 누르세요. 맞히지는 말고요.', '⚡ Tap the ground right next to them. Do not hit them.'),
   smash: T2('☄️ 못생긴 바위를 누르세요.', '☄️ Tap the ugly rock.'),
   toss: T2('🎯 잡아서 과녁 쪽으로 휙 던지세요.', '🎯 Grab them and flick toward the target.'),
+  kite: T2('💨 연 든 사람 옆을 눌러 후 불어 주세요.', '💨 Tap next to the one with the kite to blow.'),
+  photo: T2('📸 깃발 자리를 누르면 모여들어요. 다 모이면 찰칵.', '📸 Tap the flag to gather them. Then, click.'),
+  blackout: T2('🔋 건전지 발전소를 톡톡 두드리세요.', '🔋 Tap the battery plant a few times.'),
+  paper: T2('💮 서류 든 사람을 눌러 도장을 쿵 찍으세요.', '💮 Tap the one with the papers to stamp them.'),
+  tourist: T2('🧳 손님을 잡아 호텔 앞 깃발에 내려놓으세요.', '🧳 Carry the visitor to the flag at the hotel.'),
   wolf: T2('🐺 늑대를 잡아 탁자 밖으로 휙 던지세요.', '🐺 Grab the wolf and flick it off the table.'),
 };
 
@@ -126,6 +154,9 @@ function stepOf(s, i) {
   if (t === 'law') return Object.assign(o, W.faith < LAW_COST ? stepFaith('law', LAW_COST) : { ready: true, btn: T2('⚖️ 법 고르기', '⚖️ Choose a law'), run: openLaw });
   if (t === 'sun') return Object.assign(o, stepFaith('sun', TOOL.sun.cost, QHOW.dark));
   if (t === 'clay') return Object.assign(o, stepFaith('human', TOOL.human.cost, T2('🧑 빈 땅을 누르면 한 명이 생겨요', '🧑 Tap empty ground to make one')));
+  if (t === 'blow') return Object.assign(o, stepFaith('blow', TOOL.blow.cost, T2('💨 빈 땅을 눌러 후 불어 보세요', '💨 Tap anywhere to blow')));
+  if (t === 'stamp') return Object.assign(o, stepFaith('stamp', TOOL.stamp.cost, T2('💮 건물이 많은 곳을 누르면 쿵', '💮 Tap where the buildings are')));
+  if (t === 'trip') { const f = W.g.fly; return Object.assign(o, { how: hasBld('runway') ? f ? K2('✈️ {n}에서 돌아오기까지 {t}. 저절로 오가요', '✈️ Back from {n} in {t}. It flies on its own', { n: routeOf(f.to).name, t: dur(f.t1 - nowMs()) }) : T2('✈️ 곧 떠나요', '✈️ Leaving soon') : T2('자 활주로가 다 지어지면 저절로 떠나요', 'It leaves once the runway is done') }); }
   if (t === 'party') return Object.assign(o, stepFaith('party', TOOL.party.cost, T2('🎉 마을을 누르면 잔치가 열려요', '🎉 Tap the village to start the feast')));
   if (t === 'call') { o.ask = T2('두 사람이 눈을 떴다. 당신이 누군지 아직 모른다.', 'Two people woke up. They do not know who you are yet.'); o.solo = true; return Object.assign(o, { ready: true, how: T2('빈 땅을 콕 누르면 달려와요', 'Tap the empty ground and they come running'), at: { x: V.cx + 46, y: V.cy + 22 } }); }
   if (t === 'tax') { const r = allB().filter(ripe)[0]; return Object.assign(o, { ready: !!r, lazy: true, at: (W.g.tot.tapN || 0) < 6 ? r : null, how: s.have > 2 ? T2('건물 위로 동전이 뜨면 쓱 문질러 한꺼번에 걷어요', 'When coins pop up, swipe across to collect them all') : T2('건물 위로 동전이 뜨면 눌러서 걷어요', 'When a coin pops up above a building, tap to collect it') }); }
@@ -177,12 +208,12 @@ const PILLS = {
   popPill: () => K2('👥 {a}명이 살고, 살 자리는 {b}개. 빈자리가 있으면 아기가 태어나요. 사람이 많으면 세금도 늘어요.', '👥 {a} villagers, room for {b}. Babies arrive when there is room. More people, more taxes.', { a: popNow(), b: capacity() }),
   sMood: () => K2('{i} 민심. 높으면 세금이 늘고 낮으면 줄어요. 소원을 들어주면 올라요.', '{i} Mood. High mood means more taxes. Granting wishes raises it.', { i: moodIco(W.g.mood) }),
   sSeason: () => { const S = season(); return K2('{i} 지금은 {n}. {e}. 계절은 하루마다 바뀌어요.', '{i} It is {n}. {e}. Seasons change every day.', { i: S.ico, n: S.name, e: S.eff }); },
-  lvPill: () => ST() >= MAX_ST ? eraName(ST()) : K2('👑 지금 {a}단계. 왼쪽 할 일을 마치면 {b}단계가 돼요. 끝은 35단계 탁자 왕국.', '👑 Stage {a}. Finish the list on the left to reach stage {b}. The last is stage 35, the Table Kingdom.', { a: ST(), b: ST() + 1 }),
+  lvPill: () => ST() >= MAX_ST ? eraName(ST()) : K2('👑 지금 {a}단계. 왼쪽 할 일을 마치면 {b}단계가 돼요. 지금은 {m}단계까지 있어요.', '👑 Stage {a}. Finish the list on the left to reach stage {b}. There are {m} stages so far.', { a: ST(), b: ST() + 1, m: MAX_ST }),
 };
 for (const id in PILLS) $('#' + id).addEventListener('click', () => { if (started) { SFX.tick(); tip(PILLS[id](), 5000); hintT = 0; } });
 function showHelp() {
   const l = [['🪙', T2('세금을 걷는다', 'Collect taxes'), T2('건물 위에 동전이 뜨면 누르거나 문질러요', 'Tap or swipe the coins above buildings')], ['🔨', T2('짓고 올린다', 'Build and improve'), T2('집이 좋아지면 사람도 세금도 늘어요', 'Better houses bring more people and more taxes')],
-    ['✅', T2('할 일을 마친다', 'Finish the list'), T2('왼쪽 할 일을 누르면 왜, 어떻게 하는지 나와요', 'Tap an item on the left to see why and how')], ['👑', T2('다음 단계를 선포한다', 'Proclaim the next stage'), T2('단계마다 새 건물이나 명령이 생겨요. 끝은 35단계 탁자 왕국', 'Each stage brings something new. The last is stage 35, the Table Kingdom')],
+    ['✅', T2('할 일을 마친다', 'Finish the list'), T2('왼쪽 할 일을 누르면 왜, 어떻게 하는지 나와요', 'Tap an item on the left to see why and how')], ['👑', T2('다음 단계를 선포한다', 'Proclaim the next stage'), K2('단계마다 새 건물이나 명령이 생겨요. 지금은 {n}단계까지 있어요', 'Each stage brings something new. There are {n} stages so far', { n: MAX_ST })],
     ['🌙', T2('꺼 두어도 된다', 'Leave whenever'), T2('공사는 계속되고 세금도 조금 쌓여요. 돌아오면 저절로 걷혀요', 'Construction goes on and a few taxes pile up. They collect themselves when you return')]];
   showCard(`<p class="kicker">${T2('어떻게 하는 거예요?', 'How does it work?')}</p><h2 class="ttl">${T2('영주가 하는 일', 'What a lord does')}</h2><ul class="news">${l.map(li).join('')}</ul><button class="btn" data-ok style="margin-top:14px">${T2('알겠다', 'I see')}</button>`);
 }

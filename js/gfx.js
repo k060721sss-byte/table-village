@@ -33,6 +33,7 @@ async function loadModels(req) {
   let NV = 0, NI = 0; for (const k in H) for (const p of H[k]) { NV += p[2]; NI += p[3]; }
   const S = []; let at = 4 + hl; for (let k = 0; k < 13; k++) { S.push(u.subarray(at, at + NV)); at += NV; } for (let k = 0; k < 2; k++) { S.push(u.subarray(at, at + NI)); at += NI; }
   let v = 0, i = 0;
+  const two = !!MD.house6; // 둘째 묶음(도시)이면 표시해 둔다
   for (const name in H) MD[name] = H[name].map(([pn, pivot, nv, ni, cuts]) => {
     const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), K = new Uint8Array(nv * 4), I = new Uint16Array(ni), l = [0, 0, 0], c = [0, 0, 0, 0]; let h = 0;
     for (let k = 0; k < nv; k++, v++) {
@@ -43,6 +44,7 @@ async function loadModels(req) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); geo.setAttribute('acol', new THREE.BufferAttribute(K, 4, true)); geo.setIndex(new THREE.BufferAttribute(I, 1));
     geo.computeBoundingSphere(); geo.userData.keep = true; return { name: pn, pivot, geo, cuts, h };
   });
+  for (const name in H) MD[name].two = two;
 }
 
 /* ───────── 재질 ───────── */
@@ -54,7 +56,7 @@ function gmat(o = {}) {
   const m = new THREE.MeshLambertMaterial({ transparent: !!o.ghost, opacity: o.ghost ? .82 : 1, side: o.cut ? THREE.DoubleSide : THREE.FrontSide });
   m.shadowSide = THREE.FrontSide; // 안 보이는 뒷면은 모형에서 뺐으므로 앞면으로 그림자를 만든다
   const u = m.U = { uTint: { value: new THREE.Color(o.tint === undefined ? 0xffffff : o.tint) }, uGlow: { value: 0 }, uBurn: { value: 0 }, uCut: { value: 1e9 }, uSnow: G_SNOW, uTime: G_TIME };
-  m.defines = {}; if (o.cut) m.defines.G_CUT = 1; if (o.sway) m.defines.G_SWAY = o.sway.toFixed(3); if (o.bare) m.defines.G_BARE = 1;
+  m.defines = { G_SNP: o.thin ? '1.1' : '.5' }; if (o.cut) m.defines.G_CUT = 1; if (o.sway) m.defines.G_SWAY = o.sway.toFixed(3); if (o.bare) m.defines.G_BARE = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = G_VERT + s.vertexShader.replace('#include <color_vertex>', '').replace('#include <begin_vertex>', `
@@ -80,14 +82,15 @@ function gmat(o = {}) {
       vec3 wn = normalize(vWN); diffuseColor.rgb = vCol;
       float bn = 0.; if (uBurn > 0.) { bn = smoothstep(0., .45, uBurn * 1.5 - gN(vWP * .16) * .55 - gN(vWP * .5) * .18); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.018, .012, .01), bn * .93); }
       #ifndef G_BARE
-      if (uSnow > 0.) { float sn = smoothstep(.38, .72, wn.y + (gN(vWP * .55) - .5) * .5) * vMk.w * uSnow; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .91, .97), sn); }
+      if (uSnow > 0.) { float sn = smoothstep(.38, .72, wn.y + (gN(vWP * .55) - .5) * G_SNP + .25 - G_SNP * .5) * vMk.w * uSnow; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .91, .97), sn); }
       #endif
       #ifdef G_CUT
         if (!gl_FrontFacing) diffuseColor.rgb = vec3(.16, .09, .045);
       #endif
       diffuseColor.rgb *= 1. - vMk.y;`)
       .replace('#include <emissivemap_fragment>', `
-      totalEmissiveRadiance += vMk.x * uGlow * vec3(1., .62, .2) * 1.15 + vMk.y * vCol * 1.25;
+      vec3 wc = floor(vWP * vec3(.21, .19, .21)); float wl = fract(sin(dot(wc, vec3(12.99, 78.23, 37.72))) * 43758.5); // 창문마다 켜진 밝기가 다르다
+      totalEmissiveRadiance += vMk.x * uGlow * mix(vec3(1., .62, .2), vec3(1., .78, .5), wl) * (wl < .3 ? .16 : .75 + wl * .5) + vMk.y * vCol * 1.25;
       if (uBurn > 0.) totalEmissiveRadiance += vec3(1., .22, .03) * (1. - uBurn * .5) * (smoothstep(.05, .35, bn) * smoothstep(.9, .45, bn) * (.7 + .5 * gN(vWP * .8 + uTime)) + bn * .45 * smoothstep(.72, .95, gN(vWP * vec3(1.7, .8, 1.7) - vec3(0., uTime * .7, 0.))));`)
       .replace('#include <opaque_fragment>', `
       if (vMk.z > 0.) {
