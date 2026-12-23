@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=3017b3fb">
-<script src="js/config.js?v=3017b3fb"></script>
-<script src="js/lang.js?v=3017b3fb"></script>
-<script src="js/en.js?v=3017b3fb"></script>
+<link rel="stylesheet" href="style.css?v=8c7d851c">
+<script src="js/config.js?v=8c7d851c"></script>
+<script src="js/lang.js?v=8c7d851c"></script>
+<script src="js/en.js?v=8c7d851c"></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -79,7 +79,7 @@
     <p class="lead" data-t>탁자 위에 작은 마을이 생겼다.<br>당신은 그곳을 다스리는 <b>영주</b>다.<br>해도 비도 당신이 정한다.</p>
     <ul class="how"><li data-t>⚖️ 법을 정하고</li><li data-t>☀️ 해를 밀고</li><li data-t>✋ 가끔은 집어 던지고</li></ul>
     <div class="cont hide" id="contInfo"></div>
-    <button class="btn" id="go">세상 시작하기</button>
+    <button class="btn loading" id="go" disabled>불러오는 중…</button>
     <div class="startbtns">
       <button class="btn sub sm hide" id="fresh" data-t>새 마을 만들기</button>
       <a class="btn sub sm hide" id="goHome" href="./" data-t>🏠 내 탁자로</a>
@@ -110,21 +110,35 @@
 
 <script type="module">
 // three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
-const VER = '3017b3fb'; // tools/stamp.js 가 적는다
-const MODELS = fetch(`assets/models.bin?v=${VER}`); MODELS.catch(() => {}); // 블렌더 모형은 코드와 같이 받기 시작한다
+const VER = '8c7d851c'; // tools/stamp.js 가 적는다
 const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'gfx', 'land', 'folk', 'render3d', 'models', 'input', 'save', 'share', 'main'];
-const go = document.querySelector('#go'); go.disabled = true; go.textContent = '…'; // 다 불러오면 main.js가 글자를 적는다
+// 불러오는 동안 시작 버튼에 몇 %인지 보여 준다. 다 불러오면 main.js의 showStart가 글자를 적는다
+const go = document.querySelector('#go'), done = { three: 0, models: 0, files: 0 }; // 각각 0~1
+const prog = (k, v) => {
+  done[k] = v; const n = Math.min(99, Math.floor(done.three * 35 + done.models * 45 + done.files * 20));
+  go.style.setProperty('--p', n + '%'); go.textContent = `${tr('불러오는 중…')} ${n}%`;
+};
+prog('files', 0);
+async function getModels() { // 받은 만큼 %를 올리며 읽는다
+  const r = await fetch(`assets/models.bin?v=${VER}`); if (!r.ok || !r.body) return r;
+  const all = +r.headers.get('content-length') || 1073437, rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); got += value.length; prog('models', Math.min(1, got / all)); }
+  return new Response(new Blob(parts));
+}
+const MODELS = getModels(); MODELS.catch(() => {}); // 블렌더 모형은 코드와 같이 받기 시작한다
 try {
-  window.THREE = await import('./vendor/three.module.min.js');
+  window.THREE = await import('./vendor/three.module.min.js'); prog('three', 1);
   for (const f of FILES) {
     if (f === 'main') await loadModels(MODELS); // 세상을 세우기 전에 모형부터
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=${VER}`; s.onload = ok; s.onerror = () => no(new Error(f)); document.body.appendChild(s); });
+    if (f !== 'main') prog('files', (FILES.indexOf(f) + 1) / FILES.length);
   }
   if (!window.__tv) throw new Error('게임 코드가 섞였거나 깨짐');
-  go.disabled = false;
+  await window.__ready; // 놀러 온 탁자는 서버에서 받아 와야 시작할 수 있다
+  go.disabled = false; go.classList.remove('loading');
 } catch (e) {
   console.error(e);
-  go.disabled = false; go.textContent = (window.tr || String)('불러오기에 실패했어요 · 새로고침'); go.onclick = () => location.reload();
+  go.disabled = false; go.classList.remove('loading'); go.textContent = (window.tr || String)('불러오기에 실패했어요 · 새로고침'); go.onclick = () => location.reload();
 }
 </script>
 </body>

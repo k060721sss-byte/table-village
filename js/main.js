@@ -137,7 +137,7 @@ function langSwitch() {
 }
 i18nDom(); langSwitch();
 init3D();
-(async () => {
+window.__ready = (async () => { // index.html이 이걸 기다렸다가 시작 버튼을 켠다
   const vis = await readVisit();
   if (vis && vis.data) { try { newGame(false, vis.data); enterVisit(vis.info); } catch (e) { console.warn(e); window.VISIT = null; newGame(); toast('탁자를 펼치지 못했어요', 3000); } }
   else newGame();

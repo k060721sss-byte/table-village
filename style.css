@@ -159,6 +159,8 @@ body.visiting #side{margin-top:46px}
 .btn{font-size:20px;border:0;border-radius:16px;padding:14px 24px;background:var(--accent);color:#fff;box-shadow:0 4px 0 #b8341f;cursor:pointer;
   transition:transform .1s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8341f}
+.btn.loading{cursor:progress;color:#5b4a3c;background:linear-gradient(#ffc83d,#ffc83d) 0/var(--p,0%) 100% no-repeat #efe5d3;box-shadow:0 4px 0 #c9b99c;transform:none;font-variant-numeric:tabular-nums}
+.btn.loading::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;vertical-align:-.08em;border:3px solid rgba(91,74,60,.25);border-top-color:#5b4a3c;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .btn.sub{background:#efe5d3;color:var(--ink);box-shadow:0 4px 0 #c9b99c}
 .btn.sm{font-size:15px;padding:10px 14px}
 .fine{color:#a0896c;font-size:13px;margin:14px 0 0;font-family:var(--hand);font-size:16px}
