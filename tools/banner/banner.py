@@ -1,6 +1,6 @@
 """탁자위의 마을 대표이미지 (1500×650). 게임 모형을 그대로 가져와 Blender Cycles 로 찍는다.
   python banner.py <글꼴 폴더> <출력.png> [ko|en] [배율 %] [샘플]
-글꼴 폴더: BagelFatOne.ttf, Jua.ttf (구글 폰트). 좌표는 게임과 같다: x 오른쪽, y 위, z 앞. 블렌더로는 (x, -z, y)"""
+글꼴 폴더: BagelFatOne.ttf (구글 폰트). 좌표는 게임과 같다: x 오른쪽, y 위, z 앞. 블렌더로는 (x, -z, y)"""
 import sys, os, math, random
 import bpy
 from mathutils import Vector, Matrix
@@ -74,7 +74,7 @@ def place(name, x, z, ry=0, k=1.28, y=0, tint=0xffffff, skip=()):
 PV = [Vector(p) * 1.35 for p in ((0, 4.6, 0), (0, 9.8, 0), (-2.2, 8.9, 0), (2.2, 8.9, 0), (-1.2, 4.6, 0), (1.2, 4.6, 0), (0, 12.77, 0))]
 rX = lambda p, a: Vector((p.x, math.cos(a) * p.y - math.sin(a) * p.z, math.sin(a) * p.y + math.cos(a) * p.z)); rY = lambda p, a: Vector((math.cos(a) * p.x + math.sin(a) * p.z, p.y, math.cos(a) * p.z - math.sin(a) * p.x)); rZ = lambda p, a: Vector((math.cos(a) * p.x - math.sin(a) * p.y, math.sin(a) * p.x + math.cos(a) * p.y, p.z))
 FOLK = MODELS['folk']()
-KNEEL = dict(arm=(-2.2, .1, -2.2, .1), leg=(1.42, 1.42), waist=1.12, down=4.6, head=(.1, 0), eye=.16); HELD = dict(arm=(2.75, .75, 2.55, .95), leg=(.75, -.6), waist=0, down=0, head=(-.12, .25), eye=1.35); CHEER = dict(arm=(2.7, .7, 2.7, .7), leg=(.2, -.2), waist=0, down=-2, head=(-.42, 0), eye=1)
+KNEEL = dict(arm=(-2.2, .1, -2.2, .1), leg=(1.42, 1.42), waist=1.12, down=4.6, head=(.1, 0), eye=.16); HELD = dict(arm=(2.75, .75, .35, .75), leg=(.75, -.6), waist=0, down=0, head=(-.12, .25), eye=1.35); CHEER = dict(arm=(2.7, .7, 2.7, .7), leg=(.2, -.2), waist=0, down=-2, head=(-.42, 0), eye=1)
 STAND = dict(arm=(.05, .12, -.05, .12), leg=(0, 0), waist=0, down=0, head=(-.5, 0), eye=1.1); POINT = dict(arm=(.1, .12, 2.5, .35), leg=(0, 0), waist=-.08, down=0, head=(-.55, 0), eye=1.25)
 
 
@@ -145,7 +145,7 @@ for i, (x, z, ps) in enumerate(crowd):
     man(x, .4, z, yaw, 1.28, ps, TU[i % 8], SK[i % 5], HR[i * 2 % 5], hs + [[F.LONG], [F.BUN], [F.CURL], [], [F.BEARD]][i % 5])
 
 # ── 영주님 손 ──
-def skin_blob(name, chains, balls, m, vox=1.1, it=10):
+def skin_blob(name, chains, balls, m, vox=1.1, it=26):
     import bmesh; bm = bmesh.new()
     def ball(p, r, k=(1, 1, 1), rt=None):
         T = Matrix.Translation(B(p)) @ (rt or Matrix()) @ Matrix.Diagonal((r * k[0], r * k[1], r * k[2], 1)); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1, matrix=T)
@@ -161,17 +161,18 @@ SKIN = mat('skin', 0xf2b98e, .48, sss=.18, bump=.04, bscale=.5)
 P0 = Vector((72, 76, 34))  # 집는 자리
 h = lambda x, y, z, r: (P0.x + x, P0.y + y, P0.z + z, r)
 hand = skin_blob('hand', [
-    [h(56, 42, -8, 10.5), h(27, 45, -2, 9.6), h(7, 27, 2, 8.4), h(1.5, 8, -3, 7)],            # 검지
-    [h(66, 8, 12, 12), h(44, 1, 14, 10.6), h(24, 1, 8, 9.2), h(9, 4, 0, 7.4)],               # 엄지
+    [h(56, 42, -8, 10.5), h(27, 45, -2, 9.6), h(7, 27, 2, 8.4), h(1.5, 8, -3, 7.5)],            # 검지
+    [h(64, 13, 1, 10.5), h(52, 6.5, 7, 8.8), h(45, 2.5, 9.5, 8.2), h(36, -2, 10.5, 8.8), h(26, -1.3, 8.5, 8.2), h(12, 4.5, 3, 6.8)],  # 엄지: 손 아래 모서리에서 나와 관절에서 꺾인다
+    *[[h(60 + 3 * math.sin(t / 8 * math.pi), 41.5 - 26 * t / 8, -8.5 + 5 * t / 8, 10.6), h(74, 41 - 24 * t / 8, -9 + 3.5 * t / 8, 12.4), h(92, 40 - 20 * t / 8, -10 + 1 * t / 8, 13.6), h(118, 42 - 15 * t / 8, -14, 14)] for t in range(9)],  # 손등: 울퉁불퉁하지 않게 한 덩어리로
     [h(58, 40, -22, 10.5), h(33, 40, -21, 9.8), h(21, 21, -19, 8.6), h(29, 8, -16, 7.6)],     # 중지
     [h(63, 35, -36, 10), h(42, 31, -36, 9.2), h(33, 14, -33, 8.2), h(41, 3, -29, 7.4)],       # 약지
     [h(70, 27, -48, 9), h(53, 22, -48, 8), h(46, 9, -44, 7.2), h(53, 0, -40, 6.6)],           # 새끼
-    [h(60, 38, -12, 13), h(92, 34, -14, 15), h(130, 44, -16, 16)], [h(68, 14, 6, 13), h(92, 26, -8, 15)], [h(66, 30, -34, 13), h(94, 30, -20, 15)], [h(66, 16, -26, 12), h(92, 26, -16, 15)]], [], SKIN)
+    [h(60, 38, -12, 13), h(92, 34, -14, 15), h(130, 44, -16, 16)], [h(66, 30, -34, 13), h(94, 30, -20, 15)], [h(66, 16, -26, 12), h(92, 26, -16, 15)]], [], SKIN)
 NAIL = mat('nail', 0xffd9c4, .22)
 def nail(p, nrm, along, w, l):
     n = B(nrm).normalized(); u = B(along).normalized(); u = (u - n * u.dot(n)).normalized(); s = u.cross(n); T = Matrix((s, u, n)).transposed().to_4x4()
     import bmesh; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1, matrix=Matrix.Translation(B(P0 + Vector(p))) @ T @ Matrix.Diagonal((w, l, 1.6, 1))); me = bpy.data.meshes.new('nail'); bm.to_mesh(me); bm.free(); me.materials.append(NAIL); me.shade_smooth(); S.collection.objects.link(bpy.data.objects.new('nail', me))
-nail((-3.4, 14, 2.4), (-.8, .15, .6), (.25, 1, 0), 4.6, 6.2); nail((15.5, 6.2, 9.6), (-.1, .6, .8), (-1, .1, -.4), 4.8, 6.4)
+nail((-3.4, 14, 2.4), (-.8, .15, .6), (.25, 1, 0), 4.6, 6.2); nail((18.6, .6, 13.2), (-.3, -.1, .95), (-1, .42, -.35), 4.7, 6.4)
 # 소매: 빨간 벨벳, 금띠, 흰 털
 def ringed(prof, c0, d, m, n=48, wob=0, ang=60):
     d = Vector(d).normalized(); a = d.cross(Vector((0, 0, 1))).normalized(); b = a.cross(d); V, Fc = [], []; c0 = P0 + Vector(c0)
@@ -218,10 +219,9 @@ def row(chars, font, size, x0, x1, y, z, depth, fm=FACE, wob=0):  # 글자를 �
         o, (a, b, lo, hi) = O[k], W[k]; o.location.x = x - a; o.location.z = y - lo; o.rotation_euler[2] = (.05, -.04)[k % 2]; x += b - a + gap; top = max(top, y - lo + hi); k += 1
     return top
 if LANG == 'ko':
-    t = row('마을', 'BagelFatOne.ttf', 88, -148, -20, 0, 34, 9); row('탁자위의', 'BagelFatOne.ttf', 53, -166, -8, t - 1, 33, 8); COPY, CS = '영주님 손은 좀 크다', 21
+    t = row('마을', 'BagelFatOne.ttf', 88, -148, -20, 0, 34, 9); row('탁자위의', 'BagelFatOne.ttf', 53, -166, -8, t - 1, 33, 8)
 else:
-    t = row('Table', 'BagelFatOne.ttf', 66, -158, -16, 0, 34, 8); t = row('on the', 'BagelFatOne.ttf', 36, -140, -34, t - 1, 33, 7); row('A Village', 'BagelFatOne.ttf', 48, -162, -12, t - 1, 32, 7); COPY, CS = 'The Lord has big hands', 17.5
-text(COPY, 'Jua.ttf', CS, -80, -21.5, EDGE + .4, 1, .3, mat('ink', 0xffe9a8, .4, emit=.5), GOLD)
+    t = row('Table', 'BagelFatOne.ttf', 66, -158, -16, 0, 34, 8); t = row('on the', 'BagelFatOne.ttf', 36, -140, -34, t - 1, 33, 7); row('A Village', 'BagelFatOne.ttf', 48, -162, -12, t - 1, 32, 7)
 man(-4, .4, 66, 1.2, 1.28, KNEEL, 0x8a55c8, 0xffe0c4, 0x8a5428, [F.SMILE, F.LONG])
 
 # ── 방, 빛, 카메라 ──
@@ -233,6 +233,7 @@ w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes
 def light(p, to, size, e, c):
     l = bpy.data.lights.new('l', 'AREA'); l.size = size; l.energy = e; l.color = c; o = bpy.data.objects.new('l', l); S.collection.objects.link(o); o.location = B(p); o.rotation_euler = (B(to) - B(p)).to_track_quat('-Z', 'Y').to_euler()
 light((-210, 330, 260), (20, 20, 0), 90, 5.2e6, (1, .86, .66)); light((330, 190, -260), (60, 50, 0), 140, 3e6, (1, .62, .36)); light((40, 120, 420), (20, 40, 0), 260, 6e5, (.8, .9, 1))
-cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co; cp, ct = B((22, 128, 560)), B((22, 39.5, 10)); co.location = cp; co.rotation_euler = (ct - cp).to_track_quat('-Z', 'Y').to_euler(); cam.lens = 46; cam.clip_end = 5000; cam.dof.use_dof = True; cam.dof.focus_distance = (cp - B((20, 60, 40))).length; cam.dof.aperture_fstop = .055
+cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co; cp, ct = B((22, 128, 560)), B((22, 48, 10)); co.location = cp; co.rotation_euler = (ct - cp).to_track_quat('-Z', 'Y').to_euler(); cam.lens = 47.5; cam.clip_end = 5000; cam.dof.use_dof = True; cam.dof.focus_distance = (cp - B((20, 60, 40))).length; cam.dof.aperture_fstop = .055
 S.render.engine = 'CYCLES'; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.max_bounces = 6; S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1500, 650, PCT; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Punchy'; S.view_settings.exposure = .4
+if os.environ.get('CROP'): S.render.use_border = S.render.use_crop_to_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = map(float, os.environ['CROP'].split(','))  # 일부만 크게 보기
 S.render.filepath = OUT; S.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True)
