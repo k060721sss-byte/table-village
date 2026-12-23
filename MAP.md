@@ -18,10 +18,16 @@ MAX_ST:6 · ERAS:7 · CALLS:10 · eraIdx:12 · eraName:13 · Q:18 · TM:19 · PR
 RW:4 · CUT:5 · CUT_MAX:5 · nowMs:6 · dayKey:7 · newG:8 · ST:12 · allB:13 · ofKind:14 · hasBld:15 · shrineB:16 · lvOf:17 · popNow:18 · hcap:19 · capacity:20 · relicN:21 · setDone:22 · season:23 · seasonNext:24 · fmt:27 · dur:34 · incMul:41 · calcMul:42 · relicPow:49 · incOf:50 · totalInc:58 · incNow:59 · I:60 · awayCap:61 · bubSec:62 · ripe:63 · combo:65 · comboT:65 · collect:66 · sweepAll:85 · earn:89 · reward:93 · mood:94 · buff:95 · count:96 · GTXT:99 · GICO:109 · goalState:110 · goals:120 · canUp:121 · newsOf:122 · stageUp:133 · curSite:145 · prog:146 · buildMs:147 · speed:148 · startProject:153 · finishProject:157 · econT:165 · hudCoin:165 · autoT:165 · updEcon:166 · takeGift:182 · gainRelic:189 · newDay:199 · applySeason:203 · catchUp:205
 
 ## js/events.js
-FUR:4 · EV:5 · evXY:84 · evT:85 · lastEv:85 · updEvent:86 · startEvent:99 · evPay:105 · endEvent:113 · tapEvent:120
+FUR:4 · EV:5 · evXY:81 · evT:82 · lastEv:82 · updEvent:83 · startEvent:96 · evPay:102 · endEvent:110 · tapEvent:117
+
+## js/gfx.js
+MD:5 · G_TIME:6 · G_SNOW:6 · gunzip:10 · inflate:14 · loadModels:30 · G_VERT:50 · G_FRAG:51 · gmat:53 · G_ALL:105 · gshare:106 · gmodel:110 · gcut:119 · gband:121 · ginst:128
 
 ## js/input.js
 ptrs:5 · isGesture:6 · groundAt:7 · pickS:12 · holdPos:23 · pickCoin:28 · pickB:34 · beginAct:42 · moveAct:72 · endAct:95 · keepUnder:116 · zoomAt:117 · panBy:118 · keys:119 · KEYDIR:120 · camKeys:121 · beginGesture:128 · moveGesture:134 · up:165 · camHome:189
+
+## js/land.js
+detTex:5 · woodT:5 · detailTex:7 · dataTex:19 · woodTex:20 · woodMat:35 · terTA:51 · terTB:51 · terU:51 · terMat:52 · DECO_CAP:97 · hsh:98 · initDeco:99 · updDeco:100
 
 ## js/life.js
 ignite:5 · fireTick:11 · moveTo:47 · randGround:59 · dangerFor:66 · fleeFrom:76 · airPhysics:84 · land:91 · updFalling:125 · DEATH:135 · kill:144 · releaseTask:163 · setTask:164 · freeRes:165 · nearest:166 · chooseTask:167 · deliver:188 · runTask:189 · updatePerson:294 · updateAnimal:365 · updWorldObjs:427 · homeT:485 · birthT:485 · travelT:485 · housing:486 · addBaby:491 · births:495 · growTable:501 · travelers:509
@@ -30,7 +36,7 @@ ignite:5 · fireTick:11 · moveTo:47 · randGround:59 · dangerFor:66 · fleeFro
 startGame:5 · godTitle:31 · interview:51 · newGame:70 · askNew:79 · showStart:83 · last:101 · camTween:101 · stepCam:102 · frame:109 · i18nDom:123 · langSwitch:130
 
 ## js/models.js
-gable:5 · makeHouse:6 · siteParts:64 · shrineInto:71 · makeBld:86 · wingInto:294 · flagsInto:300 · RM:306 · relicSlot:333 · buildRelics:334 · makeTrain:341 · bake:354 · freeG:372 · syncB:374 · animB:380 · ghostOf:398
+NOFLAG:5 · LOWK:6 · roofTint:8 · makeHouse:9 · raise:11 · makeBld:17 · beamT:35 · shrineInto:37 · relicSlot:48 · buildRelics:49 · makeTrain:56 · freeG:67 · syncB:69 · animB:82 · ghostOf:100
 
 ## js/powers.js
 grab:5 · plantSeed:15 · doPower:26 · bless:52 · forTiles:71 · lightning:78 · meteorImpact:113 · mugHit:157 · updMeteors:164 · updCloud:181 · PARTY_CD:213 · party:214 · fireAcc:224 · birdT:224 · breedT:224 · spreadT:224 · sampleT:224 · musT:224 · musI:224 · update:225 · seasonFx:290
@@ -39,7 +45,7 @@ grab:5 · plantSeed:15 · doPower:26 · bless:52 · forTiles:71 · lightning:78 
 NOTHIEF:4 · qPick:5 · farSpot:6 · QT:9 · JUDGE:60 · questT:66 · updQuests:67 · lastQ:84 · spawnQuest:85 · qPos:96 · clearQ:97 · dropQuest:104 · failQuest:105 · finishQuest:110 · qPerson:123 · qGrab:139 · qLand:150 · qTool:174 · tapQuest:185 · focusQuest:201 · camTo:206 · cardT:209 · updCards:210 · askCard:218 · answerCard:221
 
 ## js/render3d.js
-terTex:5 · fireC:5 · fireX:5 · fireTex:5 · waterC:5 · waterX:5 · waterTex:5 · terMesh:5 · terGeo:5 · dmy:6 · col:6 · col2:6 · WHITE:7 · canvasTex:8 · woodTex:12 · blobTex:23 · lam:26 · mesh:27 · mkI:28 · setI:34 · doneI:39 · build3D:41 · updateHeights:152 · updWaterMask:159 · onTerrainRedraw:164 · updFireMap:165 · SPR_W:174 · SPR_H:174 · SPR_FOOT:174 · SPR_PX:174 · SPR_CAP:174 · SPRITE:175 · sprCache:176 · sprKey:177 · sprTex:190 · makeSprite:205 · colCache:216 · rgba:217 · shTick:225 · render3D:226 · fxTick:450 · pin:462 · drawMarks:470 · drawUI:490
+fireC:5 · fireX:5 · fireTex:5 · terMesh:5 · terGeo:5 · dmy:6 · col:6 · col2:6 · WHITE:7 · canvasTex:8 · blobTex:12 · lam:15 · mesh:16 · mkI:17 · setI:23 · doneI:28 · build3D:30 · updateHeights:121 · onTerrainRedraw:128 · updFireMap:129 · SPR_W:138 · SPR_H:138 · SPR_FOOT:138 · SPR_PX:138 · SPR_CAP:138 · SPRITE:139 · sprCache:140 · sprKey:141 · sprTex:154 · makeSprite:169 · colCache:178 · rgba:179 · shTick:187 · render3D:188 · fxTick:413 · pin:425 · drawMarks:433 · drawUI:453
 
 ## js/rule.js
 free:5 · bow:7 · pillar:12 · summon:15 · arrive:28 · hasLaw:35 · lawSlots:36 · LAW_COST:37 · openLaw:38 · proclaim:45 · decree:55 · lawT:60 · updRule:61 · pushSun:77 · sunAuto:81 · sunDone:82 · handPos:85 · handTex:90 · drawSunArc:98
@@ -57,4 +63,4 @@ rr:5 · circ:6 · shadow:7 · drawPerson:9 · drawAnimal:72
 logEl:5 · dayStr:6 · log:7 · toastT:17 · toast:18 · tipT:19 · tip:20 · discover:21 · openTools:31 · buildTools:32 · selectTool:43 · shake:51 · spend:52 · hudT:62 · setTxt:63 · setHtml:64 · moodIco:65 · updateHud:66 · updGoals:87 · goalTap:97 · updQuestUI:113 · updCardUI:121 · sheet:127 · hold:127 · openSheet:128 · closeSheet:131 · price:132 · goalKinds:133 · buildRow:134 · openBuild:144 · openInfo:152 · openRelics:166 · openMenu:172 · tryUpgrade:181 · cardQ:199 · showCard:200 · nextCard:201 · closeCard:205 · li:207 · showStage:208 · relT:216 · showRelic:217 · showBack:221 · ending:238 · hintAt:259 · hintT:259 · hintTick:260 · floats:280 · flies:280 · floatTxt:281 · flyCoin:282 · drawFx:283 · phase:301 · darkness:302 · isNight:309 · maxFaith:310 · part:313 · updParts:317 · burst:326 · say:329
 
 ## js/world.js
-NZ:6 · noiseFor:7 · genTile:8 · finishTiles:15 · newArrays:25 · TILE_ARRAYS:29 · baseWorld:30 · genWorld:42 · populate:74 · finishWorld:105 · expandBoard:118 · idx:139 · tileAt:140 · onBoard:141 · onTable:142 · groundOk:143 · newTree:144 · newRock:148 · newAnimal:149 · uniqueName:153 · newPerson:161 · lowC:168 · lowX:168 · terC:168 · terX:168 · grainPat:168 · TQ:169 · initTerrainCanvas:170 · C:179 · TINT:182 · seasonTint:184 · mix:185 · tileRGB:186 · renderTerrain:199
+NZ:6 · noiseFor:7 · genTile:8 · finishTiles:15 · newArrays:25 · TILE_ARRAYS:29 · baseWorld:30 · genWorld:42 · populate:74 · finishWorld:105 · expandBoard:115 · idx:136 · tileAt:137 · onBoard:138 · onTable:139 · groundOk:140 · newTree:141 · newRock:145 · newAnimal:146 · uniqueName:150 · newPerson:158 · terA:166 · terB:166 · terWear:166 · initTerrainCanvas:167 · C:168 · TINT:171 · seasonTint:173 · mix:174 · tileRGB:175 · renderTerrain:186

@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=a68e09c1">
-<script src="js/config.js?v=a68e09c1"></script>
-<script src="js/lang.js?v=a68e09c1"></script>
-<script src="js/en.js?v=a68e09c1"></script>
+<link rel="stylesheet" href="style.css?v=f62d2c3d">
+<script src="js/config.js?v=f62d2c3d"></script>
+<script src="js/lang.js?v=f62d2c3d"></script>
+<script src="js/en.js?v=f62d2c3d"></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -110,12 +110,16 @@
 
 <script type="module">
 // three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
-const VER = 'a68e09c1'; // tools/stamp.js 가 적는다
-const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'sprites', 'render3d', 'models', 'input', 'save', 'share', 'main'];
+const VER = 'f62d2c3d'; // tools/stamp.js 가 적는다
+const MODELS = fetch(`assets/models.bin?v=${VER}`); MODELS.catch(() => {}); // 블렌더 모형은 코드와 같이 받기 시작한다
+const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'sprites', 'gfx', 'land', 'render3d', 'models', 'input', 'save', 'share', 'main'];
 const go = document.querySelector('#go'); go.disabled = true; go.textContent = '…'; // 다 불러오면 main.js가 글자를 적는다
 try {
   window.THREE = await import('./vendor/three.module.min.js');
-  for (const f of FILES) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=${VER}`; s.onload = ok; s.onerror = () => no(new Error(f)); document.body.appendChild(s); });
+  for (const f of FILES) {
+    if (f === 'main') await loadModels(MODELS); // 세상을 세우기 전에 모형부터
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js?v=${VER}`; s.onload = ok; s.onerror = () => no(new Error(f)); document.body.appendChild(s); });
+  }
   if (!window.__tv) throw new Error('게임 코드가 섞였거나 깨짐');
   go.disabled = false;
 } catch (e) {

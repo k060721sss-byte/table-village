@@ -85,7 +85,7 @@ function computeHeights() {
 }
 function baseY(e) {
   if (e.falling) return -BOARD_T - 260 * e.fallT * e.fallT;
-  if (e.swim && !e.air && !e.held) return WATER_Y - .6;
+  if (e.swim && !e.air && !e.held) return WATER_Y + .3;
   return groundH(e.x, e.y) + e.z;
 }
 const headH = e => (e.kind === 'p' ? (e.age < 1 ? 15 : 20) : 13) * SPR_SCALE;

@@ -1,4 +1,4 @@
-# 탁자위의 마을 — 작업 현황 (2026-12-22 기준)
+# 탁자위의 마을 — 작업 현황 (2026-12-23 기준)
 
 새 세션은 이 파일부터 읽고 이어서 작업한다.
 
@@ -75,6 +75,8 @@
 | `style.css` | 스타일 |
 | `vendor/three.module.min.js` | three.js r160 (CDN 대신 저장소에 넣음, 라이선스 `vendor/three.LICENSE`) |
 | `js/*.js` | 코드 (아래) |
+| `assets/models.bin` | Blender로 만든 모형 전부 (gzip 1MB, 손으로 고치지 않음) |
+| `tools/blender/` | 모형을 만드는 Blender 파이썬: `models.py`(모형), `kit.py`(도구), `export.py`(내보내기) |
 | `tools/sim.js`, `tools/bot.js` | 속도 재기 (위 '속도') |
 | `MAP.md`, `tools/map.js` | 함수 지도 (`이름:줄`). `stamp.js`가 자동으로 다시 만듦 |
 | `supabase/schema.sql` | 탁자 공유 서버(Supabase) 테이블·함수. 사용자가 SQL 편집기에서 한 번 실행해야 함 |
@@ -99,8 +101,10 @@
 | `powers.js` | 명령, 잔치, 매 프레임 `update(dt)` |
 | `rule.js` | 다스리기: 부르기·법·해 밀기·선포·손 그림자 |
 | `sprites.js` | 2D 인물·동물 그림 |
+| `gfx.js` | Blender 모형 읽기 `loadModels`, 모형 재질 `gmat`(지붕 색·창문 불빛·눈·그을음·공사 자르기), 여러 개 한 번에 그리기 `ginst` |
+| `land.js` | 땅·물 셰이더 `terMat`, 나무 널판 `woodMat`, 풀·꽃·갈대·연잎 `updDeco` |
 | `render3d.js` | 3D 장면 만들기·매 프레임 맞추기, 화면 위 표시(동전·소원·공사) |
-| `models.js` | 건물·잡동사니·기차 모형, 조각 합치기 `bake()`(그리는 횟수 줄이기), 자리 미리보기 |
+| `models.js` | 건물·잡동사니·기차를 세우고 움직이기, 공사 모습(잘린 모형 + 비계), 자리 미리보기 |
 | `input.js` | 마우스·터치·키보드 |
 | `save.js` | 저장 v2 (`localStorage.tv_save_v1`, 15초마다). **옛 저장(v1)은 `fromV1()`, 30단계짜리(v2, `g.ver` 없음)는 `toV3()`로 옮겨 옴** |
 | `share.js` | 링크·구경하기·놀러 가기·좋아요 |
@@ -119,6 +123,16 @@
 - 화면 HTML은 `data-t`(안쪽 글자), `data-ta`(title·aria-label·placeholder)를 붙이면 번역됨.
 - 시작 화면 아래 `한국어 | English` 버튼. 바꾸면 저장 후 새로고침.
 - `tr`/`K`로 넣은 문구는 `en.js`에도 넣을 것. 빠지면 영어 화면에 한국어가 나온다.
+
+## 모형 (Blender, 2026-12-23)
+- 사용자 요청: Blender로 더 예쁘게, 단 무거워지지 않게. 완료 기준은 "어색한 부분 없이 디테일이 살아났는가".
+- 고치는 법: `python3 -m venv bl && bl/bin/pip install bpy` → `tools/blender/models.py` 수정 → `bl/bin/python tools/blender/export.py`(약 20초) → `node tools/stamp.js`.
+- 그림 파일 없이 꼭짓점 색에 음영(AO)까지 구워 넣는다. 꼭짓점마다 표시(`TINT` 지붕·잎 색, `WIN` 창문, `GLOW` 불, `METAL`, `CLOTH`, `NOSNOW`)를 붙이고 `gmat`가 읽는다.
+- 카메라가 돌지 않으므로 뒤쪽 면은 내보낼 때 버린다 (`m.cull`). **화면 회전을 넣으려면 `cull`을 끄고 다시 내보내야 한다.**
+- 건물 하나 = 그리기 한 번. 나무·밭·바위·풀은 `ginst`로 한꺼번에. 멀리서는 가벼운 나무(`tree1_lo`)를 쓴다.
+- 그리는 순서(`renderOrder`): 물체 → 땅 → 탁자 → 바닥. 가려지는 픽셀을 건너뛰어 절반으로 빨라졌으니 바꾸지 말 것.
+- 35단계 비교 (소프트웨어 렌더): 그리기 409 → 약 140번, 코드 시간 1.4 → 0.6ms, 화면 한 장 353 → 380ms(거의 같음), 삼각형 15만 → 28~34만, 처음 받는 양 +1MB(`models.bin`, 한 번 받으면 저장됨).
+- 사람·동물은 예전처럼 2D.
 
 ## 공유 서버 (켜져 있음, 2026-12-21)
 - Supabase 프로젝트 `ggmfpxghefqoidxmfshr`. `js/config.js`에 URL과 publishable key(공개해도 되는 키). 사용자가 `supabase/schema.sql`을 실행함.

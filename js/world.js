@@ -31,7 +31,7 @@ function baseWorld(GW, GH) {
   const n = GW * GH;
   return Object.assign({
     GW, GH, n, BW: GW * TS, BH: GH * TS, M: 64, seed: 0, ox: 0, oy: 0,
-    trees: [], bushes: [], houses: [], fields: [], blds: [], people: [], animals: [], rocks: [], parts: [], bolts: [], meteors: [], graves: [], tufts: [],
+    trees: [], bushes: [], houses: [], fields: [], blds: [], people: [], animals: [], rocks: [], parts: [], bolts: [], meteors: [], graves: [],
     cloud: { x: 0, y: 0, tx: 0, ty: 0, on: false, a: 0 }, shadows: [],
     time: DAY * .07, clock: 0, fireCount: 0, dirty: true, redrawT: 0, flash: 0, shake: 0,
     chron: [], popHist: [], g: newG(), quests: [], ev: null, dance: 0, faith: 80, lastAct: 0, idleWarned: false, dayNum: 1, lakeTiles: 0, level: 0, sessions: 1, total: 0, created: Date.now(),
@@ -101,12 +101,9 @@ function populate(inNew, nBush) {
     w.animals.push(newAnimal('sheep', x, y)); c++;
   }
 }
-// 저장된 것을 불러온 뒤에도 부르는 마무리 (잔디결, 구름 그림자, 탁자 소품, 지형 캔버스)
+// 저장된 것을 불러온 뒤에도 부르는 마무리 (구름 그림자, 탁자 소품, 지형 그림)
 function finishWorld() {
-  const w = W, { GW, n } = w, portrait = w.GH > w.GW;
-  w.tufts = [];
-  for (let i = 0; i < n; i++) if (w.type[i] === 0 || w.type[i] === 4) for (let k = 0; k < 3; k++)
-    w.tufts.push([i, ((i % GW) + R()) * TS, (((i / GW) | 0) + R()) * TS, rand(-1.5, 1.5)]);
+  const w = W, portrait = w.GH > w.GW;
   w.shadows = [];
   for (let k = 0; k < 3; k++) w.shadows.push({ x: rand(-200, w.BW), y: rand(0, w.BH), r: rand(60, 110), v: rand(5, 9) });
   w.mug = { x: w.BW + 32, y: portrait ? -26 : 30, r: 22 };
@@ -165,19 +162,11 @@ function newPerson(x, y, child) {
 }
 
 /* ───────── 지형 그리기 ───────── */
-let lowC, lowX, terC, terX, grainPat;
-let TQ = 2;
-function initTerrainCanvas() {
-  lowC = document.createElement('canvas'); lowC.width = W.GW; lowC.height = W.GH; lowX = lowC.getContext('2d');
-  TQ = Math.min(2, 2048 / Math.max(W.BW, W.BH));
-  terC = document.createElement('canvas'); terC.width = Math.round(W.BW * TQ); terC.height = Math.round(W.BH * TQ); terX = terC.getContext('2d');
-  const g = document.createElement('canvas'); g.width = g.height = 96; const gx = g.getContext('2d');
-  for (let k = 0; k < 900; k++) { gx.fillStyle = R() < .5 ? `rgba(0,0,0,${rand(.03, .09)})` : `rgba(255,255,230,${rand(.03, .08)})`; gx.fillRect(R() * 96, R() * 96, rand(.6, 2), rand(.6, 2)); }
-  grainPat = terX.createPattern(g, 'repeat');
-  W.dirty = true;
-}
+// 타일마다 두 장의 작은 그림에 값을 적으면, render3d.js 의 땅 재질이 부드러운 물가·풀결·길로 그린다
+let terA, terB, terWear; // A: 색(rgb), B: 물가 높이 · 웅덩이 · 풀 · 길
+function initTerrainCanvas() { terA = new Uint8Array(W.n * 4); terB = new Uint8Array(W.n * 4); terWear = new Float32Array(W.n); W.dirty = true; }
 const C = { dry: [206, 188, 100], lush: [92, 160, 70], sand: [228, 210, 152], dirt: [152, 118, 80], burnt: [58, 50, 46], hill: [140, 148, 104],
-  wD: [44, 116, 168], wS: [98, 178, 208], fire: [255, 118, 40], road: [184, 150, 104], road2: [170, 162, 148] };
+  fire: [255, 118, 40], road: [184, 150, 104], road2: [170, 162, 148] };
 // 계절 색: g 땅, a 세기, leaf 나뭇잎 네 단계 (없으면 여름 초록)
 const TINT = { spring: { g: [150, 196, 96], a: .28, leaf: [0xd98aa8, 0xe8a2bc, 0xf2b9cd, 0xf9d3df] }, summer: null,
   autumn: { g: [204, 160, 74], a: .42, leaf: [0xa8482a, 0xc8642c, 0xdc8a34, 0xe8ae48] }, winter: { g: [238, 243, 248], a: .8, leaf: [0x8fa39c, 0xb4c4c2, 0xd6e0e2, 0xf4f8fa] } };
@@ -185,39 +174,28 @@ let seasonTint = null;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 function tileRGB(i) {
   const t = W.type[i]; let c;
-  if (t === 2) { c = mix(C.wS, C.wD, clamp((W.wT - W.hgt[i]) * 9 + .25, 0, 1)); return c; }
-  if (t === 1) c = C.sand;
+  if (t === 1 || t === 2) c = C.sand; // 물 밑과 물가는 모래
   else if (t === 3) c = mix(C.dirt, [112, 86, 60], W.crater[i] * .6);
   else { c = mix(C.dry, C.lush, clamp((W.moist[i] - .15) / .55, 0, 1)); if (t === 4) c = mix(c, C.hill, .55); if (seasonTint) c = mix(c, seasonTint.g, seasonTint.a * (.8 + W.vr[i] * .25)); }
   const v = 1 + W.vr[i] * .05; c = [c[0] * v, c[1] * v, c[2] * v];
-  if (W.wear[i] > .25 && t !== 3) c = mix(c, W.level >= 16 ? C.road2 : C.road, clamp((W.wear[i] - .25) * 1.6, 0, .85));
-  if (W.cw[i] > 0) c = mix(c, C.wS, clamp(W.cw[i], 0, 1) * .75);
+  if (terWear[i] > .25 && t !== 3 && t !== 2) c = mix(c, W.level >= 16 ? C.road2 : C.road, clamp((terWear[i] - .25) * 1.6, 0, .85));
   if (W.burnt[i] > 0) c = mix(c, C.burnt, clamp(W.burnt[i] * 1.25, 0, 1) * .92);
   if (W.fire[i] > 0) c = mix(c, C.fire, W.fire[i] * .6);
   return c;
 }
 function renderTerrain() {
-  const { GW, GH, n } = W, id = lowX.createImageData(GW, GH), d = id.data;
-  for (let i = 0; i < n; i++) { const c = tileRGB(i); d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
-  lowX.putImageData(id, 0, 0);
-  terX.setTransform(1, 0, 0, 1, 0, 0);
-  terX.imageSmoothingEnabled = true; terX.imageSmoothingQuality = 'high';
-  terX.drawImage(lowC, 0, 0, GW, GH, 0, 0, terC.width, terC.height);
-  terX.setTransform(TQ, 0, 0, TQ, 0, 0);
-  // 잔디결
-  terX.beginPath();
-  for (const [i, x, y, s] of W.tufts) {
-    if (W.type[i] === 3 || W.type[i] === 2 || W.burnt[i] > .4 || W.wear[i] > .5) continue;
-    terX.moveTo(x, y); terX.lineTo(x + s, y - 3);
-    terX.moveTo(x + 1.5, y); terX.lineTo(x + 1.5 + s * .5, y - 2.4);
+  const { GW, GH, n } = W; terWear.set(W.wear);
+  // 건물 둘레는 사람이 드나들어 흙이 드러난다
+  for (const b of allB()) {
+    const r = bR(b.kind) * (b.kind === 'field' ? .9 : 1.08), x0 = Math.max(0, Math.floor((b.x - r) / TS)), x1 = Math.min(GW - 1, Math.floor((b.x + r) / TS)), y0 = Math.max(0, Math.floor((b.y - r) / TS)), y1 = Math.min(GH - 1, Math.floor((b.y + r) / TS));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * GW + x, q = clamp((r + 5 - hyp((x + .5) * TS - b.x, ((y + .5) * TS - b.y) * 1.2)) / 14, 0, 1) * .66; if (q > terWear[i]) terWear[i] = q; }
   }
-  terX.strokeStyle = 'rgba(30,60,20,.2)'; terX.lineWidth = .7; terX.stroke();
-  // 재
-  terX.fillStyle = 'rgba(20,18,16,.35)';
-  for (let i = 0; i < n; i++) if (W.burnt[i] > .3) { const x = (i % GW) * TS, y = ((i / GW) | 0) * TS; for (let k = 0; k < 3; k++) terX.fillRect(x + ((i * 7 + k * 5) % 15), y + ((i * 3 + k * 11) % 15), 1.4, 1.4); }
-  // 물가 반짝임 테두리
-  terX.strokeStyle = 'rgba(255,255,255,.12)'; terX.lineWidth = 1;
-  terX.fillStyle = grainPat; terX.setTransform(1, 0, 0, 1, 0, 0); terX.fillRect(0, 0, terC.width, terC.height);
+  for (let i = 0; i < n; i++) {
+    const c = tileRGB(i), k = i * 4, t = W.type[i], d = (W.hgt[i] - W.wT) * 3.4;
+    terA[k] = Math.min(255, c[0]); terA[k + 1] = Math.min(255, c[1]); terA[k + 2] = Math.min(255, c[2]); terA[k + 3] = 255;
+    terB[k] = 255 * (t === 2 ? .5 - clamp(-d * .7, .1, .44) : .5 + clamp(d, .055, .5)); terB[k + 1] = Math.min(255, W.cw[i] * 255);
+    terB[k + 2] = t === 0 || t === 4 ? 255 * clamp(1 - terWear[i] * 1.3, 0, 1) * (1 - W.burnt[i] * .85) : 0; terB[k + 3] = 255 * Math.max(t === 3 ? .5 : 0, clamp(terWear[i], 0, 1));
+  }
   W.dirty = false;
   onTerrainRedraw();
 }

@@ -1,11 +1,11 @@
 /* 탁자위의 마을 — 탁자 사건: 탁자 위라서 생기는 일들 (고양이 발, 과자 부스러기, 구르는 동전, 주사위, 개미, 종이비행기, 커피, 별똥별, 낙하산 선물) */
 'use strict';
 
-const FUR = [[0xe8a050, 0xf8dfb8], [0x3a3640, 0x4c4854], [0xf4f0ea, 0xf6c8c8], [0x9a9ca4, 0xe6e6ea]];
+const FUR = [0xf0aa58, 0x5a5462, 0xfaf6f0, 0xb0b2ba];
 const EV = {
   cookie: { at: 7, ico: '🍪', dur: 24, name: T2('과자 부스러기가 떨어진다! 주우세요', 'Cookie crumbs! Pick them up'), make(e) {
     const c = randGround(V.cx, V.cy, 90); e.x = c.x; e.y = c.y;
-    for (let k = 0; k < 14; k++) { const p = randGround(c.x, c.y, 130), r = rand(4, 8), m = mesh(new THREE.DodecahedronGeometry(r, 0), lam(pick([0xc98a4a, 0xd89c58, 0x5a3420]), { flatShading: true })); m.scale.y = .7; e.g.add(m); e.o.push({ x: p.x, y: p.y, z: 260 + k * 45, vz: 0, m, r, spin: rand(-4, 4) }); }
+    for (let k = 0; k < 14; k++) { const p = randGround(c.x, c.y, 130), r = rand(4, 8), m = gmodel('cookie', gshare('prop', { bare: 1 })); m.scale.setScalar(r * 1.15); m.rotation.y = rand(0, 6); e.g.add(m); e.o.push({ x: p.x, y: p.y, z: 260 + k * 45, vz: 0, m, r, spin: rand(-4, 4) }); }
   }, upd(e, dt) {
     for (const o of e.o) if (!o.hit) { if (o.z > 0) { o.vz -= 420 * dt; o.z = Math.max(0, o.z + o.vz * dt); o.m.rotation.x += o.spin * dt; if (o.z === 0) { SFX.thud(); burst(o.x, o.y, 4, 'dust', () => ({ vx: rand(-25, 25), vy: rand(-12, 12), vz: rand(10, 30), max: .6, s: 2, c: 'rgba(230,200,150,.8)' })); } } }
   }, tap: 34, sweep: true, hit(e, o) { SFX.pop(); burst(o.x, o.y, 6, 'debris', () => ({ z: 4, vx: rand(-40, 40), vy: rand(-20, 20), vz: rand(40, 90), g: 300, max: .7, c: '#d89c58', s: 1.6 })); } },
@@ -19,11 +19,8 @@ const EV = {
     if (o.x < -60 || o.x > W.BW + 60) e.t = 0;
   }, tap: 52, hit(e, o) { e.stun = .35; o.hit = false; SFX.coin(e.hits * 3); earn(I() * .2, ...evXY(o)); if (e.hits >= e.need) { o.hit = true; } } },
   cat: { at: 12, ico: '🐈', dur: 24, name: T2('고양이 발이다! 톡톡 때려서 쫓아내세요', 'Cat paw! Tap it until it leaves'), make(e) {
-    e.need = 8 + Math.floor(ST() / 5); const [a, b] = pick(FUR), fur = lam(a, { flatShading: true }), pad = lam(0xf0a0a0), tip2 = lam(b, { flatShading: true }), m = new THREE.Group();
-    const arm = mesh(new THREE.CylinderGeometry(26, 17, 460, 14).rotateX(Math.PI / 2), fur, 0, 22, -236); arm.rotation.x = .13; arm.position.y = 50; m.add(arm);
-    for (let k = 0; k < 5; k++) { const s = mesh(new THREE.TorusGeometry(19.5 + k * 1.1, 2.4, 5, 18), lam(new THREE.Color(a).multiplyScalar(.72)), 0, 27 + k * 4.4, -60 - k * 34, false); m.add(s); }
-    const paw = mesh(new THREE.SphereGeometry(24, 18, 14), tip2, 0, 18, 0); paw.scale.set(1.08, .72, 1.15); m.add(paw);
-    for (const x of [-15, -5, 5, 15]) { const t = mesh(new THREE.SphereGeometry(8, 12, 10), tip2, x, 12, 22 - Math.abs(x) * .35); m.add(t); m.add(mesh(new THREE.SphereGeometry(3, 8, 6), pad, x, 5, 27 - Math.abs(x) * .3, false)); }
+    e.need = 8 + Math.floor(ST() / 5); const a = pick(FUR), m = new THREE.Group();
+    const paw = gmodel('paw', gmat({ tint: a, bare: 1 })); paw.scale.setScalar(4); m.add(paw);
     e.side = pick([0, 1, 2]); e.g.add(m); e.o.push({ x: 0, y: 0, z: 0, m }); this.aim(e); SFX.meow(); log(T2('탁자 위로 커다란 <b>발</b>이 올라왔다.', 'A giant <b>paw</b> climbed onto the table.'), 'big');
   }, aim(e) { const l = [...allB(), ...W.people.filter(p => !p.inside && !p.q)], t = l.length && R() < .8 ? pick(l) : { x: V.cx, y: V.cy }; e.tx = clamp(t.x, 40, W.BW - 40); e.ty = clamp(t.y, 40, W.BH - 40); e.ph = 0; }, upd(e, dt) {
     const o = e.o[0], bx = e.side === 0 ? e.tx : e.side === 1 ? -W.M : W.BW + W.M, by = e.side === 0 ? -W.M : e.ty - 60, out = e.leave ? Math.min(1, e.leave) : e.t0 < .8 ? 1 - e.t0 / .8 : 0;
