@@ -58,7 +58,7 @@ function incOf(b, mul = incMul) {
 const totalInc = mul => { let s = 0; for (const b of allB()) if (b.built) s += incOf(b, mul); return s; };
 let incNow = 0;
 const I = () => Math.max(40, incNow); // 지금 분당 세금 (보상 계산 기준)
-const awayCap = () => 120 + (hasBld('granary') ? 120 + 25 * lvOf('granary') : 0); // 자리 비운 동안 쌓이는 한도(분)
+const awayCap = () => hasBld('granary') ? 60 + 5 * lvOf('granary') : 30; // 자리 비운 동안 쌓이는 한도(분). 일부러 적게: 돌아와서 받는 재미보다 다시 짓는 재미가 먼저
 const bubSec = () => ST() < 3 ? 5 : ST() < 9 ? 9 : 16;
 const ripe = b => b.built && b.pend >= Math.max(1, incOf(b) / 60 * bubSec());
 
@@ -82,9 +82,9 @@ function collect(b, auto) {
   return v;
 }
 // 모두 한꺼번에 걷기 (아침 종, 돌아온 날)
-function sweepAll(wait, gap) {
+function sweepAll(wait, gap, quiet) {
   let k = 0, s = 0; for (const b of allB()) if (b.built && b.pend >= 1) { s += b.pend; setTimeout(() => collect(b, true), wait + gap * k++); }
-  if (s) setTimeout(() => { const q = toScreen(V.cx, V.cy, 70); floatTxt(clamp(q.x, 60, VW - 60), clamp(q.y, 120, VH - 160), '+' + fmt(s), '#ffe07a', 26); }, wait + 200);
+  if (s && !quiet) setTimeout(() => { const q = toScreen(V.cx, V.cy, 70); floatTxt(clamp(q.x, 60, VW - 60), clamp(q.y, 120, VH - 160), '+' + fmt(s), '#ffe07a', 26); }, wait + 200);
 }
 function earn(v, sx, sy, n = 6) {
   W.g.coin += v; W.g.tot.coin += v;
@@ -216,6 +216,5 @@ function catchUp() {
   const day = dayKey() !== g.lastDay; if (day) newDay(false);
   const born = Math.min(capacity() - popNow(), Math.floor(ms / 60000 / 4)); for (let k = 0; k < born; k++) addBaby(true);
   g.seen = n; W.faith = Math.min(maxFaith(), W.faith + ms / 1000 * 2);
-  if (ms > 6 * 36e5) buff('rest', 2, 8, '💤'); // 오래 비웠다 오면 잠깐 세금 두 배
-  return { ms, sum, done, born: Math.max(0, born), day, full: ms / 60000 > awayCap() };
+  return { ms, sum, done, born: Math.max(0, born), day };
 }

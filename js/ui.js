@@ -207,23 +207,19 @@ function showRelic(r, isNew) {
   const e = $('#relPop'); e.innerHTML = `<i>${r.ico}</i><b>${r.name}</b><span>${r.desc}</span><small>${isNew ? T2('새 잡동사니 · 세금 +2%', 'New junk · taxes +2%') : T2('하나 더 · 세금 +1%', 'One more · taxes +1%')}</small>`;
   e.classList.remove('hide'); shake(e, 'in'); clearTimeout(relT); relT = setTimeout(() => e.classList.add('hide'), 3800);
 }
+/* 다시 왔을 때: 창도 단추도 없다. 쌓인 세금은 저절로 걷히고 한 줄만 알려 준다 (받는 일이 숙제처럼 느껴지지 않게) */
 function showBack(o) {
-  const g = W.g, day = o.day, sun = (g.stamps - 1) % 7 + 1, S = season(), N = seasonNext(), long = o.ms > 6e5;
-  const nm = W.people.filter(p => !p.gone && p.age >= 1), a = nm.length ? pick(nm).name : V.name, b = nm.length > 1 ? pick(nm.filter(p => p.name !== a)).name : a;
-  const lines = long ? AWAY.slice().sort(() => R() - .5).slice(0, 2).map(t => fillT(t, { n: a, m: b })) : [], bonus = day ? (sun === 7 ? 40 : 10) : 0;
-  showCard(`<p class="kicker">${long ? K2('{t} 만이에요', 'You were away {t}', { t: dur(o.ms) }) : T2('날이 바뀌었어요', 'A new day')}</p>
-    <h2 class="ttl">${day ? K2('{n}일째 되는 날', 'Day {n} at the table', { n: g.stamps }) : T2('영주님이 돌아오셨다!', 'The lord is back!')}</h2>
-    ${day ? `<div class="stamps">${[1, 2, 3, 4, 5, 6, 7].map(k => `<span class="${k <= sun ? 'on' : ''}">${k === 7 ? '🎁' : k <= sun ? '☕' : k}</span>`).join('')}</div><p class="ms">${S.ico} <b>${S.name}</b> ${S.eff}<br><small>${K2('내일은 {n}', 'Tomorrow: {n}', { n: `${N.ico} ${N.name} · ${N.eff}` })}</small></p>` : ''}
-    ${lines.length ? `<div class="chron">${lines.map(l => `<p>${l}</p>`).join('')}</div>` : ''}
-    ${o.done && o.done.length ? `<p class="bk">🔨 ${K2('다 지었어요: <b>{n}</b>', 'Finished: <b>{n}</b>', { n: o.done.join(', ') })}</p>` : ''}${o.born ? `<p class="bk">👶 ${K2('식구가 {n}명 늘었어요', '{n} new villagers', { n: o.born })}</p>` : ''}
-    ${o.sum > 1 ? `<p class="bigcoin">🪙 ${fmt(o.sum)}</p>${o.full ? `<p class="fine">${T2('세금 창고가 가득 찼어요. 창고를 올리면 더 오래 쌓여요.', 'The tax chest was full. A bigger storehouse holds more.')}</p>` : ''}` : ''}
-    ${o.ms > 6 * 36e5 ? `<p class="bk">💤 ${T2('푹 쉬셨으니 8분 동안 세금 두 배', 'Well rested: double taxes for 8 minutes')}</p>` : ''}
-    ${goalLine()}<button class="btn" data-ok>${o.sum > 1 ? T2('모두 걷기', 'Collect all') : T2('받기', 'Collect')}</button>`, null, () => {
-    if (o.sum > 1) { sweepAll(0, 45); SFX.jackpot(); }
-    if (day) { reward(bonus, VW / 2, VH * .4, 12); setTimeout(() => gainRelic(), 1300); }
-    saveGame();
-  });
+  const g = W.g, S = season(), out = []; GD.hush = 4.5; questT = Math.max(questT, 12); evT = Math.max(evT, 45); cardT = Math.max(cardT, 60); // 오자마자 일이 몰리지 않게
+  if (o.sum > 1) { out.push('🪙 +' + fmt(o.sum)); sweepAll(0, 45, true); SFX.jackpot(); }
+  if (o.done && o.done.length) out.push(K2('🔨 {n} 완성', '🔨 {n} finished', { n: o.done.join(', ') }));
+  if (o.born) out.push(K2('👶 식구 {n}명', '👶 {n} new villagers', { n: o.born }));
+  if (o.day && ST() >= 8) out.push(`${S.ico} ${S.name}`);
+  toast(`${o.ms > 6e5 ? T2('영주님이 돌아오셨다!', 'The lord is back!') : T2('날이 바뀌었다', 'A new day')}${out.length ? `<small>${out.join(' · ')}</small>` : ''}`, 3200);
+  if (o.day) { reward((g.stamps - 1) % 7 === 6 ? 40 : 10); setTimeout(() => gainRelic(), 3700); } // 하루 선물도 저절로
+  saveGame();
 }
+// 비운 동안 있었던 일 한 줄 (시작 화면)
+function awayLine() { const l = W.people.filter(p => !p.gone && p.age >= 1), a = l.length ? pick(l).name : V.name, r = l.filter(p => p.name !== a); return fillT(pick(AWAY), { n: a, m: r.length ? pick(r).name : a }); }
 function ending() {
   discover('mini'); const g = W.g, ms = g.end > 1 ? g.end - g.hist[1] : nowMs() - g.hist[1], [title, sub] = godTitle().map(tr), iv = interview(); if (g.end === 1) g.end = nowMs();
   const d = ms / 864e5, tm = d >= 1 ? K2('{d}일 {h}시간', '{d}d {h}h', { d: Math.floor(d), h: Math.floor(d % 1 * 24) }) : dur(ms);

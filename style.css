@@ -155,8 +155,7 @@ body.visiting #side{margin-top:46px}
 .news li{display:flex;gap:11px;align-items:center;background:#f5ecdc;border-radius:14px;padding:8px 12px}.news i{font-style:normal;font-size:28px}.news b{font-weight:400;font-size:17px;display:block}.news small{color:#7a6a5a;font-size:13px;line-height:1.3;display:block}
 .hero{background:#fff0bd;box-shadow:inset 0 0 0 2px #ffd34a;border-radius:18px;padding:13px 16px 14px;margin-bottom:10px}.hero i{font-style:normal;font-size:46px;line-height:1.15;display:block}.hero b{font-weight:400;font-size:22px;display:block;margin:2px 0 3px}.hero small{color:#6a5a4a;font-size:15px;line-height:1.4;display:block}
 .also{font-size:13px;color:#a0896c;margin:0 0 14px;line-height:2.1}.also span{background:#f3eadb;color:var(--ink);border-radius:9px;padding:4px 9px;margin-left:3px;white-space:nowrap}
-.stamps{display:flex;gap:5px;justify-content:center;margin:0 0 10px}.stamps span{width:38px;height:38px;border-radius:50%;border:2px dashed #d9c6a6;display:flex;align-items:center;justify-content:center;font-size:15px;color:#c4b08c}.stamps span.on{background:#ffe07a;border:2px solid #e8b840;font-size:19px}
-.bk{margin:7px 0;font-size:15px}.bigcoin{font-size:32px;margin:12px 0 14px;color:#b07a10}
+.bk{margin:7px 0;font-size:15px}
 
 @media (max-height:600px){.card{padding:16px 20px}.big-st{font-size:36px}.era{font-size:26px;margin:0 0 4px}#endCard .ms{margin:5px 0;padding:5px 10px}#endCard .god-sub{margin:0 0 5px}#endCard .sec{margin:4px 0}.hero{padding:7px 14px 9px;margin-bottom:6px}.hero i{font-size:32px}.hero b{font-size:19px}.also{margin:0 0 8px;line-height:1.95}#endCard .btn{padding:10px 24px}}
 

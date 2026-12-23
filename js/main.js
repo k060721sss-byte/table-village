@@ -90,7 +90,7 @@ function showStart() {
     $('#go').textContent = tr('놀러 들어가기');
   } else if (has) {
     const ms = nowMs() - W.g.seen, pj = W.g.proj || curSite();
-    ci.innerHTML = `<b>${V.name}</b>${era}<br>${info}<br><small>${pj && nowMs() >= pj.t1 ? K2('🔨 {n}{n:이/가} 다 지어졌어요!', '🔨 The {n} is finished!', { n: BLD[pj.kind].name }) : ms > 6e5 ? K2('🪙 {t} 동안 세금이 쌓였어요.', '🪙 Taxes piled up for {t}.', { t: dur(ms) }) : tr('사람들이 당신을 기다리고 있어요.')}</small>${goalLine()}`;
+    ci.innerHTML = `<b>${V.name}</b>${era}<br>${info}<br><small>${pj && nowMs() >= pj.t1 ? K2('🔨 {n}{n:이/가} 다 지어졌어요!', '🔨 The {n} is finished!', { n: BLD[pj.kind].name }) : ms > 6e5 ? awayLine() : tr('사람들이 당신을 기다리고 있어요.')}</small>${pj && nowMs() >= pj.t1 ? '' : goalLine()}`;
     $('#go').textContent = tr('이어서 다스리기');
   } else $('#go').textContent = tr('세상 시작하기');
   document.querySelectorAll('#start .lead, #start .how').forEach(e => e.classList.toggle('hide', !!has)); ci.classList.toggle('hide', !has && !window.VISIT); $('#fresh').classList.toggle('hide', !has);

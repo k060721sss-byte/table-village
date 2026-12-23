@@ -183,6 +183,6 @@ for (const id in PILLS) $('#' + id).addEventListener('click', () => { if (starte
 function showHelp() {
   const l = [['🪙', T2('세금을 걷는다', 'Collect taxes'), T2('건물 위에 동전이 뜨면 누르거나 문질러요', 'Tap or swipe the coins above buildings')], ['🔨', T2('짓고 올린다', 'Build and improve'), T2('집이 좋아지면 사람도 세금도 늘어요', 'Better houses bring more people and more taxes')],
     ['✅', T2('할 일을 마친다', 'Finish the list'), T2('왼쪽 할 일을 누르면 왜, 어떻게 하는지 나와요', 'Tap an item on the left to see why and how')], ['👑', T2('다음 단계를 선포한다', 'Proclaim the next stage'), T2('단계마다 새 건물이나 명령이 생겨요. 끝은 35단계 탁자 왕국', 'Each stage brings something new. The last is stage 35, the Table Kingdom')],
-    ['🌙', T2('꺼 두어도 된다', 'Leave whenever'), T2('자리를 비워도 세금이 쌓이고 공사가 계속돼요', 'Taxes and construction continue while you are away')]];
+    ['🌙', T2('꺼 두어도 된다', 'Leave whenever'), T2('공사는 계속되고 세금도 조금 쌓여요. 돌아오면 저절로 걷혀요', 'Construction goes on and a few taxes pile up. They collect themselves when you return')]];
   showCard(`<p class="kicker">${T2('어떻게 하는 거예요?', 'How does it work?')}</p><h2 class="ttl">${T2('영주가 하는 일', 'What a lord does')}</h2><ul class="news">${l.map(li).join('')}</ul><button class="btn" data-ok style="margin-top:14px">${T2('알겠다', 'I see')}</button>`);
 }

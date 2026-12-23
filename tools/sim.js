@@ -55,7 +55,7 @@ function run(name, sessions, verbose, skill = 1) {
   let lastEnd = 0, day = 0;
   for (const [at, len] of sessions) {
     if (st >= MAX_ST) break;
-    const capMin = (n('granary') ? 240 + 25 * B.find(b => b.k === 'granary').lv : 120);
+    const capMin = (n('granary') ? 60 + 5 * B.find(b => b.k === 'granary').lv : 30);
     t = at; day = Math.floor(t / 1440);
     if (at > lastEnd) coin += Math.min(at - lastEnd, capMin) * income(day, true);
     if (day !== Math.floor(lastEnd / 1440)) { relics = Math.min(24, relics + 1); coin += 15 * income(day); }
