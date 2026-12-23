@@ -89,7 +89,7 @@ function animB(b, o, dt, dk) {
   if (o.float) { o.float.position.y = 6 + Math.sin(T * .8) * 5; o.float.rotation.y = T * .15; }
   if (o.beam) { o.beam.visible = dk > .2; o.beam.rotation.y = T * .7; o.beamM.opacity = dk * .34; }
   const walk = (m, n, f) => { for (let k = 0; k < n; k++) { dmy.position.set(...f(k)); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(1); dmy.updateMatrix(); m.setMatrixAt(k, dmy.matrix); } m.instanceMatrix.needsUpdate = true; };
-  if (o.climb) for (let k = 0; k < 3; k++) { const u = (T * .55 + k * o.steps / 3) % o.steps, a = u * .42, z = o.g.scale.x, q = o.g.position; world3.guests.push({ id: k * 3 + 1, c: TUNICS[k * 2], x: q.x + Math.cos(a) * 9 * z, y: q.y + (3 + u * 2.5 + Math.abs(Math.sin(T * 7 + k)) * .4) * z, z: q.z + Math.sin(a) * 9 * z, yaw: -a, k: .42 * z }); }
+  if (o.climb) for (let k = 0; k < 3; k++) { const n = o.steps - 4, u = (T * .55 + k * n / 3) % n, a = u * .42, z = o.g.scale.x, q = o.g.position; world3.guests.push({ id: k * 3 + 1, c: TUNICS[k * 2], x: q.x + Math.cos(a) * 9 * z, y: q.y + (3 + u * 2.5 + Math.abs(Math.sin(T * 7 + k)) * .4) * z, z: q.z + Math.sin(a) * 9 * z, yaw: -a, k: .42 * z * clamp(Math.min(u, n - u) * 2, .01, 1) }); } // 구름에 닿기 전에 사라진다
   if (o.folk) walk(o.folk, 6, k => { const a = T * (.25 + k * .05) + k * 1.7; return [Math.cos(a) * (3 + k), 16 + Math.abs(Math.sin(T * 6 + k)) * .3, Math.sin(a) * (2.4 + k * .7)]; });
   if (o.ship) { // 2분마다 천장까지 다녀온다
     const c = T % 120, u = c < 14 ? c : 0; o.shipFl.visible = u > 0 && (u < 7 || u > 9); if (c < .05 + dt) SFX.firework();

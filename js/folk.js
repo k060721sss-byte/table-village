@@ -106,7 +106,7 @@ function posePerson(p, s, o) {
   if (p.held) { const v = Math.sin(T * 17 + id), w = Math.sin(T * 21 + id * 2); o[0] = 2.7 + v * .35; o[2] = 2.7 - v * .35; o[1] = o[3] = .75 + w * .25; o[4] = v * .8; o[5] = -v * .8; o[6] = 0; o[7] = 0; o[8] = -.2; o[9] = w * .3; yaw = p.face * .5; s.roll = Math.sin(T * 6 + id) * .12; s.up = 0; }
   else if (p.air || p.falling) { const v = Math.sin(T * 15 + id); o[0] = 2.5 + v * .5; o[2] = 2.5 - v * .5; o[1] = o[3] = .85; o[4] = .5 + v * .5; o[5] = -.5 - v * .5; o[6] = o[7] = 0; if (!p.soft) s.tip = (s.spin = (s.spin || 0) + (s.dt || 0) * 7); s.up = 0; } else s.spin = 0;
   if (p.daze > 0 && !p.held) { bits |= FB.stars; if (!p.air) { o[4] = o[5] = -1.5; o[7] = 4.2; o[6] = -.12 + Math.sin(T1 * 3) * .1; o[0] = o[2] = .45; o[1] = o[3] = .35; o[8] = -.1; o[9] = Math.sin(T1 * 4) * .3; s.up = 0; o[10] = .35; } }
-  if (p.swim && !p.held && !p.air) { o[0] = -1.75 + Math.sin(T1 * 4) * .7; o[2] = -1.75 - Math.sin(T1 * 4) * .7; o[1] = o[3] = .4; o[8] = -.45; o[6] = .1; o[7] = 0; s.up = Math.sin(T1 * 2.4) * .5; }
+  if (p.swim && !p.held && !p.air && groundH(p.x, p.y) < WATER_Y - .6) { o[0] = -1.75 + Math.sin(T1 * 4) * .7; o[2] = -1.75 - Math.sin(T1 * 4) * .7; o[1] = o[3] = .4; o[8] = -.45; o[6] = .1; o[7] = 0; s.up = Math.sin(T1 * 2.4) * .5; }
   const nap = ty === 'sleep' && !p.moving; if (nap) { for (let q = 0; q < 8; q++) o[q] = 0; o[1] = o[3] = .3; o[8] = o[9] = s.up = 0; o[10] = .14; yaw = p.face * 1.15; }
   if (!kn && !nap && !(p.held || p.air || flee) && (T1 % 3.7) < .13) o[10] = .12; // 깜빡
   if (p.sick) { o[6] += .3; o[8] += .25; o[10] = Math.min(o[10], .5); }
@@ -145,10 +145,15 @@ function updFolk(dt) {
     const man = e.kind === 'p'; s.dt = dt; const yt = (man ? posePerson : poseBeast)(e, s, fT);
     if (!s.a) { s.a = Float32Array.from(fT); s.yaw = yt; s.rl = s.roll; s.h = s.up; } else { for (let q = 0; q < 12; q++) s.a[q] += (fT[q] - s.a[q]) * (q === 10 ? 1 : ease); s.yaw += ang(yt - s.yaw) * turn; s.rl += (s.roll - s.rl) * ease; s.h += (s.up - s.h) * Math.min(1, ease * 2); }
     const kid = man ? (e.age < 1 ? .6 + .4 * e.age : 1) : e.lamb ? .65 + .35 * (1 - e.lamb) : 1, fall = e.falling ? Math.max(.05, 1 - e.fallT / 1.3) : 1, k = kid * fall;
-    const swim = e.swim && !e.air && !e.held, dip = swim ? (man ? 11.6 : 3.4) * k : 0, y = baseY(e) - dip + s.h * k + (hop && man && e.moving && !e.held && !e.air && !swim ? Math.abs(Math.sin(T * 9 + e.id)) * 5 : 0);
+    const gy = groundH(e.x, e.y), wade = e.swim && !e.air && !e.held ? clamp((WATER_Y + .6 - gy) / 2.6, 0, 1) : 0, swim = wade > .45; // 얕은 물가에서는 걸어 들어간다
+    const y = (wade ? lerp(gy, baseY(e) - (man ? 11.6 : 3.4) * k, wade) : e.swim && !e.air && !e.held ? gy : baseY(e)) + s.h * k + (hop && man && e.moving && !e.held && !e.air && !swim ? Math.abs(Math.sin(T * 9 + e.id)) * 5 : 0);
     if (s.lie) fQ.setFromEuler(fE.set(-Math.PI / 2, 0, 0)).premultiply(fQ2.setFromAxisAngle(fAx.set(0, 1, 0), s.yaw)); else fQ.setFromEuler(fE.set(s.tip, s.yaw, s.rl));
     let py = y + (s.lie ? 3.4 * k : 0), px = e.x, pz = e.y; if (s.tip) { const c = man ? 10 : 7; fV.set(0, c * k, 0).applyQuaternion(fQ); px -= fV.x; pz -= fV.z; py += c * k - fV.y; } // 가운데를 축으로 구른다
     if (s.lie) { px -= Math.sin(s.yaw) * -10 * k; pz -= Math.cos(s.yaw) * -10 * k; }
+    if (man && s.a[7] > .3 && !e.held && !e.air && !(e.daze > 0)) { // 엎드린 몸이 모닥불에 닿지 않게 물러난다
+      const hx = px + Math.sin(s.yaw) * 11 * k - V.cx, hz = pz + Math.cos(s.yaw) * 11 * k - V.cy, d = Math.hypot(hx, hz) || 1, w = Math.max(0, 15 - d) * Math.min(1, s.a[7] / 4.6);
+      if (w > 0) { px += hx / d * w; pz += hz / d * w; }
+    }
     if (man) {
       const skin = linC(e.char > 0 ? SOOT : e.sick ? SICKC : e.skin), hair = linC(e.hair), tu = linC(e.tunic), ht = hatV[e.id % 5];
       folkPut(A, px, py, pz, k, s.a, tu, skin, hair, s.bits, ht); if (s.bits & FX_BITS) folkPut(X, px, py, pz, k, s.a, tu, skin, hair, s.bits, ht);

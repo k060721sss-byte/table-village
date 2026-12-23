@@ -34,7 +34,7 @@ class Part:
 class Model:
     def __init__(s, name, seed=1, ground=True, ao=1.0, dist=13.0):
         s.name, s.parts, s.rnd, s.ground, s.ao, s.dist = name, [Part('main')], random.Random(seed), ground, ao, dist
-        s.cur, s.stack = s.parts[0], [Matrix()]; s.tag, s.solid = 0, None; s.cull, s.spin = True, ()  # cull: 카메라·해에서 절대 안 보이는 면 빼기, spin: 도는 부분은 제외
+        s.cur, s.stack = s.parts[0], [Matrix()]; s.tag, s.solid, s.shade = 0, None, 1; s.cull, s.spin = True, ()  # cull: 카메라·해에서 절대 안 보이는 면 빼기, spin: 도는 부분은 제외
 
     # ── 상태 ──
     def part(s, name, pivot=(0, 0, 0)):
@@ -61,7 +61,7 @@ class Model:
         many = isinstance(c, list)
         for i, f in enumerate(faces):
             f = tuple(n + k for k in f)
-            s.cur.f.append((f[::-1] if flip else f, rgb(c[i] if many else c), mask + s.tag * 8, sm, ao))  # tag: 움직이는 인형의 조각 번호 (folk.py)
+            s.cur.f.append((f[::-1] if flip else f, rgb(c[i] if many else c), mask + s.tag * 8, sm, ao * s.shade))  # tag: 움직이는 인형의 조각 번호 (folk.py)
         return s
 
     def bm(s, bm, c, mask=PLAIN, sm=50, M=None, ao=1):
@@ -203,10 +203,11 @@ class Model:
 
     def tube(s, pts, r, c=0xffffff, n=5, mask=PLAIN, sm=70, caps=True, r1=None):
         """길을 따라가는 관. r1: 끝 굵기"""
-        P = [Vector(p) for p in pts]; V, F = [], []; up = Vector((0, 1, 0))
+        P = [Vector(p) for p in pts]; V, F = [], []; up = Vector((0, 1, 0)); a = None
         for i, p in enumerate(P):
             d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); u = up if abs(d.dot(up)) < .95 else Vector((1, 0, 0))
-            a = d.cross(u).normalized(); q = a.cross(d); rr = r if r1 is None else r + (r1 - r) * i / (len(P) - 1)
+            t = a - d * a.dot(d) if a else None  # 앞 마디의 방향을 이어받아야 중간에 꼬이지 않는다
+            a = t.normalized() if t and t.length > 1e-3 else d.cross(u).normalized(); q = a.cross(d); rr = r if r1 is None else r + (r1 - r) * i / (len(P) - 1)
             for j in range(n): t = TAU * j / n; V.append(p + a * math.cos(t) * rr + q * math.sin(t) * rr)
         for i in range(len(P) - 1):
             for j in range(n): F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
@@ -370,14 +371,15 @@ class Model:
             for k in range(5): a = k * 1.3; s.ball(r * .16, x + math.cos(a) * r * .8, y + r * (.7 + .3 * (k % 2)), z + math.sin(a) * r * .7 + r * .2, fl, 5, 3)
         return s
 
-    def thatch(s, rows, c, mask=PLAIN, n=26, rag=.5, x=0, z=0, sx=1, sz=1, jit=.13, dark=.62):
+    def thatch(s, rows, c, mask=PLAIN, n=26, rag=.5, x=0, z=0, sx=1, sz=1, jit=.13, dark=.62, door=0):
         """이엉: rows = [(아래 반지름, 아래 높이, 위 반지름, 위 높이), ...] 아래 줄부터. 끝이 들쭉날쭉하고 결마다 색이 다르다"""
-        for (r0, y0, r1, y1) in rows:
+        for row, (r0, y0, r1, y1) in enumerate(rows):  # door: 맨 아래 줄에서 앞쪽 이 각도만큼 비운다
             V, F, C = [], [], []
             for k in range(n):
                 a0, a1 = k / n * TAU, (k + 1) / n * TAU; q = s.rnd.uniform(-rag, rag); w = s.rnd.uniform(-.12, .12); dy = (y1 - y0) or 1; ln = math.hypot(r0 - r1, dy); ux, uy = (r0 - r1) / ln, -dy / ln
                 ra, ya = r0 + ux * q + w, y0 + uy * q; b = len(V); P = lambda a, r, y: (math.sin(a) * r * sx, y, math.cos(a) * r * sz)
                 V += [P(a0, ra, ya), P(a1, ra, ya), P(a1, r1, y1), P(a0, r1, y1), P(a1, ra - .75, ya - .35), P(a0, ra - .75, ya - .35)]; cc = s.jit(c, jit)
+                if row == 0 and abs(math.remainder((a0 + a1) / 2, TAU)) < door: continue
                 F += [(b, b + 1, b + 2, b + 3) if r1 > .05 else (b, b + 1, b + 2), (b + 5, b + 4, b + 1, b)]; C += [cc, mixc(cc, 0x3a2410, 1 - dark)]
             s.raw([(p[0] + x, p[1], p[2] + z) for p in V], F, C, mask, 16)
         return s

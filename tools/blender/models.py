@@ -41,7 +41,7 @@ def house1():  # 움집
     for k in range(22):
         a = k / 22 * TAU
         if abs(a) > .42 and abs(a - TAU) > .42: m.rod((math.sin(a) * 11.7, 0, math.cos(a) * 11.7), (math.sin(a) * 11.6, 4.2, math.cos(a) * 11.6), .42, m.jit(0x7a5534, .1), 5)
-    m.thatch([(14.2, 3.0, 9.8, 8.2), (11.9, 6.9, 7.4, 11.9), (9.2, 10.8, 4.8, 15.6), (6.3, 14.6, .9, 20.4)], 0xd2a85a, n=22, rag=.7)
+    m.thatch([(14.2, 3.0, 9.8, 8.2), (11.9, 6.9, 7.4, 11.9), (9.2, 10.8, 4.8, 15.6), (6.3, 14.6, .9, 20.4)], 0xd2a85a, n=22, rag=.7, door=.3)
     for r, y in ((10.7, 8.0), (8.1, 11.9), (5.1, 15.9)): m.torus(r, .22, 0, y, 0, 0x8a6636, 18, 4)
     for k in range(5): a = k * TAU / 5; m.rod((math.sin(a) * 1.5, 18, math.cos(a) * 1.5), (-math.sin(a) * 1.9, 24.4, -math.cos(a) * 1.9), .38, 0x7a5534, 5, .26)
     m.torus(.85, .3, 0, 20.7, 0, 0xc8a868, 10, 4)
@@ -103,7 +103,7 @@ def chimney(m, x, z, y0, y1, w=3, c=0xa89c8c):
             m.push(x, y, z, ry=f * math.pi / 2); k = w / 2
             for a, b in ((-k, -k * .1 + o - .2), (-k * .1 + o - .2, k)): m.brick(b - a - .08, (y1 - y0) / n - .08, .32, (a + b) / 2, .04, k - .15, c)
             m.pop()
-    m.box(w + .9, .8, w + .9, x, y1, z, mixc(c, 0x3a3028, .15), .2); m.box(w * .6, .6, w * .6, x, y1 + .5, z, 0x2a221e, 0)
+    m.box(w + .9, .8, w + .9, x, y1, z, mixc(c, 0x3a3028, .15), .2); m.box(w * .6, .6, w * .6, x, y1 + .5, z, 0x2a221e, 0, mask=NOSNOW)
 
 
 @model
@@ -446,8 +446,8 @@ def market():
             for q in range(9): m.ball(.52, (q % 3 - 1) * .82, 1.05, (q // 3 - 1) * .9, m.jit(c, .08), 6, 4, GLOSS)
             m.pop()
         m.pop()
-    m.crate(3.6, -.6, 0, .4, fill=0xd8433a); m.crate(3, 2.6, 0, 2.4, ry=.4, fill=0xf0b030); m.barrel(1.5, 3.1, -3.2, 0, 3.2, lid=0x7cbf57); m.tube([(-9.6, 12.6, -8), (0, 10.6, -7), (9.6, 12.6, -8)], .12, DARK, 3)
-    for k in range(8): t = (k + .5) / 8; x = -9.6 + 19.2 * t; y = 12.6 - 8 * t * (1 - t); m.prism([(-.8, 0), (0, -1.9), (.8, 0)], .14, x, y, -7.6 + math.sin(t * math.pi) * .5, aw[k % 4], .02)
+    m.crate(3.6, -.6, 0, .4, fill=0xd8433a); m.crate(3, 2.6, 0, 2.4, ry=.4, fill=0xf0b030); m.barrel(1.5, 3.1, -3.2, 0, 3.2, lid=0x7cbf57); m.tube([(-3.8 + 7.6 * t, 12.4 - 6 * t * (1 - t), -8.7) for t in (0, .25, .5, .75, 1)], .12, DARK, 3)
+    for k in range(4): t = (k + .5) / 4; m.prism([(-.8, 0), (0, -1.9), (.8, 0)], .14, -3.8 + 7.6 * t, 12.4 - 6 * t * (1 - t), -8.7, aw[k % 4], .02)
     return m
 
 
@@ -497,13 +497,13 @@ def inn():
     m.door(5, 7, 0, 3, 5.8, 0x8a4a34, step=False)
     # 아래 처마: 네 방향으로 흐르는 기와
     for f, (w, dd) in enumerate(((30, 11.4), (22.5, 15), (30, 11.4), (22.5, 15))):
-        m.push(0, 14.4, 0 if f % 2 else (-.0), ry=f * math.pi / 2); d0 = dd - 4.6; hw = w / 2; hi = hw - 4.6; V = [(-hw, -2.6, dd), (hw, -2.6, dd), (hi, 0, d0), (-hi, 0, d0), (-hw, -3.1, dd - .1), (hw, -3.1, dd - .1), (hi, -1, d0), (-hi, -1, d0)]; m.raw(V, [(0, 1, 2, 3), (4, 5, 1, 0), (7, 6, 5, 4)], [0x465468, 0x3a4454, 0x6a3c28], PLAIN, 0); n = round(w / 2)
+        m.push(0, 14.4, 0 if f % 2 else (-.0), ry=f * math.pi / 2); d0 = dd - 4.6; hw = w / 2; hi = hw - 4.6; V = [(-hw, -2.6, dd), (hw, -2.6, dd), (hi, 0, d0), (-hi, 0, d0), (-hw, -3.1, dd - .1), (hw, -3.1, dd - .1), (hi, -1, d0), (-hi, -1, d0)]; m.shade = .3; m.raw(V, [(0, 1, 2, 3), (4, 5, 1, 0), (7, 6, 5, 4)], [0x465468, 0x3a4454, 0x6a3c28], PLAIN, 0); m.shade = 1; n = round(w / 2)
         for k in range(n + 1): x = -hw + w * k / n; t = max(0, (abs(x) - hi) / 4.6); t < .95 and m.tube([(x, .25 - 2.6 * t, d0 + 4.6 * t), (x, -2.35, dd + .15)], .42, m.jit(0x5a687e, .07), 5)
         m.tube([(hi, .5, d0), (hw + .2, -2.1, dd + .2)], .6, 0x5a687e, 6); m.pop()
     m.box(17, 7.4, 10.8, 0, 13.6, -1, 0xf4ead6, .1, seg=3.3); [m.cyl(.6, .6, 7.6, x, 13.6, 4.5, W, 7) for x in (-8.5, -2.9, 2.9, 8.5)]; [m.window(3.6, 3.4, x, 17.6, 4.5, W, sill=False) for x in (-5.7, 0, 5.7)]; m.beam((-9, 15, 4.9), (9, 15, 4.9), .5, .5, W)
     m.push(0, 0, -1); giwa(m, 25, 18.5, 6.6, 20.8, c=0x5a687e, ribs=12); m.pop()
     s = len(m.cur.f)
-    for x in (-9.4, 9.4): m.rod((x, 10.6, 9.2), (x, 9.8, 9.2), .1, DARK, 3); m.lathe([(.8, 0), (1.7, .7), (1.9, 1.9), (1.7, 3.1), (.8, 3.8)], 10, x, 6.1, 9.2, 0xff7a4a, GLOW, 80); m.cyl(.9, .9, .4, x, 5.8, 9.2, DARK, 8); m.cyl(.9, .9, .4, x, 9.7, 9.2, DARK, 8)
+    for x in (-9.4, 9.4): m.rod((x, 10.6, 9.2), (x, 9.8, 9.2), .1, DARK, 3); m.lathe([(.8, 0), (1.6, .6), (1.85, 1.3), (1.9, 1.9), (1.85, 2.5), (1.6, 3.2), (.8, 3.8)], 10, x, 6.1, 9.2, [0xb83a20, 0xe05a30, 0xff8a50, 0xff8a50, 0xe05a30, 0xb83a20], GLOW, 80); [m.tube([(x + math.sin(a) * r, 6.1 + h, 9.2 + math.cos(a) * r) for r, h in ((.85, 0), (1.72, .65), (1.97, 1.9), (1.72, 3.15), (.85, 3.8))], .1, 0x7a2418, 3) for a in [k / 7 * TAU for k in range(7)]]; m.rod((x, 5.8, 9.2), (x, 4.2, 9.2), .28, 0xd8433a, 5, .12); m.cyl(.9, .9, .4, x, 5.8, 9.2, DARK, 8); m.cyl(.9, .9, .4, x, 9.7, 9.2, DARK, 8)
     m.box(8.6, .8, 5, 10.6, 2.1, 13.4, PLANK, .15, bottom=True); [m.box(.7, 2.2, .7, 10.6 + a * 3.6, 0, 13.4 + b * 1.8, W, .1) for a in (-1, 1) for b in (-1, 1)]; [m.lathe([(.5, 0), (1, .8), (.85, .7), (0, .6)], 8, x, 2.9, z, c, GLOSS) for x, z, c in ((8.6, 12.6, STONE), (11, 14, 0xe8dcc0), (12.8, 12.8, 0x8a4a2e))]; m.pot(1.8, -13, 0, 10.4); m.pot(1.4, -11, 0, 12.4, 0x7a4636); return m
 
 
@@ -539,7 +539,7 @@ def statue():  # 영주님 동상: 커다란 손
 
 @model
 def observ():
-    m = Model('observ', 53); m.lathe([(13.2, 0), (13, 1.8), (12.2, 2)], 20, c=STONE2, jit=.08); m.lathe([(11.8, 2), (11.4, 6), (11.2, 10), (11, 13.4)], 20, c=CREAM, jit=.02); m.lathe([(11.2, 12.8), (12, 13.2), (12, 14.4), (11.4, 14.8), (9, 14.8)], 20, c=0xd8a860); m.lathe([(11.9, 2), (12, 2.6), (11.7, 3)], 20, c=0xb08a5a)
+    m = Model('observ', 53); m.lathe([(13.2, 0), (13, 1.8), (12.2, 2), (11, 2)], 20, c=STONE2, jit=.08); m.lathe([(11.8, 2), (11.4, 6), (11.2, 10), (11, 13.4)], 20, c=CREAM, jit=.02); m.lathe([(11.2, 12.8), (12, 13.2), (12, 14.4), (11.4, 14.8), (9, 14.8)], 20, c=0xd8a860); m.lathe([(11.9, 2), (12, 2.6), (11.7, 3)], 20, c=0xb08a5a)
     for k in range(10): a = k / 10 * TAU + .314; m.push(0, 0, 0, ry=a); m.box(1.2, 11, .8, 0, 2, 11.5, 0xe4d6ba, .18, rx=-.03); m.pop()
     m.push(0, 0, 0); m.door(4.6, 6.8, 0, 2, 11.8, 0x3f5f8a); m.pop()
     for a in (-.62, .62, 1.26, -1.26): m.push(0, 0, 0, ry=a); m.window(2.6, 3.8, 0, 8, 11.45, 0x8a6a4a); m.pop()
@@ -550,7 +550,7 @@ def observ():
         for k in range(n): q = i * (n + 1) + k; F.append((q, q + 1, q + n + 2, q + n + 1) if i < 5 else (q, q + 1, q + n + 1)); C.append(m.jit(T if k % 3 else mixc(T, 0xffffff, .12), .04))
     m.raw(V, F, C, PLAIN, 60)
     for k in range(0, n + 1, 3): a = .2 + (TAU - .4) * k / n; m.tube([(math.sin(a) * math.cos(e) * (R + .12), 14.8 + math.sin(e) * (R + .12), math.cos(a) * math.cos(e) * (R + .12)) for e in [i / 6 * 1.5 for i in range(7)]], .3, 0x2a7a6c, 4)
-    m.lathe([(11.5, 14.6), (11.5, 15.4), (11, 15.6)], 20, c=GOLD, mask=METAL); m.box(4.2, 10, 8, 0, 14.8, 5.6, 0x1c2630, 0, topz=.3); m.push(0, 21, 4.6, rx=.82); m.lathe([(1.9, 0), (1.9, 8), (2.3, 8.2), (2.3, 9), (2, 9.2), (2, 16), (2.7, 17), (2.7, 19), (2.2, 19), (0, 18.6)], 12, c=[0xb8863a, GOLD, GOLD, GOLD, 0xb8863a, GOLD, GOLD, GOLD, 0x8ac4e8], mask=METAL); m.pop(); m.lathe([(.8, 0), (1.2, .8), (0, 2.2)], 8, 0, 25.6, 0, GOLD, METAL); return m
+    m.lathe([(11.5, 14.6), (11.5, 15.4), (11, 15.6)], 20, c=GOLD, mask=METAL); m.lathe([(math.cos(i / 6 * 1.5) * 10.3, 14.8 + math.sin(i / 6 * 1.5) * 10.3) for i in range(7)], 2, c=0x1c2630, a0=-.3, a1=.3); m.push(0, 21, 4.6, rx=.82); m.lathe([(1.9, 0), (1.9, 8), (2.3, 8.2), (2.3, 9), (2, 9.2), (2, 16), (2.7, 17), (2.7, 19), (2.2, 19), (0, 18.6)], 12, c=[0xb8863a, GOLD, GOLD, GOLD, 0xb8863a, GOLD, GOLD, GOLD, 0x8ac4e8], mask=METAL); m.pop(); m.lathe([(.8, 0), (1.2, .8), (0, 2.2)], 8, 0, 25.6, 0, GOLD, METAL); return m
 
 
 @model
@@ -613,7 +613,7 @@ def train():  # 역
 def engine():  # 장난감 기관차 (앞이 +x)
     m = Model('engine', 63, ground=False); R0, K = 0xd0402e, 0x2e2e36
     m.box(18, 1.8, 7, 0, 3, 0, K, .3, bottom=True); m.lathe([(0, 0), (3.5, 0), (3.6, .5), (3.6, 9.6), (3.9, 9.8), (3.9, 10.8), (3.2, 11.2), (0, 11.3)], 14, -2, 8.4, 0, [R0, R0, R0, GOLD, GOLD, K, K], rz=-math.pi / 2); [m.torus(3.7, .22, x, 8.4, 0, GOLD, 14, 4, METAL, rz=math.pi / 2) for x in (.8, 4)]
-    m.box(6.6, 8.6, 7.4, -5.4, 4.6, 0, R0, .35, seg=3); m.box(3, 3, 7.7, -5.4, 9, 0, 0x9cc4d8, 0, mask=WIN); m.box(8.4, 1, 9.2, -5.4, 13.2, 0, K, .35, bottom=True); m.box(6.4, .7, 7, -5.4, 14.2, 0, R0, .25); m.lathe([(1.1, 0), (1.2, 3), (1.9, 4), (2, 5), (1.4, 5), (1.2, 4)], 10, 5.6, 11.4, 0, K); m.ball(1.4, 1.8, 12, 0, GOLD, 8, 5, METAL)
+    m.box(6.6, 8.6, 7.4, -5.4, 4.6, 0, R0, .35, seg=3); m.box(3, 3, 7.7, -5.4, 9, 0, 0x9cc4d8, 0, mask=WIN); m.box(8.4, 1, 9.2, -5.4, 13.2, 0, K, .35, bottom=True); m.box(6.4, .7, 7, -5.4, 14.2, 0, R0, .25); m.lathe([(1.1, 0), (1.2, 3), (1.9, 4), (2, 5), (1.4, 5), (1.2, 3.8), (0, 3.7)], 10, 5.6, 11.4, 0, [K, K, K, K, K, 0x121216]); m.ball(1.4, 1.8, 12, 0, GOLD, 8, 5, METAL)
     m.lathe([(1.3, 0), (1.5, .9), (0, 1)], 9, 9.2, 9.4, 0, [GOLD, 0xffe9a0], GLOW, rz=-math.pi / 2); m.prism([(-3.6, 0), (3.6, 0), (3.6, 3), (-3.6, 3)], .8, 9.6, .8, 0, R0, .2, ry=math.pi / 2); [m.box(1.4, .5, .6, 10.2, 1 + k * .8, q * (3 - k * .8), GOLD, .08) for k in range(3) for q in (-1, 1)]
     for x, r in ((-6, 2.6), (.2, 2), (4.8, 2)):
         for q in (-1, 1): m.push(x, r, q * 3.9, rx=math.pi / 2); m.lathe([(r, -.5), (r, .5), (r * .78, .55), (r * .7, .3), (.6, .3), (.6, .7), (0, .7)], 12, c=[K, K, R0, R0, GOLD, GOLD], sm=30) if q > 0 else m.lathe([(0, -.7), (.6, -.7), (.6, -.3), (r * .7, -.3), (r * .78, -.55), (r, -.5), (r, .5)], 12, c=[GOLD, GOLD, R0, R0, K, K], sm=30); m.pop()
@@ -657,7 +657,7 @@ def rocket():
     for j in range(8): y = 4 + j * 4.8; a, b = ((-12.4, -8.4), (-8.4, -12.4))[j % 2]; m.beam((a, y, -1.8), (b, y + 4.4, -1.8), .4, .4, 0xe8a090); m.beam((-8.4, y, -5.6 if j % 2 else -1.8), (-8.4, y + 4.4, -1.8 if j % 2 else -5.6), .4, .4, 0xe8a090); m.box(4.8, .5, 4.6, -10.4, y - .4, -3.7, 0xd0402e, .06)
     for y in (17, 30): m.box(6, .8, 2, -7, y, -2.4, 0xf0c040, .12, bottom=True)
     m.box(1.4, 1.4, 1.4, -10.4, 42, -3.7, 0xff5a3a, .2, mask=GLOW); m.cyl(2.6, 2.6, 6.4, 10.4, 2.2, -4.4, 0xe8ecf0, 10, .3); m.lathe([(2.7, 5), (2.7, 6)], 10, 10.4, 0, -4.4, 0x3d7be4); m.tube([(10.4, 7, -3), (8, 9, -2), (5.4, 7, -.6)], .4, 0x4a4a54, 5)
-    m.part('ship', (0, 0, 0)); m.spin = ('ship', 'flame'); m.lathe([(3.4, 3.8), (4.6, 5.4), (4.4, 7), (3.4, 7.4)], 14, c=0x55555f, mask=METAL); m.lathe([(4.6, 7.2), (6, 9.6), (6.5, 16), (6.4, 22), (5.9, 28), (4.7, 34)], 18, c=[0xd0402e, 0xfaf4e8, 0xfaf4e8, 0xfaf4e8, 0xfaf4e8], jit=.012, sm=70); m.lathe([(6.42, 21.2), (6.5, 21.8), (6.3, 22.6)], 18, c=0xd0402e); m.lathe([(4.8, 33.8), (3.7, 38), (1.9, 42), (.5, 44.4), (0, 46)], 18, c=0xd0402e, sm=70); m.lathe([(4.85, 33.4), (5, 33.9), (4.75, 34.5)], 18, c=GOLD, mask=METAL); m.rod((0, 45, 0), (0, 48.4, 0), .18, GOLD, 4)
+    m.part('ship', (0, 0, 0)); m.spin = ('ship', 'flame'); m.lathe([(3.4, 3.8), (4.6, 5.4), (4.4, 7), (3.4, 7.4)], 14, c=0x55555f, mask=METAL); m.shade = .3; m.lathe([(4.6, 7.2), (6, 9.6), (6.5, 16), (6.4, 22), (5.9, 28), (4.7, 34)], 18, c=[0xd0402e, 0xfaf4e8, 0xfaf4e8, 0xfaf4e8, 0xfaf4e8], jit=.012, sm=70); m.shade = 1; m.lathe([(6.42, 21.2), (6.5, 21.8), (6.3, 22.6)], 18, c=0xd0402e); m.lathe([(4.8, 33.8), (3.7, 38), (1.9, 42), (.5, 44.4), (0, 46)], 18, c=0xd0402e, sm=70); m.lathe([(4.85, 33.4), (5, 33.9), (4.75, 34.5)], 18, c=GOLD, mask=METAL); m.rod((0, 45, 0), (0, 48.4, 0), .18, GOLD, 4)
     for y, r in ((27, 2.1), (15, 1.4)): R1 = 5.95 if y > 20 else 6.4; m.torus(r, .55, 0, y, R1 - .1, GOLD, 14, 6, METAL, rx=math.pi / 2); m.lathe([(r, 0), (r * .6, .45), (0, .6)], 12, 0, y, R1 - .2, 0x9cd4f0, WIN, 80, rx=math.pi / 2)
     for k in range(3): a = k / 3 * TAU + .5; m.push(0, 0, 0, ry=a); m.prism([(5.4, 5.4), (10.6, 2.2), (11, 8.4), (6, 16.6)], 1.3, 0, 0, 0, 0xd0402e, .3); m.pop()
     m.part('flame', (0, 0, 0)); m.lathe([(0, -14), (2.6, -5), (3.6, 1), (3, 4)], 10, c=[0xff7a28, 0xffa030, 0xffe080], mask=GLOW, sm=80); return m
@@ -669,7 +669,7 @@ def stairs():  # 하늘 계단
     for k in range(26):
         if k in (17, 20, 23): m.cut()
         a = k * .42; y = 2 + k * 2.5; m.lathe([(3.6 - .035 * k, y - (.1 if k else 0)), (3.55 - .035 * k, y + 2.5)], 12, c=0xf2ead8 if k % 2 else 0xe8dec8); m.push(math.cos(a) * 8, y - .7, math.sin(a) * 8, ry=-a); c = m.jit(0xfaf2e0 if k % 2 else 0xd8d0c0, .03); m.box(10, 1.3, 4.4, 0, 0, 0, c, .25, bottom=True); m.box(1.1, .5, 4.6, 4.6, 1.2, 0, 0xe8b84a, .1); k % 2 == 0 and m.cyl(.28, .32, 3.6, 4.5, 1.3, 0, GOLD, 5, mask=METAL); m.pop()
-    m.cut(); m.part('top', (0, 0, 0)); m.blob([(-7, 0, 2, 5.4), (0, 1, -2, 7.2), (7, 0, 2, 5.6), (1, -.4, 6.4, 4.6), (-3, 2.6, 0, 5), (4, 2.4, -1, 5), (-11, -1, 1, 3), (11.4, -1, 1, 3)], 0xe4ebf4, .8, 420, top=0xffffff, mask=NOSNOW, sm=70); return m
+    m.cut(); m.part('top', (0, 0, 0)); m.shade = .3; m.blob([(-7, 0, 2, 5.4), (0, 1, -2, 7.2), (7, 0, 2, 5.6), (1, -.4, 6.4, 4.6), (-3, 2.6, 0, 5), (4, 2.4, -1, 5), (-11, -1, 1, 3), (11.4, -1, 1, 3)], 0xe4ebf4, .8, 420, top=0xffffff, mask=NOSNOW, sm=70); return m
 
 
 @model
@@ -783,7 +783,7 @@ def rock1():
     m = Model('rock1', 95, ground=False, dist=2, ao=.6); m.ico(1, 0, .35, 0, 0xb0aaa0, 2, .07, k=(1.05, .75, .85), sm=22, flat=-.35); m.ico(.42, .9, .12, .45, 0xa49e94, 1, .1, k=(1, .7, .9), sm=22, flat=-.12); return m
 @model
 def rock2():
-    m = Model('rock2', 97, ground=False, dist=2, ao=.6); m.ico(.9, -.2, .3, 0, 0xa8a298, 1, .16, k=(1, .85, .8), sm=22, flat=-.3); m.ico(.55, .8, .15, -.1, 0xb6b0a6, 1, .12, k=(1, .8, 1), sm=22, flat=-.15); m.ico(.5, -.2, .92, -.1, 0x86a058, 1, .15, k=(1.1, .25, .9), sm=40); return m
+    m = Model('rock2', 97, ground=False, dist=2, ao=.6); m.ico(.9, -.2, .3, 0, 0xa8a298, 1, .16, k=(1, .85, .8), sm=22, flat=-.3); m.ico(.55, .8, .15, -.1, 0xb6b0a6, 1, .12, k=(1, .8, 1), sm=22, flat=-.15); m.ico(.62, -.22, .8, -.06, 0x7a9c4c, 1, .15, k=(1.15, .4, 1), sm=40); return m
 @model
 def log():  # 길이 1, 굵기 1 (x 방향)
     m = Model('log', 99, ground=False, dist=2, ao=.4); m.lathe([(0, -.5), (.6, -.5), (.62, -.5), (.95, -.5), (1, -.47), (1, .47), (.95, .5), (.62, .5), (.6, .5), (0, .5)], 9, c=[0xf0d4a8, 0xb88a58, 0xe8c898, 0xc0a080, 0xd8d8d8, 0xc0a080, 0xe8c898, 0xb88a58, 0xf0d4a8], rz=-math.pi / 2, mask=TINT, sm=30); return m
@@ -827,8 +827,15 @@ def campfire():
     return m
 @model
 def flame():
-    m = Model('flame', 113, ground=False, ao=0); n = 7
-    for r, h, c, o in ((3, 9.4, 0xff6a20, 0), (2.1, 7, 0xffa030, 1), (1.2, 4.4, 0xffe890, 2)): m.lathe([(r * .6, 0), (r, h * .22), (r * .62, h * .55), (r * .2, h * .84), (0, h)], n, math.sin(o * 2) * .3, .6, o * .55, c, GLOW, 80)
+    m = Model('flame', 113, ground=False, ao=0); Y, O, R = 0xffe27a, 0xff9a2e, 0xff5a1c
+    def tongue(x, z, r, h, lx, lz):  # 아래는 노랗고 끝은 붉은, 휘어진 불꽃 한 갈래
+        P = [(.55, 0, 0), (1, .2, 0), (.78, .45, .15), (.42, .72, .5), (0, 1, 1)]; n = 6; V, F, C = [], [], []
+        for a, t, b in P: V += [(x + lx * b + math.sin(k / n * TAU) * r * a, t * h, z + lz * b + math.cos(k / n * TAU) * r * a) for k in range(n)]
+        for i in range(4):
+            for k in range(n): q, w = i * n + k, i * n + (k + 1) % n; F.append((q, w, w + n, q + n) if i < 3 else (q, w, q + n)); C.append((Y, mixc(Y, O, .6), O, R)[i])
+        m.raw(V, F, C, GLOW, 80)
+    tongue(0, 0, 2.3, 10, .5, -.7)
+    for k in range(4): a = k * TAU / 4 + .5; tongue(math.sin(a) * 1.7, math.cos(a) * 1.7, 1.35 + k % 2 * .3, 5.2 + k % 3 * 1.3, math.sin(a + .7) * 1.2, math.cos(a + .7) * 1.2)
     return m
 
 
@@ -880,7 +887,7 @@ def pencil():  # 길이 116, 오른쪽이 심
 @model
 def leg():  # 탁자 다리 (높이 300)
     m = Model('leg', 125, ground=False, ao=.3); m.push(k=1 / 3); C = 0x8a5630;  # 게임에서 3배
-    m.box(36, 60, 36, 0, -60, 0, C, 2, seg=20); m.lathe([(8, -300), (13, -294), (13, -286), (9, -278), (15, -200), (17, -120), (13, -92), (19, -84), (19, -76), (14, -70), (17, -60)], 16, c=C, sm=60, jit=.02); return m
+    m.box(36, 60, 36, 0, -60, 0, C, 2, seg=20, bottom=True); m.lathe([(8, -300), (13, -294), (13, -286), (9, -278), (15, -200), (17, -120), (13, -92), (19, -84), (19, -76), (14, -70), (17, -60)], 16, c=C, sm=60, jit=.02); return m
 
 
 @model
@@ -924,12 +931,12 @@ def R_tape(m):
     m.box(12, 8.4, .35, 6, .2, 15.4, 0xf4e0a8, .05, ry=.06)
 @relic
 def R_ruler(m):
-    m.box(47, 1.6, 11, 0, 0, 0, 0xf2cc80, .3); m.box(46.4, .2, 1.2, 0, 1.55, 4.6, 0xd8a850, 0); [m.box(.45, .2, 2 if k % 5 else 4.4, -21.6 + k * 1.5, 1.6, -4.6 + (.5 if k % 5 else 1.7), 0x4a3420, 0) for k in range(30)]; m.lathe([(1.5, 0), (0, .05)], 10, 20.8, 1.62, 1, 0x7a5230)
+    m.shade = .15; m.box(47, 1.6, 11, 0, 0, 0, 0xf2cc80, .3); m.shade = 1; m.box(46.4, .2, 1.2, 0, 1.55, 4.6, 0xd8a850, 0); [m.box(.45, .2, 2 if k % 5 else 4.4, -21.6 + k * 1.5, 1.6, -4.6 + (.5 if k % 5 else 1.7), 0x4a3420, 0) for k in range(30)]; m.lathe([(1.5, 0), (0, .05)], 10, 20.8, 1.62, 1, 0x7a5230)
 @relic
 def R_sharp(m): m.box(14, 10, 10, 0, 0, 0, 0x3ab090, 1.6, top=.82, topz=.9, seg=4); m.box(10.6, .6, 6.4, 0, 9.8, 0, 0xc8ccd4, .15, mask=METAL, rz=-.05); m.box(9, .3, 1.6, .4, 10.4, -.6, 0xeef2f6, .05, mask=METAL, rz=-.05); m.lathe([(1.1, 0), (1.2, .5), (0, .7)], 8, -1, 10.4, 1, 0x9aa0aa, METAL); m.lathe([(3.2, 0), (3, .3), (0, .1)], 14, 6.6, 5, 0, [0x2a8a70, 0x12201e], rz=-math.pi / 2 + .12); [m.tube([(9 + math.cos(k) * 1, .3 + k * .1, 5 + math.sin(k) * 2), (11 + k, .8, 6), (12, .4 + k * .3, 8 + k)], .5, 0xf0d0a0, 4) for k in range(3)]
 @relic
 def R_candy(m):
-    m.ball(7.6, 0, 7, 0, 0xf27aa0, 20, 12, GLOSS); [m.tube([(math.sin(t * 1.4 + a) * 7.72 * math.sin(t), 7 + 7.72 * math.cos(t), math.cos(t * 1.4 + a) * 7.72 * math.sin(t)) for t in [math.pi * (.08 + .84 * k / 10) for k in range(11)]], .55, 0xffffff, 4, GLOSS) for a in [k * TAU / 5 for k in range(5)]]
+    m.shade = .35; m.ball(7.6, 0, 7, 0, 0xf27aa0, 20, 12, GLOSS); m.shade = 1; [m.tube([(math.sin(t * 1.4 + a) * 7.72 * math.sin(t), 7 + 7.72 * math.cos(t), math.cos(t * 1.4 + a) * 7.72 * math.sin(t)) for t in [math.pi * (.08 + .84 * k / 10) for k in range(11)]], .55, 0xffffff, 4, GLOSS) for a in [k * TAU / 5 for k in range(5)]]
     for q in (-1, 1):
         V, F, C = [], [], []; n = 14
         for k in range(n): a = k / n * TAU; V.append((q * 7.2, 7 + math.cos(a) * 1.3, math.sin(a) * 1.3))
@@ -957,7 +964,7 @@ def R_choco(m):
 def R_gum(m): m.blob([(0, 2, 0, 6), (4, 1.4, 2, 3.6), (-4, 1.6, -1, 3.6)], 0xf06a9c, .8, 220, (.8, 3), GLOSS, 60, flat=0); m.ball(8.4, 0, 11, 0, 0xffa0c4, 20, 12, GLOSS); m.lathe([(2.6, 2.4), (1.4, 3.6), (2.2, 4.6)], 12, c=0xff8fb8, mask=GLOSS); m.ball(1.8, -3.4, 15.4, 6, 0xffe4ee, 8, 5, GLOSS, k=(1.2, .8, .4))
 @relic
 def R_macaron(m):
-    C = 0xa8dcb0; m.lathe([(7.6, 0), (9, .8), (9.4, 3.4), (9.2, 4.2)], 24, c=C, sm=70); m.lathe([(9.3, 4), (9.9, 4.4), (9.7, 5)], 24, c=mixc(C, 0xffffff, .3), wob=.05); m.lathe([(9, 4.8), (9.2, 6), (9, 7.2)], 24, c=0xfff4dc); m.lathe([(9.7, 7), (9.9, 7.6), (9.3, 8)], 24, c=mixc(C, 0xffffff, .3), wob=.05); m.lathe([(9.2, 7.8), (9.4, 8.6), (8.6, 11), (6, 13), (3, 13.8), (0, 14)], 24, c=C, sm=80); [m.ball(.35, math.sin(k * 2.4) * k * .9, 13.6 - k * k * .06, math.cos(k * 2.4) * k * .9, 0xffffff, 5, 3) for k in range(1, 7)]
+    C = 0xa8dcb0; m.lathe([(7.6, 0), (9, .8), (9.4, 3.4), (9.2, 4.2)], 24, c=C, sm=70); m.lathe([(9.3, 4), (9.9, 4.4), (9.7, 5)], 24, c=mixc(C, 0xffffff, .3), wob=.05); m.lathe([(9, 4.6), (9.7, 5.4), (9.7, 6.6), (9, 7.4)], 24, c=0xffd9a8, sm=80); m.lathe([(9.7, 7), (9.9, 7.6), (9.3, 8)], 24, c=mixc(C, 0xffffff, .3), wob=.05); m.lathe([(9.2, 7.8), (9.4, 8.6), (8.6, 11), (6, 13), (3, 13.8), (0, 14)], 24, c=C, sm=80); [m.ball(.35, math.sin(k * 2.4) * k * .9, 13.6 - k * k * .06, math.cos(k * 2.4) * k * .9, 0xffffff, 5, 3) for k in range(1, 7)]
 @relic
 def R_chip(m):
     n, r = 28, 5; V, F, C = [(0, 4, 0), (0, 3.6, 0)], [], []; f = lambda x, z: 4 + x * x * 6 - z * z * 3
@@ -992,7 +999,7 @@ def R_cap(m):
         for k in range(n): a, b = i * n + k, i * n + (k + 1) % n; F.append((a, b, b + n, a + n))
     m.raw(V, F, 0xd03c30, METAL, 60); m.lathe([(7.7, 5.28), (0, 5.4)], 42, c=0xd8463a, mask=METAL); m.lathe([(5.6, 5.36), (5.4, 5.5), (0, 5.55)], 24, c=0xfff4e0); m.box(5, .12, 1.6, 0, 5.52, 0, 0xd03c30, 0); m.box(1.6, .12, 5, 0, 5.53, 0, 0xd03c30, 0)
 @relic
-def R_brick(m): C = 0xe8b820; m.box(26, 9.6, 13, 0, 0, 0, C, .35, seg=5, mask=GLOSS); [m.lathe([(2.2, 0), (2.2, 1.7), (2, 2), (0, 2)], 16, -9.6 + x * 6.4, 9.5, z, C, GLOSS, 40) for x in range(4) for z in (-3.2, 3.2)]
+def R_brick(m): C = 0xe8b820; m.shade = .45; m.box(26, 9.6, 13, 0, 0, 0, C, .35, seg=5, mask=GLOSS); m.shade = 1; [m.lathe([(2.2, 0), (2.2, 1.7), (2, 2), (0, 2)], 16, -9.6 + x * 6.4, 9.5, z, C, GLOSS, 40) for x in range(4) for z in (-3.2, 3.2)]
 @relic
 def R_duck(m):
     C = 0xffd030; m.blob([(-1, 6, 0, 8, (1.35, .8, 1.05)), (-9.4, 9, 0, 3.6), (-12, 11.6, 0, 1.8), (6, 11, 0, 4.4), (6.4, 16.6, 0, 6)], C, .6, 900, mask=GLOSS, sm=80, flat=0); m.push(12, 15.6, 0); m.ball(2.6, 0, 0, 0, 0xf08020, 10, 6, GLOSS, k=(1.4, .45, 1.05)); m.ball(2.2, -.4, -1, 0, 0xe07018, 10, 6, GLOSS, k=(1.2, .4, .9)); m.pop()
@@ -1001,10 +1008,10 @@ def R_duck(m):
 def R_pawn(m): m.lathe([(8, 0), (8.6, .6), (8.6, 2.2), (7.6, 3.2), (7.8, 4), (6.4, 5.2), (4, 7.4), (3, 11), (2.7, 15), (4.6, 15.8), (5, 16.6), (4.4, 17.4), (2.8, 17.8), (4.4, 19), (5.2, 21.4), (4.6, 24), (2.8, 25.9), (0, 26.6)], 24, c=0x4a3228, mask=GLOSS, sm=50)
 @relic
 def R_domino(m):
-    m.box(12, 24, 4.4, 0, 0, 0, 0xfaf6ea, .8, seg=5, mask=GLOSS); m.box(12.1, 24.1, 1, 0, 0, -1.8, 0x2a2220, .5); m.box(9.6, .5, .3, 0, 11.8, 2.15, 0x2a2220, 0); m.ball(.7, 0, 12, 2.2, GOLD, 8, 5, METAL, k=(1, 1, .5)); [m.lathe([(1.35, .2), (0, .22)], 12, x, y, 2.06, 0x2a2220, rx=math.pi / 2) for x, y in ((0, 18), (-3, 8.8), (3, 3.6), (-3, 3.6), (3, 8.8))]
+    m.shade = .25; m.box(12, 24, 4.4, 0, 0, 0, 0xfaf6ea, .8, seg=5, mask=GLOSS); m.shade = 1; m.box(12.1, 24.1, 1, 0, 0, -1.8, 0x2a2220, .5); m.box(9.6, .5, .3, 0, 11.8, 2.15, 0x2a2220, 0); m.ball(.7, 0, 12, 2.2, GOLD, 8, 5, METAL, k=(1, 1, .5)); [m.lathe([(1.35, .2), (0, .22)], 12, x, y, 2.06, 0x2a2220, rx=math.pi / 2) for x, y in ((0, 18), (-3, 8.8), (3, 3.6), (-3, 3.6), (3, 8.8))]
 @relic
 def R_marble(m):
-    m.ball(9, 0, 9, 0, 0x7ccaee, 24, 16, GLOSS); m.cur.f = [f for f in m.cur.f]
+    m.shade = .3; m.ball(9, 0, 9, 0, 0x7ccaee, 24, 16, GLOSS); m.shade = 1
     for q, c in ((0, 0xf07a4a), (2.1, 0xffe07a), (4.2, 0xffffff)): m.tube([(math.sin(t * 1.5 + q) * 8.98 * math.sin(t), 9 + 8.98 * math.cos(t), math.cos(t * 1.5 + q) * 8.98 * math.sin(t)) for t in [math.pi * (.1 + .8 * k / 14) for k in range(15)]], .75, c, 4, GLOSS, 80, r1=.3)
 @relic
 def R_robot(m):

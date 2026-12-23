@@ -44,13 +44,27 @@ function fireTick(dt) {
 }
 
 /* ───────── 이동 ───────── */
+// 건물을 뚫지 않고 둘레로 돌아간다. 목적지가 건물 안이면(집·창고) 그냥 들어가고, 안에서 나올 때도 막지 않는다
+const ROAM = { wander: 1, play: 1, visit: 1, dance: 1, line: 1, chat: 1 };
+const CAMP = { x: 0, y: 0 }; // 모닥불도 밟지 않는다
+function wallOf(x, y) { { const dx = x - V.cx, dy = y - V.cy; if (dx * dx + dy * dy < 144) { CAMP.x = V.cx; CAMP.y = V.cy; return { b: CAMP, r: 12, dx, dy }; } } for (const b of W.blds) if (b.built && !b.gone && b.kind !== 'field') { const r = bR(b.kind) * .82 + 2, dx = x - b.x, dy = y - b.y; if (dx * dx + dy * dy < r * r) return { b, r, dx, dy }; } return null; }
 function moveTo(e, tx, ty, speed, dt) {
+  const soft = e.kind === 'sheep' || e.kind === 'p' && !e.thief;
+  if (soft && (e.kind === 'sheep' || e.task && ROAM[e.task.type])) { const w = wallOf(tx, ty); if (w) { const l = hyp(w.dx, w.dy) || 1; tx = w.b.x + (l > 1 ? w.dx / l : 0) * (w.r + 1); ty = w.b.y + (l > 1 ? w.dy / l : 1) * (w.r + 1); } }
   const dx = tx - e.x, dy = ty - e.y, d = hyp(dx, dy);
   if (d < 2) { e.moving = false; return true; }
   let sp = speed; if (e.swim) sp *= .45; if (e.kind === 'p' && !e.thief && hasLaw('run')) sp *= 1.6;
   if (isNight() && e.kind === 'wolf') sp *= 1.15;
   const s = Math.min(d, sp * dt);
-  e.x += dx / d * s; e.y += dy / d * s;
+  let nx = e.x + dx / d * s, ny = e.y + dy / d * s;
+  if (soft) {
+    const w = wallOf(nx, ny);
+    if (w && hyp(tx - w.b.x, ty - w.b.y) > w.r && hyp(e.x - w.b.x, e.y - w.b.y) > w.r - 1.5) { // 걸음만큼 둘레를 따라 돈다
+      const a0 = Math.atan2(e.y - w.b.y, e.x - w.b.x), df = Math.atan2(ty - w.b.y, tx - w.b.x) - a0, a = a0 + (Math.sin(df) < 0 ? -1 : 1) * s / w.r; nx = w.b.x + Math.cos(a) * w.r; ny = w.b.y + Math.sin(a) * w.r;
+      if (wallOf(nx, ny) && wallOf(nx, ny).b !== w.b || !onBoard(nx, ny, 4)) { nx = e.x + dx / d * s; ny = e.y + dy / d * s; } // 건물이 다닥다닥 붙은 곳은 막히지 않게 지나간다
+    }
+  }
+  e.x = nx; e.y = ny;
   if (Math.abs(dx) > .5) e.face = dx < 0 ? -1 : 1;
   e.walk += s * .55; e.moving = true;
   if (e.kind === 'p' && !e.swim) { const i = tileAt(e.x, e.y); if (i >= 0) { const w0 = W.wear[i]; W.wear[i] = Math.min(1, w0 + s * .0016); if ((w0 * 8 | 0) !== (W.wear[i] * 8 | 0) && W.wear[i] > .25) W.dirty = true; } }
@@ -176,8 +190,8 @@ function chooseTask(p) {
   if (r < .3 && (o = near(W.rocks, o => o.s > 2.4, 420))) return setTask(p, 'quarry', o);
   if (r < .42 && (o = near(W.fields, o => o.built && o.growth > .5, 500))) return setTask(p, 'harvest', o);
   if (r < .5 && (o = near(W.bushes, o => o.berries >= 1, 300))) return setTask(p, 'forage', o);
-  if (r < .58 && (o = W.blds.find(b => b.kind === 'well' && b.built))) { const a = rand(0, TAU); return setTask(p, 'water', o, { ox: Math.cos(a) * rand(9, 13), oy: Math.sin(a) * rand(6, 9) + 5, wait: rand(2, 4) }); }
-  if (r < .66 && (o = shrineB())) { const a = rand(0, TAU); return setTask(p, 'pray', o, { ox: Math.cos(a) * rand(14, 22), oy: Math.sin(a) * rand(9, 14) + 6, wait: rand(4, 7) }); }
+  if (r < .58 && (o = W.blds.find(b => b.kind === 'well' && b.built))) { const a = rand(-.4, Math.PI + .4), d = bR(o.kind) * .82 + rand(3, 5); return setTask(p, 'water', o, { ox: Math.cos(a) * d, oy: Math.sin(a) * d, wait: rand(2, 4) }); }
+  if (r < .66 && (o = shrineB())) { const a = rand(-.4, Math.PI + .4), d = bR(o.kind) * .82 + rand(5, 12); return setTask(p, 'pray', o, { ox: Math.cos(a) * d, oy: Math.sin(a) * d, wait: rand(4, 7) }); }
   if (r < .76) { const q = pick(W.people); if (q !== p && !q.gone && !q.inside && !q.held && !q.air && !q.q && q.age >= 1 && hyp(q.x - p.x, q.y - p.y) < 160) return setTask(p, 'chat', q, { wait: rand(4, 7) }); }
   const bl = W.blds.filter(b => b.built);
   if (r < .92 && bl.length) { o = pick(bl); const a = rand(.2, Math.PI - .2), d = bR(o.kind) + rand(4, 12); return setTask(p, 'visit', null, { x: o.x + Math.cos(a) * d, y: o.y + Math.sin(a) * d, wait: rand(2, 5), look: o }); }
@@ -190,7 +204,7 @@ function runTask(p, dt) {
   const k = p.task; if (!k) return;
   const ret = () => { // 모닥불(식량은 창고가 있으면 창고)로 돌아가 내려놓기
     const st = p.carry === 'food' ? nearest(W.blds, p, b => b.kind === 'granary' && b.built) : null;
-    if (st ? moveTo(p, st.x + 4 * p.face, st.y + 12, 24, dt) : moveTo(p, V.cx + 8 * p.face, V.cy + 6, 24, dt)) { deliver(p); p.carry = null; releaseTask(p); }
+    if (st ? moveTo(p, st.x + 4 * p.face, st.y + bR(st.kind) * .82 + 4, 24, dt) : moveTo(p, V.cx + 12 * p.face, V.cy + 7, 24, dt)) { deliver(p); p.carry = null; releaseTask(p); }
   };
   switch (k.type) {
     case 'call': k.w += dt; if (moveTo(p, k.x, k.y, 78, dt) || k.w > 12) arrive(p, k); break;
@@ -259,7 +273,7 @@ function runTask(p, dt) {
     case 'build': {
       const s = k.t; if (s.gone || s.built) return releaseTask(p);
       const sr = bR(s.kind), sa = (p.id * 2.4) % TAU;
-      if (moveTo(p, s.x + Math.cos(sa) * (sr * .9), s.y + Math.sin(sa) * (sr * .6) + 4, 26, dt)) {
+      if (moveTo(p, s.x + Math.cos(sa) * (sr + 2), s.y + Math.sin(sa) * (sr * .9) + 2, 26, dt)) {
         p.moving = false; p.face = p.x < s.x ? 1 : -1; k.w += dt;
         if (R() < dt * 3) { SFX.tick(); part('chip', s.x + rand(-6, 6), s.y, { z: 6, vz: 40, vx: rand(-20, 20), g: 200, max: .5, c: '#d6a868', s: 1.2 }); }
         if (R() < dt * .1) say(p, pick(L.build), 1.6);
@@ -289,6 +303,15 @@ function runTask(p, dt) {
       }
       break;
     }
+  }
+}
+// 서 있는 사람끼리 포개지지 않게 살살 벌어진다 (엎드린 사람은 자리를 더 차지한다)
+function spreadOut(dt) {
+  const L = W.people.filter(p => !p.gone && !p.inside && !p.held && !p.air && !p.falling && !p.moving && !p.q && !(p.task && (p.task.type === 'build' || p.task.type === 'sleep')));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j], low = a.kneel > 0 || b.kneel > 0, r = low ? 14 : 8, w = low ? .68 : 1; let dx = (b.x - a.x) * w, dy = b.y - a.y; if (dx > r || dx < -r || dy > r || dy < -r) continue; // 엎드린 몸은 옆으로 길다
+    let d = hyp(dx, dy); if (d >= r) continue; if (d < .1) { dx = Math.cos(a.id * 2.4); dy = Math.sin(a.id * 2.4); d = 1; }
+    const s = Math.min((r - d) * .5, dt * (low ? 14 : 7)) / d; for (const [p, k] of [[a, -s], [b, s]]) { const x = p.x + dx * k, y = p.y + dy * k; if (onBoard(x, y, 6) && groundOk(x, y) && !wallOf(x, y)) { p.x = x; p.y = y; } }
   }
 }
 function updatePerson(p, dt) {
@@ -490,7 +513,7 @@ function housing() { // 집 배정
 }
 function addBaby(grown) {
   const hs = W.houses.filter(h => h.built && !h.burning), h = hs.length ? pick(hs) : null;
-  const x = h ? h.x + rand(-6, 6) : V.cx + rand(-14, 14), y = h ? h.y + 10 : V.cy + 12, b = newPerson(x, y, !grown); W.people.push(b); W.st.births++; housing(); return b;
+  const a = rand(.1, 3), x = h ? h.x + rand(-6, 6) : V.cx + Math.cos(a) * 26, y = h ? h.y + 10 : V.cy + 6 + Math.sin(a) * 16, b = newPerson(x, y, !grown); W.people.push(b); W.st.births++; housing(); return b;
 }
 function births(dt) {
   birthT -= dt; if (birthT > 0) return; const free = capacity() - popNow(); birthT = free > 8 ? 4 : free > 3 ? 7 : 11;

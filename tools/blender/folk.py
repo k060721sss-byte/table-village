@@ -107,14 +107,14 @@ def person(lo):
 for w_ in (0, 1): MODELS['folk_lo' if w_ else 'folk'] = lambda w=w_: person(w)
 
 
-def legs(m, xs, zs, r, h, c, foot, q=5):
+def legs(m, xs, zs, r, h, c, foot, q=5, up=1.15):
     for t, x, z in ((ARML, -xs, zs), (ARMR, xs, zs), (LEGL, -xs, -zs), (LEGR, xs, -zs)):
-        m.tag = t; m.lathe([(r * .8, 0), (r * .78, h * .5), (r * 1.15, h * 1.15)], q, x, 0, z, c, SELF, 80); m.box(r * 2.1, r * 1.3, r * 2.4, x, 0, z + r * .3, foot, 0 if r < .7 else .15)
+        m.tag = t; m.lathe([(r * .8, 0), (r * .78, h * .5), (r * 1.15, h * up)], q, x, 0, z, c, SELF, 80); m.box(r * 2.1, r * 1.3, r * 2.4, x, 0, z + r * .3, foot, 0 if r < .7 else .15)
 
 
 def sheep():
     m = Model('sheep', 33, dist=5, ao=.9); m.cull = False; m.solid = {0, 1, 2, 3, 4, 5}; m.push(k=1.35)
-    legs(m, 1.7, 2.2, .62, 3, 0x4a403c, 0x2e2624); m.tag = TORSO
+    legs(m, 1.6, 2.1, .68, 3, 0x5a4e4a, 0x2e2624, up=1.75); m.tag = TORSO
     m.puffs([(0, 5.4, -.2, 3.1), (0, 5.8, 2.1, 2.6), (0, 5.5, -2.7, 2.7), (-1.5, 6.6, .5, 2.2), (1.5, 6.6, -.7, 2.2), (0, 7.3, .3, 2.1)], 0xcfc6ba, 0xfffdf6, SELF, .05, 40); m.ball(1, 0, 6, -5.2, 0xf6f0e6, 6, 4)
     m.tag = HEAD; m.ball(1.75, 0, 7.5, 5.3, 0x4a403e, 9, 7, k=(.92, .95, 1.25)); m.ball(1.55, 0, 9, 4.3, 0xfaf6ee, 7, 5, sm=40)
     for s in (-1, 1): m.ball(1, s * 2.1, 7.9, 4.7, 0x5a4c48, 6, 4, k=(1.2, .45, .7), rz=-s * .3)
@@ -125,14 +125,16 @@ def sheep():
 
 
 def wolf():
-    m = Model('wolf', 34, dist=5, ao=.9); m.cull = False; m.solid = {0, 1, 2, 3, 4, 5}; m.push(k=1.35); C, D, L = 0x767a86, 0x565a66, 0xb8bac0
-    legs(m, 1.35, 3.1, .72, 4.2, C, D); m.tag = TORSO
-    m.lathe([(.6, -5), (1.9, -4.3), (2.1, -2), (2, 0), (2.6, 2.4), (2.4, 4), (1.4, 5.4), (0, 5.8)], 9, 0, 5.8, 0, C, SELF, 70, rx=math.pi / 2, jit=.05); m.puffs([(0, 7, 3.2, 2.3), (0, 6.9, .8, 1.9)], D, 0x8a8e9a, SELF, .1, 0, d=1)
-    m.tube([(0, 6.4, -4.4), (0, 6.8, -6.6), (0, 5.9, -8.8)], .95, D, 6, r1=.25)
-    m.tag = HEAD; m.ball(2.1, 0, 8.8, 5.9, 0x82868f, 9, 7, k=(1, .92, 1)); m.lathe([(1.25, 0), (.95, 1.7), (.55, 2.8), (0, 3)], 7, 0, 8.3, 7, L, SELF, 70, rx=math.pi / 2 + .12, sz=.8); m.ball(.5, 0, 8.3, 9.9, 0x1e1a1e, 6, 4)
-    for s in (-1, 1): m.lathe([(.95, 0), (0, 2.6)], 4, s * 1.25, 10, 5.4, D, SELF, 0, rz=-s * .2, sz=.6)
+    m = Model('wolf', 34, dist=5, ao=.9); m.cull = False; m.solid = {0, 1, 2, 3, 4, 5}; m.push(k=1.35); C, D, L = 0x7e838f, 0x5a5e6a, 0xc8cad0
+    legs(m, 1.45, 3.1, .78, 4.2, C, D); m.tag = TORSO
+    m.lathe([(0, -5.2), (1.5, -4.9), (2.2, -3.4), (1.95, -.8), (2.3, 1.4), (2.7, 3.2), (2.2, 4.8), (1.2, 5.6)], 10, 0, 6, 0, [C, C, C, C, C, C, L], SELF, 80, rx=math.pi / 2, sx=.95, sz=1.05)
+    m.lathe([(1.9, 0), (3.15, .5), (2.9, 1.5), (2.2, 2.6)], 10, 0, 7, 2.6, [0x9a9ea8, C, C], SELF, 0, rx=math.pi / 2 - .35, wob=.1)  # 목털
+    m.lathe([(1.15, -5), (1.25, -2.6), (1.2, .2), (.9, 2.2)], 7, 0, 7.15, 0, D, SELF, 80, rx=math.pi / 2, sz=1.05)  # 등줄기
+    m.lathe([(.5, 0), (1.25, 1.6), (1.5, 3), (1.05, 4.6), (0, 6.2)], 8, 0, 6.8, -4.2, [C, C, D, L], SELF, 60, rx=-math.pi / 2 - .35)
+    m.tag = HEAD; m.ball(2.45, 0, 9, 5.9, C, 10, 7, k=(1.05, .94, .95)); m.lathe([(1.5, 0), (1.2, 1.3), (.85, 2.3), (0, 2.6)], 8, 0, 8.4, 7.4, L, SELF, 80, rx=math.pi / 2 + .1, sz=.82); m.ball(.55, 0, 8.75, 9.95, 0x1e1a1e, 6, 4)
+    for s in (-1, 1): m.lathe([(1.1, 0), (0, 2.7)], 4, s * 1.45, 10.5, 5.5, D, SELF, 0, rz=-s * .18, sz=.6); m.lathe([(.62, 0), (0, 1.7)], 3, s * 1.42, 10.7, 6.0, 0xd8a0a0, SELF, 0, rz=-s * .18, sz=.4); m.ball(1.15, s * 1.75, 8.2, 6.5, L, 6, 4, k=(.7, .8, .9))
     m.tag = EYES
-    for s in (-1, 1): m.ball(.42, s * .95, 9.4, 7.6, 0xffffff, 6, 4, EYE)
+    for s in (-1, 1): m.ball(.5, s * 1.05, 9.6, 7.85, 0xffffff, 6, 4, EYE)
     m.tag = OH; m.box(1.3, .3, 1.8, 0, 7.1, 8, 0x8a2a2a, 0, rx=.3); [m.cone(.22, .7, s * .5, 7.4, 9.1, 0xffffff, 4) for s in (-1, 1)]
     m.tag = STARS; [m.ico(.8, math.sin(a) * 3.4, 13, 5 + math.cos(a) * 3.4, 0xffd34a, 0, 0) for a in (0, 2.1, 4.2)]
     return m

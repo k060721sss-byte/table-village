@@ -234,6 +234,7 @@ function update(dt) {
   if (W.fireCount && R() < Math.min(.5, W.fireCount * .02)) SFX.crackle();
   updWorldObjs(dt);
   for (const p of W.people) if (!p.gone) updatePerson(p, dt);
+  spreadOut(dt);
   for (const a of W.animals) if (!a.gone) updateAnimal(a, dt);
   W.people = W.people.filter(p => !p.gone);
   W.animals = W.animals.filter(a => !a.gone);

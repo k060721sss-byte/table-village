@@ -33,7 +33,7 @@ ptrs:5 · isGesture:6 · groundAt:7 · pickS:12 · holdPos:23 · pickCoin:28 · 
 detTex:5 · woodT:5 · detailTex:7 · dataTex:19 · woodTex:20 · woodMat:35 · terTA:51 · terTB:51 · terU:51 · terMat:52 · DECO_CAP:97 · hsh:98 · initDeco:99 · updDeco:100
 
 ## js/life.js
-ignite:5 · fireTick:11 · moveTo:47 · randGround:59 · dangerFor:66 · fleeFrom:76 · airPhysics:84 · land:91 · updFalling:125 · DEATH:135 · kill:144 · releaseTask:163 · setTask:164 · freeRes:165 · nearest:166 · chooseTask:167 · deliver:188 · runTask:189 · updatePerson:294 · updateAnimal:365 · updWorldObjs:427 · homeT:485 · birthT:485 · travelT:485 · housing:486 · addBaby:491 · births:495 · growTable:501 · travelers:509
+ignite:5 · fireTick:11 · ROAM:48 · CAMP:49 · wallOf:50 · moveTo:51 · randGround:73 · dangerFor:80 · fleeFrom:90 · airPhysics:98 · land:105 · updFalling:139 · DEATH:149 · kill:158 · releaseTask:177 · setTask:178 · freeRes:179 · nearest:180 · chooseTask:181 · deliver:202 · runTask:203 · spreadOut:309 · updatePerson:317 · updateAnimal:388 · updWorldObjs:450 · homeT:508 · birthT:508 · travelT:508 · housing:509 · addBaby:514 · births:518 · growTable:524 · travelers:532
 
 ## js/main.js
 startGame:5 · godTitle:31 · interview:51 · newGame:70 · askNew:79 · showStart:83 · last:101 · camTween:101 · stepCam:102 · frame:109 · i18nDom:123 · langSwitch:130
@@ -42,7 +42,7 @@ startGame:5 · godTitle:31 · interview:51 · newGame:70 · askNew:79 · showSta
 NOFLAG:5 · LOWK:6 · roofTint:8 · makeHouse:9 · raise:11 · makeBld:17 · beamT:35 · shrineInto:37 · relicSlot:48 · buildRelics:49 · makeTrain:56 · freeG:67 · syncB:69 · animB:82 · ghostOf:100
 
 ## js/powers.js
-grab:5 · plantSeed:15 · doPower:26 · bless:52 · forTiles:71 · lightning:78 · meteorImpact:113 · mugHit:157 · updMeteors:164 · updCloud:181 · PARTY_CD:213 · party:214 · fireAcc:224 · birdT:224 · breedT:224 · spreadT:224 · sampleT:224 · musT:224 · musI:224 · update:225 · seasonFx:290
+grab:5 · plantSeed:15 · doPower:26 · bless:52 · forTiles:71 · lightning:78 · meteorImpact:113 · mugHit:157 · updMeteors:164 · updCloud:181 · PARTY_CD:213 · party:214 · fireAcc:224 · birdT:224 · breedT:224 · spreadT:224 · sampleT:224 · musT:224 · musI:224 · update:225 · seasonFx:291
 
 ## js/quests.js
 NOTHIEF:4 · qPick:5 · farSpot:6 · QT:9 · JUDGE:60 · questT:66 · updQuests:67 · lastQ:84 · spawnQuest:85 · qPos:96 · clearQ:97 · dropQuest:104 · failQuest:105 · finishQuest:110 · qPerson:123 · qGrab:139 · qLand:150 · qTool:174 · tapQuest:185 · focusQuest:201 · camTo:206 · cardT:209 · updCards:210 · askCard:218 · answerCard:221
