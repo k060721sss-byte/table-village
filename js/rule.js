@@ -27,7 +27,7 @@ function summon(w) {
 }
 function arrive(p, k) {
   releaseTask(p); p.moving = false; p.face = p.x < k.cx ? 1 : -1; p.at = { x: k.cx, y: k.cy }; p.kneel = rand(1.8, 2.8); p.love = Math.min(1, p.love + .02);
-  if (++k.c.n === 1) count('call'); if (k.c.n < 4) say(p, k.c.n === 1 || R() < .6 ? pick(L.call) : '!', 2, true);
+  if (++k.c.n === 1) { if (!W.g.chief && p.age >= 1) W.g.chief = p.name; count('call'); } if (k.c.n < 4) say(p, k.c.n === 1 || R() < .6 ? pick(L.call) : '!', 2, true);
   for (const q of W.quests.slice()) if (q.type === 'gather' && hyp(p.x - q.ring.x, p.y - q.ring.y) < q.r) { q.prog = Math.max(q.prog, k.c.n); updQuestUI(); if (q.prog >= q.need) finishQuest(q); }
 }
 

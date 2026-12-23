@@ -192,6 +192,9 @@ Object.assign(EN, {
 Object.assign(EN, {
   // ── 영주 (index.html)
   '5분만 · 영주 놀이': '5분만 · Playing lord',
+  '탁자 위에서 두 사람이 눈을 떴다.<br>집도 없고 밭도 없다.<br>당신은 이곳을 다스리는 <b>영주</b>다.': 'Two people woke up on a table.<br>No house, no field.<br>You are the <b>lord</b> of this place.',
+  '땅을 누르면 자리가 옮겨져요': 'Tap the ground to move it',
+  '🪙 세금을 걷어': '🪙 Collect taxes', '🔨 마을을 짓고': '🔨 Build the village', '👑 왕국까지 키운다': '👑 Grow a kingdom',
   '탁자 위에 작은 마을이 생겼다.<br>당신은 그곳을 다스리는 <b>영주</b>다.<br>해도 비도 당신이 정한다.': 'A tiny village appeared on the table.<br>You are the <b>lord</b> who rules it.<br>Sun and rain do as you say.',
   '✋ 가끔은 집어 던지고': '✋ Toss someone now and then',
   '새 마을 만들기': 'Start a new village',

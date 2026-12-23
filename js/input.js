@@ -43,7 +43,8 @@ function beginAct(sx, sy) {
   if (sheet) closeSheet();
   if (placing) { const w = groundAt(sx, sy); if (w.miss) return; const near = hyp(w.x - placing.x, w.y - placing.y) < bR(placing.kind) + 26; act = near ? { type: 'place', dx: placing.x - w.x, dy: placing.y - w.y } : { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false, put: w }; return; }
   if (tapEvent(sx, sy)) { act = { type: 'ev', lx: sx, ly: sy }; return; }
-  if (!window.VISIT) { const c = pickCoin(sx, sy); if (c) { W.lastAct = W.clock; W.idleWarned = false; collect(c); act = { type: 'coins', sx, sy, b: c }; return; } if (tapQuest(sx, sy)) { W.lastAct = W.clock; return; } }
+  if (!window.VISIT) { const c = pickCoin(sx, sy); if (c) { W.lastAct = W.clock; W.idleWarned = false; collect(c); if (!(tool === 'rain' && c.kind === 'field')) { act = { type: 'coins', sx, sy, b: c }; return; } } // 비를 내리려고 밭을 누르면 동전도 걷고 비도 내린다
+    if (tapQuest(sx, sy)) { W.lastAct = W.clock; return; } }
   const w = groundAt(sx, sy); if (w.miss) return;
   const mr = W.memoR;
   if (w.x > mr.x - 4 && w.x < mr.x + mr.w + 4 && w.y > mr.y - 4 && w.y < mr.y + mr.h + 4) { $('#memo').classList.remove('hide'); discover('memo'); SFX.tick(); return; }

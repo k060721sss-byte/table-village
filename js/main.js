@@ -13,14 +13,14 @@ function startGame() {
   } else if (W.sessions > 1) { // 이어서 보기
     const moved = W.g.moved, o = catchUp(); delete W.g.moved;
     greet(['영주님이 돌아오셨다!', '오랜만이에요!', '하늘이 다시 밝아졌어', '보고 싶었어요']);
-    if (moved) showCard(`<p class="kicker">${T2('탁자를 새로 닦았어요', 'We wiped the table')}</p><h2 class="ttl">${T2('마을이 달라졌어요', 'The village has changed')}</h2><p class="lead">${K2('이제 35단계까지 자라고, 집은 움막부터 시작해요. 법도 정할 수 있어요. {v}{v:은/는} <b>{n}단계</b>부터 이어집니다.', 'It now grows to stage 35, homes start as huts, and you can declare laws. {v} continues from <b>stage {n}</b>.', { v: V.name, n: ST() })}</p><button class="btn" data-ok>${T2('좋아', 'Nice')}</button>`);
+    if (moved) showCard(`<p class="kicker">${T2('탁자를 새로 닦았어요', 'We wiped the table')}</p><h2 class="ttl">${T2('마을이 달라졌어요', 'The village has changed')}</h2><p class="lead">${K2('이제 35단계까지 자라고, 집은 움막부터 시작해요. 법도 정할 수 있어요. {v}{v:은/는} <b>{n}단계</b>부터 이어집니다.', 'It now grows to stage 35, homes start as huts, and you can declare laws. {v} continues from <b>stage {n}</b>.', { v: V.name, n: ST() })}</p><p class="ms">${T2('이미 서 있는 건물은 예전에 지은 것들이에요.<br>차근차근 보고 싶으면 새로 시작해도 좋아요.', 'The buildings already here are from before.<br>You can also start fresh and see it from the beginning.')}</p><button class="btn" data-ok>${T2('이어서 하기', 'Continue')}</button><br><button class="linkbtn" id="mvNew">${tr('새 마을 만들기')}</button>`, () => { $('#mvNew').onclick = () => { closeCard(); askNew(); }; });
     else if (o.ms > 6e5 || o.day) setTimeout(() => showBack(o), 700);
     if (W.g.end === 1) setTimeout(ending, 1200);
   } else {
     const [a, b] = W.people; W.sessions = 1;
     log(K('<b>{a}{a:과/와} {b}</b>{b:이/가} 탁자 위에서 눈을 떴다.', { a: a.name, b: b.name }));
     setTimeout(() => { say(a, '…여긴 어디지?', 2.5, true); }, 600);
-    setTimeout(() => { say(b, '거대한 컵이 있어', 2.5, true); }, 2200);
+    setTimeout(() => { say(b, T2('춥다… 집도 없고', 'It\'s cold… and no house'), 2.5, true); }, 2200);
     setTimeout(() => { pillar(V.cx, V.cy, 30, '#fff0b8', 2.4); W.lightFx = { x: V.cx, y: V.cy, r: 160, t: 1.6 }; SFX.bless(); W.handAt = { x: V.cx + 20, y: V.cy + 6, t: 2.4 }; say(a, T2('하늘에… 손이…?', 'In the sky… a hand…?'), 2.4, true); }, 4300);
     setTimeout(() => { for (const p of [a, b]) if (free(p)) p.kneel = 3; say(b, T2('여, 영주님이신가 봐!', 'It must be… our lord!'), 2.8, true); }, 6200);
   }
@@ -90,10 +90,10 @@ function showStart() {
     $('#go').textContent = tr('놀러 들어가기');
   } else if (has) {
     const ms = nowMs() - W.g.seen, pj = W.g.proj || curSite();
-    ci.innerHTML = `<b>${V.name}</b>${era}<br>${info}<br><small>${pj && nowMs() >= pj.t1 ? K2('🔨 {n}{n:이/가} 다 지어졌어요!', '🔨 The {n} is finished!', { n: BLD[pj.kind].name }) : ms > 6e5 ? K2('🪙 {t} 동안 세금이 쌓였어요.', '🪙 Taxes piled up for {t}.', { t: dur(ms) }) : tr('사람들이 당신을 기다리고 있어요.')}</small>`;
+    ci.innerHTML = `<b>${V.name}</b>${era}<br>${info}<br><small>${pj && nowMs() >= pj.t1 ? K2('🔨 {n}{n:이/가} 다 지어졌어요!', '🔨 The {n} is finished!', { n: BLD[pj.kind].name }) : ms > 6e5 ? K2('🪙 {t} 동안 세금이 쌓였어요.', '🪙 Taxes piled up for {t}.', { t: dur(ms) }) : tr('사람들이 당신을 기다리고 있어요.')}</small>${goalLine()}`;
     $('#go').textContent = tr('이어서 다스리기');
   } else $('#go').textContent = tr('세상 시작하기');
-  ci.classList.toggle('hide', !has && !window.VISIT); $('#fresh').classList.toggle('hide', !has);
+  document.querySelectorAll('#start .lead, #start .how').forEach(e => e.classList.toggle('hide', !!has)); ci.classList.toggle('hide', !has && !window.VISIT); $('#fresh').classList.toggle('hide', !has);
   $('#start').classList.remove('hide');
 }
 
@@ -153,7 +153,7 @@ $('#bBuild').addEventListener('click', () => sheet && sheet.id === 'build' ? clo
 $('#bRelic').addEventListener('click', openRelics);
 $('#bGift').addEventListener('click', takeGift);
 $('#shX').addEventListener('click', closeSheet);
-$('#goals').addEventListener('click', e => { if (e.target.closest('#bUp')) return stageUp(); const g = e.target.closest('[data-g]'); if (g) goalTap(+g.dataset.g); });
+$('#goals').addEventListener('click', e => { if (e.target.closest('#bUp')) return stageUp(); const g = e.target.closest('[data-g]'); if (g) pinGoal(+g.dataset.g); });
 $('#proj').addEventListener('click', () => { const s = curSite(); if (!s) return; if (s.x !== undefined) camTo(s.x, s.y, .5); tip(T2('🙏 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙏 Wishes and events speed up construction.'), 3000); });
 $('#pq').addEventListener('click', () => { const p = W.card && W.card.p; if (p && !p.gone) camTo(p.x, p.y, .4); });
 $('#pyes').addEventListener('click', () => answerCard(true));

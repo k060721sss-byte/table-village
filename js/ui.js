@@ -11,7 +11,7 @@ function log(text, kind = '', key = null, cd = 0) {
   if (!started) return;
   const d = document.createElement('div'); if (kind) d.className = kind;
   d.innerHTML = text; logEl.appendChild(d);
-  while (logEl.children.length > 3) logEl.firstChild.remove();
+  while (logEl.children.length > (ST() < 4 ? 1 : 3)) logEl.firstChild.remove();
   setTimeout(() => d.remove(), 6500);
 }
 let toastT = 0;
@@ -24,7 +24,7 @@ function discover(id) {
   const d = DISC.find(x => x[0] === id); if (!d || window.VISIT) return;
   const isNew = !found[id];
   found[id] = 1; try { localStorage.setItem('tv_disc_v1', JSON.stringify(found)); } catch (e) {}
-  if (isNew) setTimeout(() => log(K2('🔍 발견! <b>{a}</b> · {b}', '🔍 Discovery! <b>{a}</b> · {b}', { a: d[1], b: d[2] }), 'gold'), 300);
+  if (isNew && ST() > 3) setTimeout(() => log(K2('🔍 발견! <b>{a}</b> · {b}', '🔍 Discovery! <b>{a}</b> · {b}', { a: d[1], b: d[2] }), 'gold'), 300);
 }
 
 /* ───────── 도구 줄 ───────── */
@@ -69,46 +69,33 @@ function updateHud() {
   setTxt($('#cInc'), '+' + fmt(incNow) + T2('/분', '/min')); $('#cInc').classList.toggle('long', $('#cInc').textContent.length > 6);
   setTxt($('#sPop'), popNow()); setTxt($('#sCap'), '/' + capacity());
   setTxt($('#sMood'), `${moodIco(g.mood)} ${Math.round(g.mood)}`);
-  $('#sMood').classList.toggle('hide', st < 5);
-  setTxt($('#sSeason'), S.ico); $('#sSeason').title = `${S.name} · ${S.eff}`; $('#sSeason').classList.toggle('hide', st < 5);
+  $('#sMood').classList.toggle('hide', st < 6); $('#faithPill').classList.toggle('hide', st < 3); $('#popPill').classList.toggle('hide', !W.houses.length); // 쓸 데가 생길 때 하나씩 보여 준다
+  setTxt($('#sSeason'), S.ico); $('#sSeason').title = `${S.name} · ${S.eff}`; $('#sSeason').classList.toggle('hide', st < 8);
+  $('#toolRow').classList.toggle('hide', st < 3 && !window.VISIT); $('#bBuild').classList.toggle('hide', st < 2 && !g.cnt.call && !W.houses.length); document.body.classList.toggle('early', st < 2);
   $('#fBar').style.width = (W.faith / maxFaith() * 100) + '%'; setTxt($('#fVal'), Math.floor(W.faith));
   TOOLS.forEach(t => t.el && t.el.classList.toggle('poor', W.faith < t.cost));
   setHtml($('#buffs'), g.buffs.filter(b => b.t > nowMs()).map(b => `<span class="pill buff">${b.ico} ×${b.m} <small>${dur(b.t - nowMs())}</small></span>`).join(''));
   if (window.VISIT) return;
   updGoals();
-  const gf = $('#bGift'), ok = g.gift >= GIFT_LEN; gf.classList.toggle('ready', ok); gf.classList.toggle('hide', st < 2);
+  const gf = $('#bGift'), ok = g.gift >= GIFT_LEN; gf.classList.toggle('ready', ok); gf.classList.toggle('hide', st < 3);
   setTxt($('#giftT'), ok ? T2('받기', 'Open') : dur((GIFT_LEN - g.gift) * 1000)); gf.style.setProperty('--p', clamp(g.gift / GIFT_LEN, 0, 1));
-  $('#bRelic').classList.toggle('hide', !relicN() && st < 5);
-  const can = KINDS.some(k => (canBuildMore(k) && !(BLD[k].min >= .5 && curSite()) && g.coin >= buildCost(k)) || (lowest(k) && g.coin >= costOf(k, lowest(k).lv + 1)));
-  $('#bBuild').classList.toggle('can', can);
+  $('#bRelic').classList.toggle('hide', !relicN());
+  const can = [...goalKinds()].some(k => BLD[k] && ((canBuildMore(k) && !(BLD[k].min >= .5 && curSite()) && g.coin >= buildCost(k)) || (lowest(k) && g.coin >= costOf(k, lowest(k).lv + 1)))); // 할 일에 필요한 것을 살 수 있을 때만 점을 찍는다
+  $('#bBuild').classList.toggle('can', can && st > 1);
   for (const q of W.quests) if (q.el) { q.el.style.setProperty('--p', clamp(q.t / q.max, 0, 1)); q.el.classList.toggle('hurry', q.t < 12); }
   if (sheet && sheet.live) sheet.live();
 }
 function updGoals() {
   const st = ST(), box = $('#goals'); if (st >= MAX_ST) { box.classList.add('hide'); return; }
-  const gl = goals(), up = canUp(), site = curSite(); box.classList.remove('hide');
+  const gl = goals(), up = canUp(), site = curSite(), ok = st + gl.map(g => +g.ok).join(''), nx = newsOf(st + 1)[0]; box.classList.toggle('hide', st < 2 && !W.g.cnt.call && !W.houses.length);
+  if (GD.ok !== ok) { const o = GD.ok; GD.ok = ok; GD.fresh = o.length === ok.length && o.slice(0, -gl.length) === String(st) ? gl.findIndex((g, i) => g.ok && o[o.length - gl.length + i] === '0') : -1; if (GD.fresh >= 0) { GD.freshT = 1.2; SFX.chime(); } }
   let h = `<div class="gh">${K2('{n}단계까지', 'To stage {n}', { n: st + 1 })} <b>${gl.filter(g => g.ok).length}/${gl.length}</b></div>`;
-  h += gl.map((g, i) => `<button class="goal${g.ok ? ' ok' : ''}" data-g="${i}"><i>${g.ok ? '✅' : g.ico}</i><span>${g.txt}</span>${g.need > 1 && !g.ok ? `<em>${g.have}/${g.need}</em>` : ''}</button>`).join('');
+  h += gl.map((g, i) => `<button class="goal${g.ok ? ' ok' : i === GD.i ? ' now' : ''}${i === GD.fresh && GD.freshT > 0 ? ' fresh' : ''}" data-g="${i}"><i>${g.ok ? '✅' : g.ico}</i><span>${g.txt}</span>${g.need > 1 && !g.ok ? `<em>${g.have}/${g.need}</em>` : ''}</button>`).join('');
   if (up) h += `<button class="btn up" id="bUp">👑 ${K2('{n}단계 선포!', 'Proclaim stage {n}!', { n: st + 1 })}</button>`;
+  else if (nx) h += `<p class="gn">🔓 ${K2('마치면 {n}', 'Next: {n}', { n: nx[0] + ' ' + nx[1] })}</p>`;
   setHtml(box, h); box.classList.toggle('ready', up);
   const pj = $('#proj'); pj.classList.toggle('hide', !site);
   if (site) { const p = clamp((nowMs() - site.t0) / Math.max(1, site.t1 - site.t0), 0, 1); setTxt($('#pjIco'), BLD[site.kind].ico); setTxt($('#pjName'), BLD[site.kind].name); setTxt($('#pjT'), dur(site.t1 - nowMs())); $('#pjBar').style.width = p * 100 + '%'; }
-}
-function goalTap(i) {
-  const s = goals()[i]; if (!s || s.ok) return; const [t, a] = s.g; SFX.tick();
-  if (t === 'n' || t === 'lv') return openBuild(a);
-  if (t === 'hl') return openBuild('house'); if (t === 'fl') return openBuild('field');
-  if (t === 'pop') { tip(T2('👥 집이 늘고 레벨이 오르면 식구가 늘어요. 흙으로 사람을 빚을 수도 있어요.', '👥 More and better houses bring more villagers. You can also mold one from clay.')); return openBuild('house'); }
-  if (t === 'req') { if (W.quests[0]) return focusQuest(W.quests[0]); return tip(T2('🙏 곧 누군가 하늘에 대고 소원을 빌 거예요.', '🙏 Someone will make a wish soon.')); }
-  if (t === 'call') { selectTool('hand', true); return tip(T2('👆 손 도구로 빈 땅을 누르세요. 다들 달려와 엎드려요.', '👆 Tap empty ground with the hand. They come running.')); }
-  if (t === 'law') return openLaw();
-  if (t === 'sun') { selectTool('sun', true); return tip(T2('☀️ 화면을 꾹 누른 채 옆으로 미세요. 해가 따라와요.', '☀️ Press and drag sideways. The sun follows.')); }
-  if (t === 'clay') { selectTool('human', true); return tip(TOOL.human.desc); }
-  if (t === 'evt') return tip(T2('🐾 탁자 위로 뭔가 떨어지면 톡톡 두드리세요. 곧 와요.', '🐾 When something lands on the table, tap it. Any minute now.'));
-  if (t === 'card') return tip(T2('📜 곧 누군가 청을 올릴 거예요. 허가하거나 거절하세요.', '📜 A petition is coming. Grant it or deny it.'));
-  if (t === 'relic') return tip(T2('🧸 소원과 탁자 사건을 해결하면 가끔 나와요. 하루에 하나는 꼭 드려요.', '🧸 Wishes and table events drop these sometimes. You get one every day.'));
-  if (t === 'party') { selectTool('party', true); return tip(TOOL.party.desc); }
-  tip(T2('🪙 건물 위에 뜬 동전을 누르거나 쓸어 담으세요.', '🪙 Tap or swipe the coins above buildings.'));
 }
 function updQuestUI() {
   const box = $('#quests'); box.innerHTML = '';
@@ -174,7 +161,7 @@ function openMenu() {
   openSheet('menu', `${V.name}`, `<p class="mt">${K2('사람들은 당신을 <b>{t}</b>{t:이라/라} 부른다', 'They call you <b>{t}</b>', { t: qt(t) })}<small>${sub}</small></p>
     <p class="ms">${S.ico} <b>${S.name}</b> ${S.eff} <small>${K2('내일은 {n}', 'Tomorrow: {n}', { n: `${N.ico} ${N.name}` })}</small></p>
     <div class="grid"><div><b>${fmt(g.tot.coin)}</b><span>${T2('걷은 세금', 'Taxes')}</span></div><div><b>${g.tot.req}</b><span>${T2('들어준 소원', 'Wishes')}</span></div><div><b>${g.tot.evt}</b><span>${T2('탁자 사건', 'Events')}</span></div><div><b>${W.st.births}</b><span>${tr('태어난 아기')}</span></div><div><b>${W.st.throws}</b><span>${tr('던진 횟수')}</span></div><div><b>${g.stamps}</b><span>${T2('들른 날', 'Days visited')}</span></div></div>
-    <div class="mbtns">${v ? '' : `<button class="btn sub sm" data-m="save">${tr('💾 저장하고 나가기')}</button><button class="btn sub sm" data-m="share">${tr('📮 자랑하기')}</button>`}
+    <div class="mbtns">${v ? '' : `<button class="btn sub sm" data-m="save">${tr('💾 저장하고 나가기')}</button><button class="btn sub sm" data-m="share">${tr('📮 자랑하기')}</button><button class="btn sub sm" data-m="help">${T2('❓ 하는 법', '❓ How to play')}</button>`}
     ${SRV ? `<button class="btn sub sm" data-m="gal">${tr('🌍 구경하기')}</button>` : ''}<button class="btn sub sm" data-m="lang">${T2('🌐 English', '🌐 한국어')}</button>${v ? `<a class="btn sub sm" href="./">${tr('🏠 내 탁자로')}</a>` : ''}</div>
     ${v ? '' : `<button class="linkbtn" data-m="new">${tr('새 마을 만들기')}</button>`}`);
 }
@@ -192,7 +179,7 @@ $('#shB').addEventListener('click', e => {
   else if ((t = q('[data-law]'))) proclaim(t.dataset.law);
   else if (q('[data-move]')) startPlace(sheet.b.kind, sheet.b);
   else if ((t = q('[data-r]'))) { const r = RELIC[t.dataset.r]; $('#relD').innerHTML = `${r.ico} <b>${r.name}</b> ${r.desc}`; $('#shB').scrollTop = 0; SFX.tick(); }
-  else if ((t = q('[data-m]'))) ({ save: saveAndExit, share: () => { closeSheet(); openShare(); }, gal: () => { closeSheet(); openGallery(); }, lang: () => { saveGame(); setLang(EN_ON ? 'ko' : 'en'); }, new: askNew })[t.dataset.m]();
+  else if ((t = q('[data-m]'))) ({ help: showHelp, save: saveAndExit, share: () => { closeSheet(); openShare(); }, gal: () => { closeSheet(); openGallery(); }, lang: () => { saveGame(); setLang(EN_ON ? 'ko' : 'en'); }, new: askNew })[t.dataset.m]();
 });
 
 /* ───────── 카드 (단계 올림 · 돌아온 날 · 끝) ───────── */
@@ -206,13 +193,15 @@ function closeCard() { const c = cardOn; cardOn = false; $('#end').classList.add
 $('#endCard').addEventListener('click', e => { if (e.target.closest('[data-ok]')) closeCard(); });
 const li = n => `<li><i>${n[0]}</i><div><b>${n[1]}</b><small>${n[2]}</small></div></li>`;
 function showStage(st, gift) {
-  const era = eraIdx(st) !== eraIdx(st - 1), news = newsOf(st), nx = newsOf(st + 1);
+  const era = eraIdx(st) !== eraIdx(st - 1), news = newsOf(st);
   showCard(`<p class="kicker">${V.name}</p><p class="big-st">${K('{n}단계', { n: st })}</p>${era ? `<p class="era">${eraName(st)}</p><p class="ms">${K2('사람들은 이제 당신을 <b>「{n}」</b>{n:이라/라} 부른다', 'They now call you <b>“{n}”</b>', { n: CALLS[eraIdx(st)] })}</p>` : ''}
     <p class="god-sub">🪙 +${fmt(gift)} · 👑 ${T2('가득', 'full')}</p>
-    ${news.length ? `<p class="sec">${T2('새로 열렸어요', 'Unlocked')}</p><ul class="news">${news.map(li).join('')}</ul>` : ''}
-    ${nx.length ? `<p class="teaser">${T2('다음 단계에는', 'Next stage')} <b>${nx.map(n => n[0]).join(' ')}</b></p>` : ''}
-    <button class="btn" data-ok>${T2('그리하라', 'So be it')}</button>`, null, () => { const k = KINDS.find(k => BLD[k].at === st); if (k && st <= 6) shake($('#bBuild'), 'nudge'); });
+    ${news.length ? `<p class="sec">${T2('이제 할 수 있어요', 'Now you can')}</p><div class="hero"><i>${news[0][0]}</i><b>${news[0][1]}</b><small>${news[0][2]}</small></div>` : ''}
+    ${news.length > 1 ? `<p class="also">${T2('그 밖에', 'Also new')} ${news.slice(1).map(n => `<span>${n[0]} ${n[1]}</span>`).join('')}</p>` : ''}
+    <button class="btn" data-ok>${T2('그리하라', 'So be it')}</button>`, null, () => { GD.show = 14; hintT = 0; });
 }
+// 하던 일 한 줄 (다시 왔을 때 어디까지 했는지)
+const goalLine = () => { if (ST() >= MAX_ST) return ''; const gl = goals(), g = gl.find(o => !o.ok); return `<p class="bk">📌 ${g ? K2('하던 일: <b>{t}</b> · {a}/{b}', 'You were on: <b>{t}</b> · {a}/{b}', { t: g.txt, a: gl.filter(o => o.ok).length, b: gl.length }) : K2('<b>{n}단계</b>를 선포할 차례예요', 'Ready to proclaim <b>stage {n}</b>', { n: ST() + 1 })}</p>`; };
 let relT = 0;
 function showRelic(r, isNew) {
   const e = $('#relPop'); e.innerHTML = `<i>${r.ico}</i><b>${r.name}</b><span>${r.desc}</span><small>${isNew ? T2('새 잡동사니 · 세금 +2%', 'New junk · taxes +2%') : T2('하나 더 · 세금 +1%', 'One more · taxes +1%')}</small>`;
@@ -229,7 +218,7 @@ function showBack(o) {
     ${o.done && o.done.length ? `<p class="bk">🔨 ${K2('다 지었어요: <b>{n}</b>', 'Finished: <b>{n}</b>', { n: o.done.join(', ') })}</p>` : ''}${o.born ? `<p class="bk">👶 ${K2('식구가 {n}명 늘었어요', '{n} new villagers', { n: o.born })}</p>` : ''}
     ${o.sum > 1 ? `<p class="bigcoin">🪙 ${fmt(o.sum)}</p>${o.full ? `<p class="fine">${T2('세금 창고가 가득 찼어요. 창고를 올리면 더 오래 쌓여요.', 'The tax chest was full. A bigger storehouse holds more.')}</p>` : ''}` : ''}
     ${o.ms > 6 * 36e5 ? `<p class="bk">💤 ${T2('푹 쉬셨으니 8분 동안 세금 두 배', 'Well rested: double taxes for 8 minutes')}</p>` : ''}
-    <button class="btn" data-ok>${o.sum > 1 ? T2('모두 걷기', 'Collect all') : T2('받기', 'Collect')}</button>`, null, () => {
+    ${goalLine()}<button class="btn" data-ok>${o.sum > 1 ? T2('모두 걷기', 'Collect all') : T2('받기', 'Collect')}</button>`, null, () => {
     if (o.sum > 1) { sweepAll(0, 45); SFX.jackpot(); }
     if (day) { reward(bonus, VW / 2, VH * .4, 12); setTimeout(() => gainRelic(), 1300); }
     saveGame();
@@ -253,27 +242,6 @@ function ending() {
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 복사했어요')).catch(() => toast('복사가 안 돼요 🥲'));
     };
   });
-}
-
-/* ───────── 처음 길잡이: 지금 할 일 하나만 가리킨다 ───────── */
-let hintAt = null, hintT = 0;
-function hintTick(dt) {
-  hintT -= dt; if (hintT > 0) return; hintT = .5; hintAt = null; const bb = $('#bBuild'); bb.classList.remove('pulse');
-  if (ST() > 3 && ST() < 7 && !sheet && !placing && !cardOn && started) { const c = W.g.cnt; // 법과 해는 처음 열릴 때 한 번 가리킨다
-    if (ST() === 4 && !c.law && TOOL.law.el) { TOOL.law.el.classList.add('pulse'); if (W.faith >= LAW_COST) tip(T2('⚖️ 법을 눌러 보세요. 말 한마디면 그대로 돼요.', '⚖️ Press Law. Whatever you say, goes.'), 900); } else if (TOOL.law.el) TOOL.law.el.classList.remove('pulse');
-    if (ST() === 6 && !c.sun && tool === 'sun') tip(T2('☀️ 꾹 누른 채 옆으로 미세요. 해가 따라와요.', '☀️ Press and drag sideways. The sun follows.'), 900);
-  }
-  if (ST() > 3 || sheet || placing || cardOn) return;
-  const site = allB().find(b => !b.built), rp = allB().filter(ripe), p = o => { hintAt = o; };
-  if (canUp()) return tip(T2('👑 다 됐어요! 왼쪽의 빨간 버튼을 눌러 선포하세요.', '👑 All set! Press the red button on the left.'), 900);
-  if (site) { p(site); return tip(T2('🔨 공사장을 톡톡 두드리면 빨리 끝나요.', '🔨 Tap the site to build faster.'), 900); }
-  if (ST() === 1 && !W.g.cnt.call && tool === 'hand') { p({ x: V.cx + 46, y: V.cy + 22 }); return tip(T2('👆 빈 땅을 눌러 보세요. 사람들이 달려올 거예요.', '👆 Tap the empty ground. They will come running.'), 900); }
-  if (ST() === 1 && !W.houses.length) { bb.classList.add('pulse'); return tip(T2('🔨 짓기를 눌러 첫 집을 지으라 명하세요.', '🔨 Press Build and order the first house.'), 900); }
-  if (rp.length && (W.g.cnt.tax || 0) < 3) { p(rp[0]); return tip(T2('🪙 건물 위에 뜬 동전을 눌러 세금을 걷으세요.', '🪙 Tap the coin above the building to collect taxes.'), 900); }
-  const gk = goalKinds(), can = [...gk].some(k => BLD[k] && ((canBuildMore(k) && W.g.coin >= buildCost(k)) || (lowest(k) && W.g.coin >= costOf(k, lowest(k).lv + 1))));
-  if (can) { bb.classList.add('pulse'); return tip(T2('🔨 돈이 모였어요. 짓기를 눌러 보세요.', '🔨 You have enough coins. Press Build.'), 900); }
-  if (ST() === 3 && W.quests.length) return tip(K2('🙏 소원이 들려요: {t}', '🙏 A wish: {t}', { t: W.quests[0].txt }), 900);
-  if (rp.length > 1) return tip(T2('🪙 동전 위를 쓱 문지르면 한 번에 걷혀요.', '🪙 Swipe across coins to collect them all.'), 900);
 }
 
 /* ───────── 떠오르는 글자 · 날아가는 동전 (화면 좌표) ───────── */

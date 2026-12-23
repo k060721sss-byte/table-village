@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=8c7d851c">
-<script src="js/config.js?v=8c7d851c"></script>
-<script src="js/lang.js?v=8c7d851c"></script>
-<script src="js/en.js?v=8c7d851c"></script>
+<link rel="stylesheet" href="style.css?v=449a1fe0">
+<script src="js/config.js?v=449a1fe0"></script>
+<script src="js/lang.js?v=449a1fe0"></script>
+<script src="js/en.js?v=449a1fe0"></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -41,7 +41,7 @@
   </div>
   <div class="hr sub">
     <div class="pill faith" id="faithPill" title="충성심: 명령을 내리는 데 필요해요" data-ta><span>👑</span><div class="bar"><i id="fBar"></i></div><b id="fVal">0</b></div>
-    <div class="pill" title="인구" data-ta>👥 <b id="sPop">2</b><small id="sCap"></small></div>
+    <div class="pill" id="popPill" title="인구" data-ta>👥 <b id="sPop">2</b><small id="sCap"></small></div>
     <div class="pill hide" id="sMood"></div>
     <div class="pill hide" id="sSeason"></div>
     <div id="buffs"></div>
@@ -60,9 +60,10 @@
 
 <div id="dock">
   <div id="tip"></div>
+  <div id="guide" class="own hide"><i id="gdI"></i><div><small id="gdW"></small><p id="gdA"></p><em id="gdH"></em></div><button class="btn sm" id="gdB"></button></div>
   <div id="evBar" class="hide"><span id="evIco"></span><b id="evTxt"></b><div class="bar"><i></i></div></div>
   <div id="permit" class="hide"><p id="pq"></p><div class="pbtn"><button class="btn sm" id="pyes"></button><button class="btn sub sm" id="pno"></button></div></div>
-  <div id="place" class="hide"><p id="placeT"></p><div class="pbtn"><button class="btn sm" id="plOk"></button><button class="btn sub sm" id="plNo"></button></div></div>
+  <div id="place" class="hide"><p id="placeT"></p><small id="placeH" data-t>땅을 누르면 자리가 옮겨져요</small><div class="pbtn"><button class="btn sm" id="plOk"></button><button class="btn sub sm" id="plNo"></button></div></div>
   <nav id="tools" aria-label="명령" data-ta>
     <button id="bBuild" class="own"><span class="ic">🔨</span><span class="nm" id="bBuildT"></span></button>
     <div class="row" id="toolRow"></div>
@@ -76,8 +77,8 @@
   <div class="card">
     <p class="kicker" data-t>5분만 · 영주 놀이</p>
     <h1 data-t>탁자위의<br><span>마을</span></h1>
-    <p class="lead" data-t>탁자 위에 작은 마을이 생겼다.<br>당신은 그곳을 다스리는 <b>영주</b>다.<br>해도 비도 당신이 정한다.</p>
-    <ul class="how"><li data-t>⚖️ 법을 정하고</li><li data-t>☀️ 해를 밀고</li><li data-t>✋ 가끔은 집어 던지고</li></ul>
+    <p class="lead" data-t>탁자 위에서 두 사람이 눈을 떴다.<br>집도 없고 밭도 없다.<br>당신은 이곳을 다스리는 <b>영주</b>다.</p>
+    <ul class="how"><li data-t>🪙 세금을 걷어</li><li data-t>🔨 마을을 짓고</li><li data-t>👑 왕국까지 키운다</li></ul>
     <div class="cont hide" id="contInfo"></div>
     <button class="btn loading" id="go" disabled>불러오는 중…</button>
     <div class="startbtns">
@@ -110,8 +111,8 @@
 
 <script type="module">
 // three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
-const VER = '8c7d851c'; // tools/stamp.js 가 적는다
-const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'gfx', 'land', 'folk', 'render3d', 'models', 'input', 'save', 'share', 'main'];
+const VER = '449a1fe0'; // tools/stamp.js 가 적는다
+const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'guide', 'gfx', 'land', 'folk', 'render3d', 'models', 'input', 'save', 'share', 'main'];
 // 불러오는 동안 시작 버튼에 몇 %인지 보여 준다. 다 불러오면 main.js의 showStart가 글자를 적는다
 const go = document.querySelector('#go'), done = { three: 0, models: 0, files: 0 }; // 각각 0~1
 const prog = (k, v) => {

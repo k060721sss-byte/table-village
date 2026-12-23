@@ -73,7 +73,7 @@ function collect(b, auto) {
     if (R() < (setDone('pocket') ? .08 : .04)) { v *= 5; big = true; }
     if (combo === 20) discover('combo');
     if (b.kind === 'altar') { W.faith = Math.min(maxFaith(), W.faith + 5); floatTxt(top.x, top.y - 24, pick(['🍠', '🍠', '🍠', '🥔', '🧦', '🥚', '🍐']) + ' 👑', '#fff', 22); }
-    count('tax'); big ? SFX.jackpot() : SFX.coin(combo);
+    count('tax'); W.g.tot.tapN = (W.g.tot.tapN || 0) + 1; big ? SFX.jackpot() : SFX.coin(combo);
     if (R() < .08) { const p = nearest(W.people, b, p => !p.gone && !p.inside && p.age >= 1 && hyp(p.x - b.x, p.y - b.y) < 60); if (p) say(p, pick(L.tax), 1.8); }
     if (combo >= 5 && combo % 5 === 0) floatTxt(top.x, top.y - 26, K2('{n}연속!', '{n} combo!', { n: combo }), '#ffe07a', 18);
   }
@@ -99,12 +99,12 @@ function count(k, n = 1) { const c = W.g.cnt; c[k] = (c[k] || 0) + n; }
 const GTXT = {
   n: (k, n) => BLD[k].project ? BLD[k].name : n > 1 ? K2('{b} {n}채 짓기', 'Build {n} {b}s', { b: BLD[k].name, n }) : K2('{b} 짓기', 'Build: {b}', { b: BLD[k].name }),
   lv: (k, n) => K2('{b} {n}레벨', '{b} to Lv.{n}', { b: BLD[k].name, n }),
-  hl: (n, l) => n > 1 ? K2('{l}레벨 집 {n}채', '{n} houses at Lv.{l}', { l, n }) : K2('집 {l}레벨로 올리기', 'A house to Lv.{l}', { l }),
-  fl: (n, l) => K2('{l}레벨 밭 {n}개', '{n} fields at Lv.{l}', { l, n }),
-  pop: n => K2('인구 {n}명', '{n} villagers', { n }), relic: n => K2('잡동사니 {n}가지', '{n} kinds of junk', { n }),
+  hl: (n, l) => n > 1 ? K2('집 {n}채를 {l}레벨로', '{n} houses to Lv.{l}', { l, n }) : K2('집 {l}레벨로 올리기', 'A house to Lv.{l}', { l }),
+  fl: (n, l) => K2('밭 {n}개를 {l}레벨로', '{n} fields to Lv.{l}', { l, n }),
+  pop: n => K2('마을 사람 {n}명', '{n} villagers', { n }), relic: n => K2('잡동사니 {n}가지', '{n} kinds of junk', { n }),
   tax: n => T2('세금 걷기', 'Collect taxes'), req: n => T2('소원 들어주기', 'Grant wishes'), evt: n => T2('탁자 사건 해결', 'Handle table events'),
   card: n => T2('청에 답하기', 'Answer petitions'), party: n => T2('잔치 열기', 'Throw a feast'),
-  call: n => T2('빈 땅을 눌러 부르기', 'Tap the ground to summon'), law: n => T2('법 정하기', 'Declare a law'), sun: n => T2('해 밀기', 'Push the sun'), clay: n => T2('흙으로 사람 빚기', 'Mold a person'),
+  call: n => T2('사람들 부르기', 'Summon them'), law: n => T2('법 정하기', 'Declare a law'), sun: n => T2('해 밀기', 'Push the sun'), clay: n => T2('흙으로 사람 빚기', 'Mold a person'),
 };
 const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙏', evt: '🐾', card: '📜', party: '🎉', call: '👆', law: '⚖️', sun: '☀️', clay: '🧑' };
 function goalState(gl) {
@@ -128,12 +128,15 @@ function newsOf(st) {
 if (L1 !== L0) out.push(['🏠', HOUSES[L1][1], T2('집을 올리면 이 모습으로 바뀐다', 'Raise a house and it turns into this')]);
   for (const l of LAWS) if (l.st === st && st > 4) out.push([l.ico, `「${l.name}」`, T2('새 법', 'New law') + ' · ' + l.eff]);
   if (st === 14 || st === 25) out.push(['⚖️', T2('법 한 자리 더', 'One more law'), T2('법을 하나 더 함께 둘 수 있다', 'Keep one more law in force')]);
+  // 이 단계의 할 일과 이어지는 것을 맨 앞에 (카드에 크게 나오는 것)
+  const gk = (GOALS[st] || []).map(g => g[0]), id = st === 3 ? 'rain' : { law: 'law', sun: 'sun', clay: 'human', party: 'party' }[gk.find(k => ['law', 'sun', 'clay', 'party'].includes(k))], nw = (GOALS[st] || []).find(g => g[0] === 'n' && BLD[g[1]].at === st);
+  const nm = id && TOOL[id].at === st ? TOOL[id].name : nw ? BLD[nw[1]].name : '', k = out.findIndex(o => o[1] === nm); if (k > 0) out.unshift(out.splice(k, 1)[0]);
   return out;
 }
 function stageUp() {
   if (!canUp() || ST() >= MAX_ST) return;
   const g = W.g, prev = ST(); W.level++; g.cnt = {}; g.hist[ST()] = nowMs();
-  const st = ST(), gift = 3 * I(); earn(gift, VW / 2, VH * .4, 14); W.faith = maxFaith(); mood(5);
+  const st = ST(), gift = (st < 10 ? 1.5 : 3) * I(); GD.hush = 3.4; questT = Math.max(questT, 7); earn(gift, VW / 2, VH * .4, 14); W.faith = maxFaith(); mood(5);
   const era = eraIdx(st) !== eraIdx(prev);
   SFX.fanfare(); W.flash = .3; decree(2.4); setTimeout(() => { fireworks(era ? 9 : 4); W.dance = Math.max(W.dance, 9); }, 2300);
   log(eraIdx(st) !== eraIdx(prev) ? K2('영주님 말씀대로, {v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('영주님이 <b>{n}단계</b>를 선포하셨다.', 'The lord proclaimed <b>stage {n}</b>.', { n: st }), 'gold');

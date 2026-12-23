@@ -46,7 +46,7 @@ function startPlace(kind, b) {
   if (!s) { toast(T2('빈 땅이 없어요<small>건물을 옮겨 보세요</small>', 'No free land<small>Try moving a building</small>'), 2200); return; }
   placing = { kind, b, x: s.x, y: s.y, ok: true, g: ghostOf(kind, b) }; world3.R.add(placing.g);
   camTween = { t: 0, from: { ...C3 }, to: { tx: s.x, ty: s.y + 10, dist: clamp(C3.dist, C3.fitD * .34, C3.fitD * .6), pitch: C3.pitch, yaw: C3.yaw }, dur: .5 };
-  $('#place').classList.remove('hide'); document.body.classList.add('placing');
+  $('#placeH').classList.toggle('hide', allB().length > 3); $('#place').classList.remove('hide'); document.body.classList.add('placing');
   $('#placeT').textContent = b ? K2('{n} 옮기기', 'Move: {n}', { n: BLD[kind].name }) : K2('{n}{n:을/를} 어디에 세우라 할까요?', 'Where shall the {n} stand?', { n: BLD[kind].name });
 }
 function movePlace(x, y) { const p = placing; if (!p) return; p.x = clamp(x, 10, W.BW - 10); p.y = clamp(y, 10, W.BH - 10); p.ok = spotOk(p.kind, p.x, p.y, p.b); }
@@ -119,8 +119,9 @@ function completeSite(b, quiet) {
   if (quiet) return;
   burst(b.x, b.y, 14, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
   if (fix) { log(K2('부서진 <b>{n}</b>{n:을/를} 다시 고쳤다.', 'The <b>{n}</b> has been repaired.', { n: BLD[b.kind].name }), 'good', 'fix', 5); SFX.pop(); return; }
-  if (b.kind === 'house') { const n = W.houses.filter(h => h.built).length; W.st.houses++; log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : K('{n}번째 집이 지어졌다.', { n }), 'good'); SFX.chime(); celebrate(b, L.cheer, 90); return; }
-  if (b.kind === 'field') { log('밭을 일구었다.', 'good'); SFX.chime(); return; }
+  thank(b);
+  if (b.kind === 'house') { const n = W.houses.filter(h => h.built).length; W.st.houses++; log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : K('{n}번째 집이 지어졌다.', { n }), 'good'); SFX.chime(); celebrate(b, L.cheer, 90); if (n === 1) toast(T2('🏠 첫 집이 생겼다<small>살 자리가 늘었고, 이제 세금이 쌓여요</small>', '🏠 The first house<small>Room for more people, and taxes start to pile up</small>'), 3000); return; }
+  if (b.kind === 'field') { log('밭을 일구었다.', 'good'); SFX.chime(); if (W.fields.length === 1) toast(T2('🌾 첫 밭이 생겼다<small>이제 굶지 않아요. 밭에서도 세금이 쌓여요</small>', '🌾 The first field<small>No more hunger. Fields pay taxes, too</small>'), 3000); return; }
   log(DONE[b.kind] || K2('<b>{n}</b>{n:이/가} 완성되었다!', 'The <b>{n}</b> is finished!', { n: BLD[b.kind].name }), 'gold');
   SFX.fanfare(); celebrate(b); fireworks(2); if (b.kind === 'bell') setTimeout(() => SFX.bell(), 500);
   toast(K2('{i} <b>{n}</b> 완성<small>{e}</small>', '{i} <b>{n}</b> is done<small>{e}</small>', { i: BLD[b.kind].ico, n: b.kind === 'mini' ? T2('작은 탁자', 'The Small Table') : BLD[b.kind].name, e: b.kind === 'mini' ? T2('가까이 들여다보세요', 'Look closer') : BLD[b.kind].eff }), 3000);

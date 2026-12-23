@@ -22,7 +22,7 @@ const PR = s => Q(s) * TM[Math.min(MAX_ST, s)];
 /* at: 열리는 단계, w: 무게(값·수입의 크기), inc: 세금을 내는 정도(없으면 w와 같음, 0이면 안 냄), r: 반지름, min: 첫 공사 시간(분, 실제 시간), max(st): 지을 수 있는 수 */
 const BLD = {
   house: { at: 1, w: 1, r: 13, min: .08, ico: '🏠', name: T2('집', 'House'), max: s => s <= 3 ? s : Math.min(12, 3 + Math.floor((s - 3) / 2)), eff: T2('사람이 살고 세금을 낸다', 'People live here and pay taxes') },
-  field: { at: 2, w: .8, r: 17, min: .07, ico: '🌾', name: T2('밭', 'Field'), max: s => s < 2 ? 0 : Math.min(6, 1 + Math.floor(s / 4)), eff: T2('비를 내리면 훨씬 빨리 여문다', 'Rain makes it ripen much faster') },
+  field: { at: 2, w: .8, r: 17, min: .07, ico: '🌾', name: T2('밭', 'Field'), max: s => s < 2 ? 0 : Math.min(6, 1 + Math.floor(s / 4)), eff: T2('곡식이 자라 세금을 낸다. 비가 오면 더 빨리', 'Crops grow and pay taxes. Faster with rain') },
   altar: { at: 4, w: 1, r: 10, min: .15, ico: '🗿', name: T2('돌탑', 'Stone Altar'), eff: T2('하늘에 바치는 제물이 올라온다. 대체로 고구마', 'Offerings to the sky. Mostly potatoes') },
   shrine: { at: 5, w: 1.2, inc: 0, r: 11, min: .2, ico: '🚩', name: T2('영주님 깃발', "Lord's Banner"), eff: T2('충성심이 더 많이, 더 빨리 찬다', 'More loyalty, faster') },
   totem: { at: 6, w: 1.2, inc: .4, r: 8, min: .3, ico: '🪵', name: T2('장승', 'Guardian Totem'), eff: T2('민심이 잘 안 떨어진다. 표정은 무섭다', 'Mood drops slower. Scary face, though') },

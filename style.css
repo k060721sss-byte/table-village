@@ -25,7 +25,8 @@ button{font-family:inherit}
 #coinPill.bump{animation:bump .16s}@keyframes bump{50%{transform:scale(1.07)}}
 .flash{animation:shake .35s}
 .icon{cursor:pointer;border:0;font-family:var(--fun);font-size:16px;padding:0 10px}
-.sub .pill{height:27px;font-size:13px;padding:0 10px;gap:5px}
+.sub{min-height:27px}#tools{min-height:82px}
+.sub .pill{height:27px;cursor:pointer;font-size:13px;padding:0 10px;gap:5px}
 .bar{height:8px;background:rgba(90,66,40,.22);border-radius:8px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffae2e,#ffe27a);border-radius:8px;transition:width .25s}
 .faith .bar{width:64px}
@@ -45,6 +46,8 @@ button{font-family:inherit}
 .goal{display:flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.07);color:inherit;border-radius:9px;padding:5px 7px;font-size:14px;text-align:left;cursor:pointer;line-height:1.15}
 .goal i{font-style:normal;flex:none;width:19px;text-align:center}.goal span{flex:1;min-width:0}.goal em{font-style:normal;color:#ffe07a;font-size:12px;flex:none}
 .goal.ok{opacity:.55;background:none}
+.goal.now{background:rgba(255,224,122,.24);box-shadow:inset 3px 0 0 #ffd34a}.goal.fresh{opacity:1;animation:okPop .7s cubic-bezier(.2,1.5,.4,1)}@keyframes okPop{0%{transform:scale(.9);background:#7cbf57}50%{transform:scale(1.06);background:#7cbf57}}
+#goals .gn{margin:3px 4px 0;font-size:12px;color:#d9c39c;line-height:1.25}
 #goals.ready{box-shadow:0 0 0 3px #ffd34a}
 .btn.up{font-size:17px;padding:9px;margin-top:5px;animation:pulse 1s infinite;width:100%}
 #proj{background:rgba(44,33,26,.82);color:#fff3dc;border-radius:12px;padding:6px 10px 8px;font-size:13px;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;pointer-events:auto;cursor:pointer}
@@ -69,6 +72,16 @@ button{font-family:inherit}
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #tip{background:rgba(255,250,240,.96);padding:7px 15px;border-radius:14px;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.25);max-width:min(92vw,520px);text-align:center;transition:opacity .3s;opacity:0;line-height:1.3}
 #tip.show{opacity:1}
+/* 길잡이: 이장의 말 + 바로 하기 단추. 다른 알림(tip)이 뜨면 비켜 준다 */
+#guide{pointer-events:auto;display:flex;align-items:center;gap:11px;background:rgba(255,250,240,.98);border-radius:18px;padding:9px 12px 10px 13px;box-shadow:0 4px 0 rgba(0,0,0,.28);width:min(94vw,520px);animation:gdIn .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes gdIn{from{transform:translateY(14px);opacity:0}}
+#guide i{font-style:normal;font-size:28px;flex:none}#guide div{flex:1;min-width:0}#guide small{display:block;font-size:12px;color:#a07a20;line-height:1.2}#guide small:empty,#guide em:empty{display:none}
+#guide p{margin:1px 0 0;font-size:16px;line-height:1.3}#guide em{display:block;font-style:normal;font-size:13px;color:#7a6a5a;margin-top:3px;line-height:1.25}
+#guide .btn{flex:none;font-size:15px;padding:9px 13px;line-height:1.15}#guide .btn small{color:inherit;opacity:.9;margin-top:2px;font-size:13px}
+#guide .btn.poor{background:linear-gradient(#ffd98a,#ffd98a) 0/var(--p,0%) 100% no-repeat #e4d8c2}
+body.placing #guide{display:none}
+#placeH{display:block;margin:-6px 0 9px;font-size:13px;color:#8a7a66}
+body.early #zoomReset{display:none!important}
 #evBar{background:#5a3a86;color:#fff;border-radius:15px;padding:8px 15px 9px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.3);max-width:94vw;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 #evBar b{font-weight:400}#evBar span{font-size:20px}#evBar .bar{flex:1 0 100%;height:6px;background:rgba(255,255,255,.25)}
 #permit,#place{pointer-events:auto;background:rgba(255,250,240,.98);border-radius:17px;padding:10px 14px 12px;box-shadow:0 4px 0 rgba(0,0,0,.25);text-align:center;width:min(94vw,440px);font-size:16px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
@@ -91,12 +104,13 @@ button{font-family:inherit}
 #bBuild{pointer-events:auto;flex:none;width:78px;height:78px;border:0;border-radius:22px;background:#6b8f4a;color:#fff;box-shadow:0 5px 0 #41592a;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;margin-bottom:4px;position:relative}
 #bBuild .ic{font-size:30px;line-height:1.05}#bBuild:active{transform:translateY(3px);box-shadow:0 2px 0 #41592a}
 #bBuild.can:after{content:"";position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--accent);border:3px solid #fff}
-#bBuild.pulse{animation:pulse .8s infinite;box-shadow:0 5px 0 #41592a,0 0 0 5px rgba(255,224,122,.9)}#bBuild.nudge{animation:pulse .5s 3}
+#bBuild.pulse{animation:pulse .8s infinite;box-shadow:0 5px 0 #41592a,0 0 0 5px rgba(255,224,122,.9)}
 #rside{pointer-events:none;display:flex;flex-direction:column;gap:6px;flex:none;margin-bottom:4px}
 #rside button{--p:0;pointer-events:auto;border:0;width:54px;height:36px;border-radius:12px;background:linear-gradient(90deg,#ffd98a calc(var(--p)*100%),#fffaf0 0);box-shadow:0 3px 0 rgba(0,0,0,.3);font-size:18px;display:flex;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--ink);padding:0}
 #rside small{font-size:10px}#bGift.ready{animation:pulse .9s infinite;background:#ffd34a}
 @media (max-width:640px){#tools{padding:0 6px;gap:5px}.tool{width:47px;height:56px;border-radius:12px}.tool .ic{font-size:20px}.tool .nm{font-size:11px}.tool .co{font-size:9px;letter-spacing:-.3px}.tool .key{display:none}#tools .row{gap:4px}
-  #bBuild{width:62px;height:66px;border-radius:17px;font-size:13px}#bBuild .ic{font-size:25px}#rside button{width:48px;height:31px;font-size:15px}#tip{font-size:13px}#evBar{font-size:14px}#permit,#place{font-size:15px}#zoomReset{bottom:calc(142px + env(safe-area-inset-bottom))}}
+  #bBuild{width:62px;height:66px;border-radius:17px;font-size:13px}#bBuild .ic{font-size:25px}#rside button{width:48px;height:31px;font-size:15px}#tip{font-size:13px}#evBar{font-size:14px}#permit,#place{font-size:15px}#zoomReset{bottom:calc(142px + env(safe-area-inset-bottom))}body.guideOn #zoomReset{bottom:calc(178px + env(safe-area-inset-bottom))}
+  #tools{min-height:70px}#guide{gap:8px;padding:8px 9px 9px 10px}#guide i{font-size:23px}#guide p{font-size:14px}#guide em{font-size:12px}#guide .btn{font-size:14px;padding:8px 10px}}
 body.permitOn #tip,body.placing #tip,body.placing #tools,body.placing #permit,body.placing #evBar{display:none}
 body.placing #side,body.placing #quests{opacity:.35;pointer-events:none}
 body.visiting .own,body.visiting #coinPill{display:none!important}
@@ -139,9 +153,12 @@ body.visiting #side{margin-top:46px}
 .era{font-family:var(--title);font-size:38px;margin:2px 0 8px;line-height:1.1}
 .news{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
 .news li{display:flex;gap:11px;align-items:center;background:#f5ecdc;border-radius:14px;padding:8px 12px}.news i{font-style:normal;font-size:28px}.news b{font-weight:400;font-size:17px;display:block}.news small{color:#7a6a5a;font-size:13px;line-height:1.3;display:block}
-.teaser{color:#a0896c;font-size:14px;margin:12px 0}.teaser b{font-size:20px;filter:grayscale(1) opacity(.6)}
+.hero{background:#fff0bd;box-shadow:inset 0 0 0 2px #ffd34a;border-radius:18px;padding:13px 16px 14px;margin-bottom:10px}.hero i{font-style:normal;font-size:46px;line-height:1.15;display:block}.hero b{font-weight:400;font-size:22px;display:block;margin:2px 0 3px}.hero small{color:#6a5a4a;font-size:15px;line-height:1.4;display:block}
+.also{font-size:13px;color:#a0896c;margin:0 0 14px;line-height:2.1}.also span{background:#f3eadb;color:var(--ink);border-radius:9px;padding:4px 9px;margin-left:3px;white-space:nowrap}
 .stamps{display:flex;gap:5px;justify-content:center;margin:0 0 10px}.stamps span{width:38px;height:38px;border-radius:50%;border:2px dashed #d9c6a6;display:flex;align-items:center;justify-content:center;font-size:15px;color:#c4b08c}.stamps span.on{background:#ffe07a;border:2px solid #e8b840;font-size:19px}
 .bk{margin:7px 0;font-size:15px}.bigcoin{font-size:32px;margin:12px 0 14px;color:#b07a10}
+
+@media (max-height:600px){.card{padding:16px 20px}.big-st{font-size:36px}.era{font-size:26px;margin:0 0 4px}#endCard .ms{margin:5px 0;padding:5px 10px}#endCard .god-sub{margin:0 0 5px}#endCard .sec{margin:4px 0}.hero{padding:7px 14px 9px;margin-bottom:6px}.hero i{font-size:32px}.hero b{font-size:19px}.also{margin:0 0 8px;line-height:1.95}#endCard .btn{padding:10px 24px}}
 
 /* 오버레이 */
 .ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;

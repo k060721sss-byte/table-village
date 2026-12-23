@@ -518,7 +518,7 @@ function addBaby(grown) {
 function births(dt) {
   birthT -= dt; if (birthT > 0) return; const free = capacity() - popNow(); birthT = free > 8 ? 4 : free > 3 ? 7 : 11;
   if (free <= 0 || isNight()) return;
-  const b = addBaby(false); log(K('아기 <b>{n}</b>{n:이/가} 태어났다.', { n: b.name }), 'good', 'birth', 25); discover('baby'); SFX.chime();
+  const b = addBaby(false); log(ST() < 3 ? K2('빈자리가 있어 아기 <b>{n}</b>{n:이/가} 태어났다.', 'There was room, so baby <b>{n}</b> was born.', { n: b.name }) : K('아기 <b>{n}</b>{n:이/가} 태어났다.', { n: b.name }), 'good', 'birth', 25); discover('baby'); SFX.chime();
   burst(b.x, b.y, 6, 'heart', () => ({ z: 10, vz: rand(15, 30), vx: rand(-10, 10), max: 1.4, s: 2.2, c: '#ff6b8a' }));
 }
 function growTable() {

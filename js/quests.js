@@ -65,7 +65,7 @@ const JUDGE = [
 ];
 let questT = 3;
 function updQuests(dt) {
-  const st = ST(), max = st < 3 ? 0 : st < 9 ? 2 : 3;
+  const st = ST(), max = st < 3 ? 0 : st < 6 ? 1 : st < 10 ? 2 : 3; // 배우는 동안은 하나씩만
   questT -= dt;
   if (questT <= 0 && W.quests.length < max) { questT = W.quests.length ? rand(18, 28) : rand(5, 9); spawnQuest(); }
   for (const q of W.quests.slice()) {
@@ -87,7 +87,7 @@ function spawnQuest(type) {
   // 막 열린 종류는 먼저 보여 준다
   const fresh = pool.filter(k => QT[k].at === ST() && !(W.st.q || {})[k]);
   for (let n = 0; n < 6 && pool.length; n++) {
-    const k = fresh.length && n < 2 ? pick(fresh) : pick(pool), q = { type: k, ico: QT[k].ico, t: QT[k].t, max: QT[k].t, prog: 0, need: 1, r: 30, born: T };
+    const k = fresh.length && n < 2 ? (ST() === 3 && fresh.includes('rain') ? 'rain' : pick(fresh)) : pick(pool), q = { type: k, ico: QT[k].ico, t: QT[k].t, max: QT[k].t, prog: 0, need: 1, r: 30, born: T };
     if (QT[k].make(q) === false) { pool.splice(pool.indexOf(k), 1); continue; }
     if (q.p) { releaseTask(q.p); q.p.carry = null; q.p.q = q; if (q.say) say(q.p, q.say, 4, true); }
     (W.st.q = W.st.q || {})[k] = 1; lastQ = k; W.quests.push(q); SFX.pop(); updQuestUI(); return q;
@@ -111,7 +111,7 @@ function finishQuest(q, at) {
   if (q.done) return; const g = W.g, o = at || qPos(q) || q.p || { x: V.cx, y: V.cy }, s = toScreen(o.x, o.y, 26);
   const min = RW.req * (hasBld('inn') ? 1.25 : 1) * (setDone('desk') ? 1.3 : 1) * (hasLaw('hat') ? 1.2 : 1) * (q.half ? .4 : 1);
   const sx = clamp(s.x, 40, VW - 40), sy = clamp(s.y, 90, VH - 120), p = q.p, thief = p && p.thief;
-  clearQ(q); reward(min, sx, sy, 9); count('req'); g.tot.req++; mood(1.5); SFX.jackpot(); W.faith = Math.min(maxFaith(), W.faith + 12);
+  clearQ(q); if (q.auto && q.auto === tool) selectTool('hand', true); reward(min, sx, sy, 9); count('req'); g.tot.req++; mood(1.5); SFX.jackpot(); W.faith = Math.min(maxFaith(), W.faith + 12);
   const c = speed(CUT.req); if (c > 20000) floatTxt(sx, sy + 18, '🔨 -' + dur(c), '#bfe6f5', 14);
   burst(o.x, o.y, 12, 'heart', () => ({ z: rand(8, 24), vz: rand(20, 40), vx: rand(-18, 18), max: 1.5, s: 2.2, c: '#ff6b8a' }));
   if (p && !thief) { p.love = Math.min(1, p.love + .4); p.cheer = 2.5; say(p, q.thx || pick(L.thanks), 2.4, true); }
@@ -199,9 +199,9 @@ function tapQuest(sx, sy) {
   return false;
 }
 function focusQuest(q) {
-  const o = qPos(q) || q.p2; if (q.secret) { tip(T2('🙈 나무 뒤를 잘 보세요. 가끔 킥킥 웃어요.', '🙈 Look behind the trees. You may hear giggling.')); camHome(); return; }
-  const need = { rain: 'rain', trees: 'seed', bless: 'bless', dark: 'sun', lazy: 'bolt', smash: 'meteor' }[q.type]; selectTool(need || 'hand', true);
-  if (o) camTo(o.x, o.y, .5); else tip(TOOL[need].desc, 3000);
+  const o = qPos(q) || q.p2; q.seen = true; tip(QHOW[q.type], 5500); if (q.secret) { selectTool('hand', true); camHome(); return; }
+  const need = { rain: 'rain', trees: 'seed', bless: 'bless', dark: 'sun', lazy: 'bolt', smash: 'meteor' }[q.type]; selectTool(need || 'hand', true); q.auto = need;
+  if (o) camTo(o.x, o.y, .5);
 }
 const camTo = (x, y, k = .42) => { camTween = { t: 0, from: { ...C3 }, to: { tx: x, ty: y + 6, dist: clamp(C3.dist, C3.fitD * .3, C3.fitD * k), pitch: C3.pitch, yaw: C3.yaw }, dur: .6 }; };
 
