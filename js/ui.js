@@ -225,7 +225,7 @@ function ending() {
   const d = ms / 864e5, tm = d >= 1 ? K2('{d}일 {h}시간', '{d}d {h}h', { d: Math.floor(d), h: Math.floor(d % 1 * 24) }) : dur(ms);
   camTween = null; const m = W.blds.find(b => b.kind === 'mini'); if (m) camTo(m.x, m.y, .3);
   showCard(`<p class="kicker">${K2('{n}단계', 'Stage {n}', { n: MAX_ST })}</p><p class="era">${eraName(MAX_ST)}</p>
-    <p class="ms">${T2('다들 진작 알고 있었다. 영주님이 사실은 <b>신</b>이라는 걸.<br>모른 척해 드렸을 뿐이다.', 'They had known all along that you were really a <b>god</b>.<br>They were just being polite.')}</p>
+    <p class="ms">${T2('다들 진작 알고 있었다. 여기가 <b>탁자 위</b>라는 걸.<br>모른 척해 드렸을 뿐이다.', 'They had known all along that they live on a <b>table</b>.<br>They were just being polite.')}</p>
     <p class="lead">${T2('사람들이 비밀로 하던 것은 <b>아주 작은 탁자</b>였다.<br>그 위에는 더 작은 마을이 있다.<br>방금 누가 하늘을 올려다봤다.', 'Their secret was <b>a very small table</b>.<br>On it sits an even smaller village.<br>Someone there just looked up.')}</p>
     <p class="god-sub">${K('{n}의 사람들은 당신을', { n: V.name })}</p><p class="god">${qt(title)}</p><p class="god-sub">${tr(batchim(title) ? '이라 불렀다.' : '라 불렀다.')} ${sub}</p>
     <div class="grid"><div><b>${tm}</b><span>${T2('걸린 시간', 'Time taken')}</span></div><div><b>${popNow()}</b><span>${tr('지금 인구')}</span></div><div><b>${relicN()}/${RELICS.length}</b><span>${T2('잡동사니', 'Junk')}</span></div><div><b>${g.tot.req}</b><span>${T2('들어준 소원', 'Wishes')}</span></div><div><b>${g.tot.evt}</b><span>${T2('탁자 사건', 'Events')}</span></div><div><b>${W.st.throws}</b><span>${tr('던진 횟수')}</span></div></div>

@@ -6,9 +6,9 @@
 const MAX_ST = 35;
 const ERAS = [[1, T2('야영지', 'Camp')], [3, T2('움막촌', 'Hut Hamlet')], [9, T2('작은 마을', 'Small Village')], [13, T2('마을', 'Village')], [17, T2('큰 마을', 'Big Village')],
   [21, T2('읍내', 'Town')], [25, T2('고을', 'County')], [29, T2('탁자 도시', 'Table City')], [35, T2('탁자 왕국', 'Table Kingdom')]];
-// 시대마다 사람들이 당신을 부르는 이름. 끝까지 영주님이지만, 다들 조금씩 눈치챈다
-const CALLS = [T2('커다란 손', 'The Big Hand'), T2('영주님', 'Our Lord'), T2('비를 내리시는 분', 'The Rain Bringer'), T2('하늘에서 보시는 분', 'The One Who Watches'), T2('해를 굴리시는 분', 'The Turner of the Sun'),
-  T2('하늘의 주인', 'Master of the Sky'), T2('온 세상의 주인', 'Owner of the World'), T2('영주님… 맞죠?', 'Our Lord… right?'), T2('신', 'God')];
+// 시대마다 사람들이 당신을 부르는 이름. 끝까지 영주님이다
+const CALLS = [T2('커다란 손', 'The Big Hand'), T2('영주님', 'Our Lord'), T2('비 뿌리는 영주님', 'The Rainy Lord'), T2('세금 걷는 영주님', 'The Tax Lord'), T2('해 미는 영주님', 'The Sun-Pushing Lord'),
+  T2('손이 큰 영주님', 'The Big-Handed Lord'), T2('온 고을의 영주님', 'Lord of the County'), T2('온 탁자의 영주님', 'Lord of the Whole Table'), T2('5분만 영주님', 'The Just-5-Minutes Lord')];
 const eraIdx = st => { let k = 0; ERAS.forEach((e, i) => { if (st >= e[0]) k = i; }); return k; };
 const eraName = st => ERAS[eraIdx(st)][1];
 
@@ -23,7 +23,7 @@ const PR = s => Q(s) * TM[Math.min(MAX_ST, s)];
 const BLD = {
   house: { at: 1, w: 1, r: 13, min: .08, ico: '🏠', name: T2('집', 'House'), max: s => s <= 3 ? s : Math.min(12, 3 + Math.floor((s - 3) / 2)), eff: T2('사람이 살고 세금을 낸다', 'People live here and pay taxes') },
   field: { at: 2, w: .8, r: 17, min: .07, ico: '🌾', name: T2('밭', 'Field'), max: s => s < 2 ? 0 : Math.min(6, 1 + Math.floor(s / 4)), eff: T2('곡식이 자라 세금을 낸다. 비가 오면 더 빨리', 'Crops grow and pay taxes. Faster with rain') },
-  altar: { at: 4, w: 1, r: 10, min: .15, ico: '🗿', name: T2('돌탑', 'Stone Altar'), eff: T2('하늘에 바치는 제물이 올라온다. 대체로 고구마', 'Offerings to the sky. Mostly potatoes') },
+  altar: { at: 4, w: 1, r: 10, min: .15, ico: '🗿', name: T2('돌탑', 'Stone Stack'), eff: T2('영주님께 드리는 선물이 올라온다. 대체로 고구마', 'Gifts for you. Mostly sweet potatoes') },
   shrine: { at: 5, w: 1.2, inc: 0, r: 11, min: .2, ico: '🚩', name: T2('영주님 깃발', "Lord's Banner"), eff: T2('충성심이 더 많이, 더 빨리 찬다', 'More loyalty, faster') },
   totem: { at: 6, w: 1.2, inc: .4, r: 8, min: .3, ico: '🪵', name: T2('장승', 'Guardian Totem'), eff: T2('민심이 잘 안 떨어진다. 표정은 무섭다', 'Mood drops slower. Scary face, though') },
   well: { at: 7, w: 1.2, inc: .4, r: 9, min: .35, ico: '🪣', name: T2('우물', 'Well'), eff: T2('밭 세금 +25%, 불난 집을 꺼 준다', 'Field taxes +25%, puts out house fires') },
@@ -68,7 +68,7 @@ const houseTier = lv => { let k = 0; HOUSES.forEach((h, i) => { if (lv >= h[0]) 
 
 /* 법: st 단계부터. 효과는 econ·quests·events·life에서 hasLaw(id)로 찾는다 */
 const LAWS = [
-  { id: 'bow', st: 4, ico: '🙇', name: T2('하늘을 보면 절하라', 'Bow When You See the Sky'), eff: T2('충성심이 40% 빨리 찬다', 'Loyalty fills 40% faster'), say: [T2('하늘이 자꾸 보여요', 'I keep seeing the sky'), T2('무릎이 튼튼해졌어', 'My knees are strong now'), T2('누워 있으면 어떡하죠?', 'What if I lie down?')] },
+  { id: 'bow', st: 4, ico: '🙇', name: T2('손을 보면 절하라', 'Bow When You See the Hand'), eff: T2('충성심이 40% 빨리 찬다', 'Loyalty fills 40% faster'), say: [T2('손이 자꾸 보여요', 'I keep seeing the hand'), T2('무릎이 튼튼해졌어', 'My knees are strong now'), T2('누워 있으면 어떡하죠?', 'What if I lie down?')] },
   { id: 'run', st: 6, ico: '🏃', name: T2('걷지 말고 뛰어라', 'No Walking, Only Running'), eff: T2('모든 세금 +8%', 'All taxes +8%'), say: [T2('헉… 헉…', 'Huff… puff…'), T2('어디 가는지는 몰라!', 'No idea where I am going!'), T2('바쁘다 바빠', 'Busy, busy')] },
   { id: 'sheep', st: 9, ico: '🐑', name: T2('양에게 존댓말을 써라', 'Be Polite to Sheep'), eff: T2('민심이 저절로 오른다', 'Mood rises on its own'), say: [T2('양 선생님, 안녕하십니까', 'Good day, Mr. Sheep'), T2('풀은 입에 맞으십니까?', 'Is the grass to your liking?'), T2('먼저 지나가시지요', 'After you')] },
   { id: 'hat', st: 11, ico: '🎩', name: T2('모두 모자를 써라', 'Everyone Wears a Hat'), eff: T2('소원 보답 +20%', 'Wish rewards +20%'), say: [T2('제 모자 어때요?', 'How is my hat?'), T2('자면서도 써야 하나?', 'Even in bed?'), T2('머리가 따뜻해', 'My head is warm')] },
@@ -77,19 +77,19 @@ const LAWS = [
   { id: 'line', st: 18, ico: '🚶', name: T2('한 줄로 서서 다녀라', 'Walk in Single File'), eff: T2('충성심 상한 +100', 'Loyalty cap +100'), say: [T2('앞사람 뒤통수만 보여', 'All I see is a head'), T2('맨 앞은 누구지?', "Who's in front?"), T2('이 줄 뭐예요?', 'What is this line for?')] },
   { id: 'hop', st: 21, ico: '🐇', name: T2('깡충깡충 뛰어라', 'Everybody Hop'), eff: T2('탁자 사건 보답 +20%', 'Table event rewards +20%'), say: [T2('깡충!', 'Hop!'), T2('이유는 묻지 말랬어', 'We were told not to ask why'), T2('장화가 닳아요', 'My boots are wearing out')] },
   { id: 'happy', st: 25, ico: '😀', name: T2('모두 행복하라', 'Everyone Be Happy'), eff: T2('민심이 쑥쑥 오른다. 세금 -5%', 'Mood climbs fast. Taxes -5%'), say: [T2('행복합니다.', 'I am happy.'), T2('네, 아주 행복합니다.', 'Yes. Very happy.'), T2('하하. 하.', 'Ha ha. Ha.')] },
-  { id: 'nogod', st: 30, ico: '🤐', name: T2('나를 신이라 부르지 마라', 'Do Not Call Me a God'), eff: T2('충성심 상한 +200. 다들 더 확신한다', 'Loyalty cap +200. Now they are certain'), say: [T2('신… 아니 영주님!', 'My g— my lord!'), T2('역시 신은 겸손하셔', 'Gods are so humble'), T2('저흰 아무것도 모릅니다', 'We know nothing')] },
+  { id: 'nogod', st: 30, ico: '🤐', name: T2('나를 칭찬하지 마라', 'Do Not Praise Me'), eff: T2('충성심 상한 +200. 다들 더 칭찬한다', 'Loyalty cap +200. They praise you even more'), say: [T2('최고… 아니, 보통이세요!', 'The best— I mean, average!'), T2('역시 영주님은 겸손하셔', 'Our lord is so humble'), T2('저흰 아무것도 모릅니다', 'We know nothing')] },
 ];
 /* 시대마다 도는 소문 */
 const RUMOR = [
   [T2('하늘에 손이 있었어', 'There was a hand in the sky'), T2('저 손은 누구 거지?', 'Whose hand is that?')],
   [T2('영주님은 왜 얼굴이 안 보이지?', "Why do we never see the lord's face?"), T2('영주님 성은 어디 있어?', "Where is the lord's castle?")],
   [T2('비를 직접 내리는 영주가 어딨어', 'What kind of lord makes rain?'), T2('손이 우리 집보다 커', 'That hand is bigger than my house')],
-  [T2('영주님… 사람 맞지?', 'The lord is… human, right?'), T2('해도 영주님이 미신대', 'They say the lord pushes the sun')],
+  [T2('영주님은… 손만 있으신가?', 'Is the lord… just a hand?'), T2('해도 영주님이 미신대', 'They say the lord pushes the sun')],
   [T2('쉿, 다 듣고 계셔', 'Shh, the lord hears all'), T2('옆 마을 영주는 비 못 내린대', "The next village's lord can't make rain")],
   [T2('영주님은 안 늙으시네', 'The lord never ages'), T2('그냥 영주님이라 치자', "Let's just say 'lord'")],
   [T2('천문대에서 눈을 봤대. 아주 큰 눈', 'The observatory saw an eye. A huge one'), T2('모른 척해 드리는 게 예의야', "It's polite to pretend")],
   [T2('우린 다 알지만 말 안 하기로 했어', 'We all know. We agreed not to say'), T2('영주님도 우리가 아는 거 아실까?', 'Does the lord know we know?')],
-  [T2('안녕하세요, 신… 영주님!', 'Hello, my g— my lord!'), T2('그분도 어딘가의 탁자 위에 살까?', 'Does our lord live on a table, too?')],
+  [T2('여기 탁자 위인 거, 다들 알지?', 'We all know this is a table, right?'), T2('영주님도 어딘가의 탁자 위에 살까?', 'Does our lord live on a table, too?')],
 ];
 
 /* 단계 목표. ['n',종류,개수] ['lv',종류,레벨] ['hl',채,레벨] ['fl',개,레벨] ['pop',명] ['relic',가짓수]
@@ -133,7 +133,7 @@ const GOALS = [null,
 
 /* 단계마다 새로 열리는 것 (건물은 BLD.at, 명령은 TOOLS.at 에서 자동으로 뽑고, 여기엔 나머지만) */
 const NEWS = {
-  3: ['🙏', T2('소원', 'Wishes'), T2('사람들이 하늘을 보고 소원을 빈다', 'Villagers look up and make wishes')],
+  3: ['🙋', T2('소원', 'Wishes'), T2('사람들이 영주님께 소원을 말한다', 'Villagers tell you their wishes')],
   7: ['🍪', T2('탁자 사건', 'Table events'), T2('가끔 탁자 위로 뭔가 떨어진다', 'Now and then something lands on the table')],
   9: ['📜', T2('청 들어주기', 'Petitions'), T2('허가하거나 거절한다. 결과는 책임 안 진다', 'Grant or deny. No one is responsible for what follows')],
   8: ['👨‍⚖️', T2('재판', 'Trials'), T2('범인을 집어 올리면 판결 끝', 'Pick up the culprit. Case closed')],
@@ -200,13 +200,13 @@ const RELIC = Object.fromEntries(RELICS.map(r => [r.id, r]));
 const CARDS = [
   { id: 'potato', st: 9, q: T2('{n}{n:이/가} 세금을 고구마로 내도 되냐고 묻습니다.', '{n} asks if taxes can be paid in sweet potatoes.'), a: [T2('고구마가 산처럼 쌓였다. 따뜻하다.', 'A mountain of sweet potatoes. Warm ones.'), { m: 8, c: 1 }], b: [T2('투덜대며 동전을 냈다.', 'Coins were paid, with grumbling.'), { c: 4, m: -4 }] },
   { id: 'nap', st: 9, q: T2('점심 먹고 다 같이 낮잠을 자도 될까요?', 'May everyone nap together after lunch?'), a: [T2('온 마을이 코를 골았다. 일어나니 힘이 난다.', 'The whole village snored, then worked twice as hard.'), { m: 7, b: [1.4, 5] }], b: [T2('눈 뜨고 자는 법을 배웠다.', 'They learned to sleep with their eyes open.'), { c: 3, m: -3 }] },
-  { id: 'sheepname', st: 9, q: T2('양 이름을 "영주님"으로 지어도 될까요?', 'May we name a sheep "Your Lordship"?'), a: [T2('영주님이 풀을 뜯는다. 영주님이 메에 하고 운다.', 'Your Lordship eats grass. Your Lordship says baa.'), { m: 9 }], b: [T2('양은 그냥 "그분"이라 불린다.', 'The sheep is now simply called "Him".'), { l: 60 }] },
+  { id: 'sheepname', st: 9, q: T2('양 이름을 "영주님"으로 지어도 될까요?', 'May we name a sheep "Your Lordship"?'), a: [T2('영주님이 풀을 뜯는다. 영주님이 메에 하고 운다.', 'Your Lordship eats grass. Your Lordship says baa.'), { m: 9 }], b: [T2('양은 그냥 "나리"라 불린다.', 'The sheep is now simply called "Sir".'), { l: 60 }] },
   { id: 'dig', st: 9, q: T2('{n}{n:이/가} 땅을 계속 파 보고 싶답니다. 이유는 없답니다.', '{n} wants to keep digging. There is no reason.'), a: [T2('파다 보니 탁자가 나왔다. 뭔가도 나왔다.', 'They hit the table. And something else.'), { r: .7, c: 1 }], b: [T2('판 데를 도로 메웠다.', 'The hole was filled back in.'), { c: 2 }] },
   { id: 'tuesday', st: 9, q: T2('월요일을 없애 달라는 청이 들어왔습니다.', 'There is a petition to abolish Mondays.'), a: [T2('이제 화요일이 미움받는다.', 'Now everyone hates Tuesdays.'), { m: 10, c: -1 }], b: [T2('월요일은 살아남았다.', 'Monday survives.'), { c: 3, m: -3 }] },
   { id: 'song', st: 10, q: T2('{n}{n:이/가} 하루 종일 같은 노래를 부릅니다. 말릴까요?', '{n} sings the same song all day. Shall we stop it?'), a: [T2('조용해졌다. 이제 다들 속으로 부른다.', 'Silence. Now everyone sings it in their head.'), { c: 3, m: -2 }], b: [T2('마을 노래가 되었다.', 'It became the village anthem.'), { m: 8 }] },
   { id: 'edge', st: 10, q: T2('탁자 끝에 "위험" 표지판을 세울까요?', 'Shall we put a "Danger" sign at the table edge?'), a: [T2('표지판을 보러 사람들이 탁자 끝에 몰렸다.', 'Crowds gathered at the edge to see the sign.'), { m: 4, x: 3 }], b: [T2('다들 이미 알고 있었다.', 'Everyone already knew.'), { c: 2 }] },
   { id: 'hat', st: 10, q: T2('모두 똑같은 모자를 쓰자는 의견이 있습니다.', 'Some propose that everyone wear the same hat.'), a: [T2('집에 갈 때 모자가 다 바뀌었다.', 'Everyone went home with the wrong hat.'), { m: 5, l: 40 }], b: [T2('몇 명은 이미 샀다.', 'A few had already bought theirs.'), { c: 3, m: -2 }] },
-  { id: 'catgod', st: 13, q: T2('고양이를 신으로 모시자는 사람들이 생겼습니다.', 'Some villagers want to worship the cat.'), a: [T2('고양이는 관심이 없다. 하지만 왔다.', 'The cat does not care. But it came.'), { m: 6, ev: 'cat' }], b: [T2('영주님은 하나면 충분하다.', 'One lord is enough.'), { l: 90 }] },
+  { id: 'catgod', st: 13, q: T2('고양이를 영주로 모시자는 사람들이 생겼습니다.', 'Some villagers want the cat to be their lord.'), a: [T2('고양이는 관심이 없다. 하지만 왔다.', 'The cat does not care. But it came.'), { m: 6, ev: 'cat' }], b: [T2('영주님은 하나면 충분하다.', 'One lord is enough.'), { l: 90 }] },
   { id: 'meeting', st: 13, q: T2('회의를 줄이기 위한 회의를 열어도 될까요?', 'May we hold a meeting about having fewer meetings?'), a: [T2('다음 회의 날짜를 정했다.', 'They set a date for the next meeting.'), { m: -4, c: 5 }], b: [T2('이미 했다고 치기로 했다.', 'They agreed to say it already happened.'), { m: 6, b: [1.3, 5] }] },
   { id: 'table', st: 14, q: T2('아이들이 "우리는 탁자 위에 산다"는 소문을 냅니다. 막을까요?', 'The children say we live on a table. Shall we stop the rumor?'), a: [T2('아이들은 이제 귓속말로 한다.', 'Now the children whisper it.'), { c: 4, m: -5 }], b: [T2('어른들은 웃었다. 조금 오래 생각했다.', 'The adults laughed. Then thought about it a bit too long.'), { m: 7 }] },
   { id: 'bread', st: 13, q: T2('{n}{n:이/가} 만든 빵이 돌보다 단단합니다. 벽돌로 써도 될까요?', "{n}'s bread is harder than stone. May we build with it?"), a: [T2('공사가 빨라졌다. 비 오는 날이 걱정이다.', 'Construction sped up. Rainy days are a concern.'), { x: 8 }], b: [T2('무기로 등록되었다.', 'It was registered as a weapon.'), { m: 4, c: 2 }] },
@@ -227,10 +227,10 @@ const CARDS = [
   { id: 'castleq', st: 27, q: T2('성이 너무 커서 안에서 길을 잃은 사람이 살림을 차렸습니다.', 'Someone got lost in the castle and has settled down there.'), a: [T2('성안에 작은 마을이 생겼다.', 'A small village formed inside the castle.'), { m: 9, c: 4 }], b: [T2('나오는 길을 아는 사람이 없다.', 'No one knows the way out.'), { c: 8, m: -4 }] },
   { id: 'trainq', st: 29, q: T2('기차가 같은 데를 계속 돕니다. 승객들이 눈치챘습니다.', 'The train goes in circles. The passengers have noticed.'), a: [T2('"경치 보는 기차"라고 이름을 바꿨다.', 'It was renamed "the Scenic Line".'), { c: 10, m: 4 }], b: [T2('방향을 반대로 바꿔 드렸다.', 'So they reversed the direction.'), { m: 10 }] },
   { id: 'where', st: 6, q: T2('{n}{n:이/가} 영주님은 어디에 사시냐고 묻습니다. 하늘을 가리킬까요?', '{n} asks where you live. Shall we point at the sky?'), a: [T2('그날부터 모두 하늘에 대고 인사한다.', 'From that day, everyone greets the sky.'), { l: 80, m: 3 }], b: [T2('"아주 가까이"라고만 했다. 다들 뒤를 돌아봤다.', '"Very close," we said. Everyone looked behind them.'), { c: 3 }] },
-  { id: 'sunlate', st: 7, q: T2('해가 너무 일찍 뜬답니다. 5분만 늦춰 달랍니다.', 'The sun rises too early. They ask for five more minutes.'), a: [T2('온 세상이 5분 늦게 시작했다.', 'The whole world started five minutes late.'), { m: 9 }], b: [T2('해는 제시간에 떴다. 다들 하늘을 원망하지는 못했다.', 'The sun was on time. No one dared blame the sky.'), { l: 60, c: 2 }] },
+  { id: 'sunlate', st: 7, q: T2('해가 너무 일찍 뜬답니다. 5분만 늦춰 달랍니다.', 'The sun rises too early. They ask for five more minutes.'), a: [T2('온 세상이 5분 늦게 시작했다.', 'The whole world started five minutes late.'), { m: 9 }], b: [T2('해는 제시간에 떴다. 아무도 영주님께 따지지 못했다.', 'The sun was on time. No one dared complain to you.'), { l: 60, c: 2 }] },
   { id: 'shadow', st: 11, q: T2('가끔 온 마을에 손 모양 그늘이 집니다. 피할까요?', 'Sometimes a hand-shaped shadow covers the village. Shall we hide?'), a: [T2('다들 숨었다. 엉덩이는 다 보였다.', 'Everyone hid. All the bottoms were visible.'), { c: 4, m: -2 }], b: [T2('그늘에서 도시락을 먹었다. 시원했다.', 'They had lunch in the shade. It was nice.'), { m: 9 }] },
   { id: 'gravity', st: 19, q: T2('왜 물건은 아래로 떨어지느냐고 묻습니다. 영주님이 정하신 겁니까?', 'They ask why things fall down. Was that your decision?'), a: [T2('다들 고마워했다. 위로 떨어지면 큰일이니까.', 'They thanked you. Falling up would be terrible.'), { l: 120, m: 5 }], b: [T2('그럼 누가 정했냐며 회의가 열렸다.', 'A meeting was held about who did, then.'), { c: 8, m: -3 }] },
-  { id: 'isgod', st: 31, q: T2('{n}{n:이/가} 조심스럽게 묻습니다. 영주님은 사실… 신입니까?', '{n} asks, very carefully: my lord, are you actually… a god?'), a: [T2('"역시." 다들 고개를 끄덕이고 하던 일을 했다.', '"Knew it." Everyone nodded and went back to work.'), { l: 300, m: 10 }], b: [T2('"네, 영주님." 아무도 안 믿는 눈치다.', '"Yes, my lord." No one seems convinced.'), { c: 10, m: 4 }] },
+  { id: 'isgod', st: 31, q: T2('{n}{n:이/가} 조심스럽게 묻습니다. 영주님은 사실… 손만 있으십니까?', '{n} asks, very carefully: my lord, are you actually… just a hand?'), a: [T2('"역시." 다들 고개를 끄덕이고 하던 일을 했다.', '"Knew it." Everyone nodded and went back to work.'), { l: 300, m: 10 }], b: [T2('"네, 영주님." 아무도 안 믿는 눈치다.', '"Yes, my lord." No one seems convinced.'), { c: 10, m: 4 }] },
   { id: 'small', st: 30, q: T2('아이들이 아주 작은 탁자를 만들고 싶답니다. 어디에 쓰려는지 말을 안 합니다.', 'The children want to build a very small table. They will not say why.'), a: [T2('나무를 조금 주었다. 며칠째 불이 꺼지지 않는다.', 'They got some wood. The light has been on for days.'), { m: 12, x: 15 }], b: [T2('이미 만들기 시작했다.', 'They had already started.'), { m: 4, r: .5 }] },
   { id: 'hello', st: 31, q: T2('사람들이 하늘을 보고 다 같이 손을 흔들고 싶답니다.', 'Everyone wants to wave at the sky together.'), a: [T2('흔들었다. 누군가 보고 있는 것 같았다.', 'They waved. It felt like someone was watching.'), { m: 15, l: 200 }], b: [T2('몰래 흔들었다.', 'They waved in secret.'), { m: 8 }] },
 ];

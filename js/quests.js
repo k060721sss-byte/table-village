@@ -1,4 +1,4 @@
-/* 탁자위의 마을 — 소원: 사람들이 하늘에 대고 비는 짧은 일. 언제나 두세 개가 떠 있다 */
+/* 탁자위의 마을 — 소원: 사람들이 영주님께 부탁하는 짧은 일. 언제나 두세 개가 떠 있다 */
 'use strict';
 
 const NOTHIEF = p => !p.gone && !p.held && !p.air && !p.falling && !p.q && !p.thief && p.age >= 1;
@@ -39,7 +39,7 @@ const QT = {
   thief: { at: 10, ico: '🥷', t: 32, make(q) {
     const s = farSpot(V.cx, V.cy, 40, 90) || { x: V.cx, y: V.cy + 30 }, p = newPerson(s.x, s.y, false); p.thief = true; p.tunic = '#26222a'; p.hair = '#26222a'; p.name = T2('도둑', 'Thief');
     W.people.push(p); q.p = p; q.e = p; q.run = null; q.legs = 5; q.txt = T2('도둑 집어 올리기', 'Grab the thief'); say(p, T2('히히', 'Hehe'), 2, true); } },
-  bless: { at: 12, ico: '🤒', t: 80, make(q) { const p = qPick(); if (!p) return false; q.p = p; q.ring = p; q.r = 20; p.sick = true; q.txt = K2('아픈 {n}에게 축복 내리기', 'Bless poor sick {n}', { n: p.name }); q.say = T2('으슬으슬해요…', 'I feel shivery…'); } },
+  bless: { at: 12, ico: '🤒', t: 80, make(q) { const p = qPick(); if (!p) return false; q.p = p; q.ring = p; q.r = 20; p.sick = true; q.txt = K2('아픈 {n} 낫게 해 주기', 'Heal poor sick {n}', { n: p.name }); q.say = T2('으슬으슬해요…', 'I feel shivery…'); } },
   fish: { at: 12, ico: '🎣', t: 60, make(q) {
     const l = []; for (let i = 0; i < W.n; i++) if (W.type[i] === 2) { const x = i % W.GW, y = (i / W.GW) | 0; if (x > 1 && y > 1 && x < W.GW - 2 && y < W.GH - 2) l.push([x, y]); } if (!l.length) return false;
     const [x, y] = pick(l); q.tap = q.mark = { x: (x + .5) * TS, y: (y + .5) * TS }; q.need = 2; q.bite = 0; q.wait = rand(2, 4); q.txt = T2('찌가 쑥 들어갈 때 톡!', 'Tap when the bobber dips!'); } },
@@ -103,7 +103,7 @@ function clearQ(q) {
 }
 const dropQuest = q => { if (!q.done) clearQ(q); };
 function failQuest(q) {
-  if (q.done) return; if (q.p && !q.p.thief && !q.p.gone) say(q.p, pick([T2('하늘도 바쁘시겠지', 'The sky must be busy'), T2('못 들으셨나 봐요', "Maybe you didn't hear")]), 2, true);
+  if (q.done) return; if (q.p && !q.p.thief && !q.p.gone) say(q.p, pick([T2('영주님도 바쁘시겠지', 'Our lord must be busy'), T2('못 들으셨나 봐요', "Maybe you didn't hear")]), 2, true);
   if (q.type === 'thief') log(T2('도둑이 탁자 끝으로 사라졌다. 양말 한 짝도 사라졌다.', 'The thief vanished over the edge. So did one sock.'), '', 'thief', 5);
   clearQ(q); questT = Math.max(questT, 5);
 }

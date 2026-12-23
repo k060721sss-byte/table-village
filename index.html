@@ -12,8 +12,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#2b211c">
 <title>[3D] 탁자위의 마을 · 5분만</title>
-<meta name="claude:search" content="탁자 위 작은 3D 디오라마 마을을 35단계까지 다스리는 영주 게임. 건물 위 동전을 쓸어 담아 움막과 밭, 풍차, 장터, 관람차, 성, 로켓을 짓고, 법을 정하고, 해를 밀고, 사람들의 소원을 들어주고, 허가나 거절을 내리고, 고양이 발과 구르는 동전, 쏟아진 커피 같은 탁자 사건을 톡톡 두드려 해결한다. 비, 축복, 번개, 늑대, 운석을 내리거나 사람을 집어 던질 수 있다. 자리를 비워도 세금이 쌓이고 공사가 진행되며, 마지막 단계까지 일주일 남짓 걸린다. 저장해서 이어 하고 링크로 친구를 내 탁자에 초대할 수 있다. 방치형 경영 시뮬레이션 장르.">
-<meta name="description" content="탁자 위에 작은 마을이 생겼다. 당신은 그곳의 영주다. 법을 정하고, 비를 내리고, 해를 민다. 그건 신 아닌가?">
+<meta name="claude:search" content="탁자 위 작은 3D 디오라마 마을을 35단계까지 다스리는 영주 게임. 건물 위 동전을 쓸어 담아 움막과 밭, 풍차, 장터, 관람차, 성, 로켓을 짓고, 법을 정하고, 해를 밀고, 사람들의 소원을 들어주고, 허가나 거절을 내리고, 고양이 발과 구르는 동전, 쏟아진 커피 같은 탁자 사건을 톡톡 두드려 해결한다. 비, 번개, 늑대, 운석을 내리거나 사람을 집어 던질 수 있다. 자리를 비워도 세금이 쌓이고 공사가 진행되며, 마지막 단계까지 일주일 남짓 걸린다. 저장해서 이어 하고 링크로 친구를 내 탁자에 초대할 수 있다. 방치형 경영 시뮬레이션 장르.">
+<meta name="description" content="탁자 위에 작은 마을이 생겼다. 당신은 그곳의 영주다. 법을 정하고, 비를 내리고, 해를 민다. 영주가 원래 이런 일을 하던가?">
 <meta property="og:title" content="탁자위의 마을 · 5분만">
 <meta property="og:description" content="탁자 위 작은 마을의 영주가 되어 5분만 지켜보세요. 아마도.">
 <meta property="og:type" content="website">
@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=142ec7a5">
-<script src="js/config.js?v=142ec7a5"></script>
-<script src="js/lang.js?v=142ec7a5"></script>
-<script src="js/en.js?v=142ec7a5"></script>
+<link rel="stylesheet" href="style.css?v=0f5a8192">
+<script src="js/config.js?v=0f5a8192"></script>
+<script src="js/lang.js?v=0f5a8192"></script>
+<script src="js/en.js?v=0f5a8192"></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -111,7 +111,7 @@
 
 <script type="module">
 // three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
-const VER = '142ec7a5'; // tools/stamp.js 가 적는다
+const VER = '0f5a8192'; // tools/stamp.js 가 적는다
 const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'guide', 'gfx', 'land', 'folk', 'render3d', 'models', 'input', 'save', 'share', 'main'];
 // 불러오는 동안 시작 버튼에 몇 %인지 보여 준다. 다 불러오면 main.js의 showStart가 글자를 적는다
 const go = document.querySelector('#go'), done = { three: 0, models: 0, files: 0 }; // 각각 0~1

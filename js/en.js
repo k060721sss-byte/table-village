@@ -134,7 +134,7 @@ Object.assign(EN, {
   '📋 복사했어요': '📋 Copied',
   '복사가 안 돼요 🥲': 'Couldn\'t copy 🥲',
 
-  // ── 신의 칭호
+  // ── 영주의 별명
   '하늘은 대체로 조용했다. 사람들은 알아서 잘 살았다.': 'The sky was mostly quiet. The people did fine on their own.',
   '탁자 위에는 아무도 남지 않았다.': 'No one was left on the table.',
   '좋은 뜻이었다. 아마도.': 'It was well meant. Probably.',
@@ -154,7 +154,7 @@ Object.assign(EN, {
   '하늘에서 손이 내려와서 저를 집어 던졌어요. 근데 솔직히 좀 재밌었어요.': 'A hand came down from the sky and threw me. Honestly, it was kind of fun.',
   '번개 칠 때마다 무릎부터 꿇어요. 이제 습관이 됐어요.': 'Every time lightning strikes I drop to my knees. It\'s a habit now.',
   '하늘이 무너져도 솟아날 구멍은… 운석이 만들어 주더라고요.': 'Even when the sky falls there\'s a way out… the meteor made one for us.',
-  '비가 오면 곡식이 쑥쑥 자라요. 하늘이 우리 편이에요.': 'When it rains, the crops shoot up. The sky is on our side.',
+  '비가 오면 곡식이 쑥쑥 자라요. 영주님이 우리 편이에요.': 'When it rains, the crops shoot up. Our lord is on our side.',
   '늑대는 왜 자꾸 하늘에서 떨어지는 거죠?': 'Why do wolves keep falling from the sky?',
   '검은 호수엔 절대 가까이 가지 마세요.': 'Never go near the Black Lake.',
   '탁자 끝에 가면 안 돼요. 거기서 돌아온 사람은 없어요.': 'Don\'t go to the edge of the table. No one has ever come back.',
@@ -261,11 +261,11 @@ window.EN_DATA = {
     hand: ['Hand', '✋ Pick up people or animals. Flick and let go to throw.'],
     rain: ['Rain', '🌧️ Rain falls while you hold. Puts out fires and fills field taxes faster.', '/s'],
     seed: ['Seed', '🌱 Rub to plant trees. Great for hide and seek.'],
-    bless: ['Bless', '✨ Heals the sick and ripens fields. The people follow you more.'],
+    bless: ['Heal', '✨ Heals the sick and ripens fields. The people follow you more.'],
     sheep: ['Sheep', '🐑 Sends down two sheep. The villagers name them first thing.'],
     human: ['Person', '🧑 Mold a person from clay.'],
     bolt: ['Bolt', '⚡ Show them who\'s boss. Scared loyalty is still loyalty. Dry ground catches fire.'],
-    wolf: ['Wolf', '🐺 Send a trial. If the people stick together, they might win.'],
+    wolf: ['Wolf', '🐺 Release a wolf. If the people stick together, they might win.'],
     meteor: ['Meteor', '☄️ …Really?'],
   },
   DISC: {

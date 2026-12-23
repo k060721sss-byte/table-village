@@ -6,7 +6,7 @@
 const ASK = { // 건물마다: 왜 필요한가
   house: [T2('밤이 너무 춥습니다. 들어가 잘 집 한 채만 허락해 주십시오.', 'The nights are freezing. Please, allow us one house to sleep in.'), T2('식구가 늘어 발 뻗을 데가 없습니다. 집을 더 짓게 해 주십시오.', 'More of us now, and no room to stretch our legs. Let us build another house.')],
   field: [T2('사흘째 풀만 뜯었습니다. 밭을 일구게 해 주십시오.', 'We have eaten grass for three days. Please, let us farm.'), T2('입이 늘었습니다. 밭이 하나 더 있어야겠습니다.', 'More mouths to feed. We need another field.')],
-  altar: T2('하늘에 뭐라도 바치고 싶은데, 올려놓을 데가 없습니다.', 'We want to offer something to the sky, but have nowhere to put it.'),
+  altar: T2('영주님께 뭐라도 드리고 싶은데, 올려놓을 데가 없습니다.', 'We want to give you something, but have nowhere to put it.'),
   shrine: T2('여기가 누구 땅인지 멀리서도 보여야 합니다. 깃발을 세우겠습니다.', 'Everyone should see whose land this is. Let us raise a banner.'),
   totem: T2('밤마다 숲에서 누가 쳐다봅니다. 더 무섭게 생긴 걸 세우겠습니다.', 'Something stares from the woods at night. Let us put up something scarier.'),
   well: T2('물 뜨러 호수까지 갔다 오면 하루가 다 갑니다.', 'Fetching water from the lake takes all day.'),
@@ -130,7 +130,7 @@ function stepOf(s, i) {
   if (t === 'call') { o.ask = T2('두 사람이 눈을 떴다. 당신이 누군지 아직 모른다.', 'Two people woke up. They do not know who you are yet.'); o.solo = true; return Object.assign(o, { ready: true, how: T2('빈 땅을 콕 누르면 달려와요', 'Tap the empty ground and they come running'), at: { x: V.cx + 46, y: V.cy + 22 } }); }
   if (t === 'tax') { const r = allB().filter(ripe)[0]; return Object.assign(o, { ready: !!r, lazy: true, at: (W.g.tot.tapN || 0) < 6 ? r : null, how: s.have > 2 ? T2('건물 위로 동전이 뜨면 쓱 문질러 한꺼번에 걷어요', 'When coins pop up, swipe across to collect them all') : T2('건물 위로 동전이 뜨면 눌러서 걷어요', 'When a coin pops up above a building, tap to collect it') }); }
   if (t === 'req') {
-    const q = W.quests[0]; if (!q) return Object.assign(o, { how: T2('곧 누군가 소원을 빌 거예요', 'Someone will make a wish soon') });
+    const q = W.quests[0]; if (!q) return Object.assign(o, { how: T2('곧 누군가 소원을 말할 거예요', 'Someone will make a wish soon') });
     o.ico = q.ico; o.ask = K2('소원이 들립니다. 「{t}」', 'I hear a wish: “{t}”', { t: q.txt }); return Object.assign(o, q.seen ? { ready: true, how: QHOW[q.type], at: q.secret ? null : q.e || q.tap || q.ring } : { ready: true, btn: T2('들어주기', 'Grant it'), run: () => focusQuest(q) });
   }
   if (t === 'evt') return Object.assign(o, { how: T2('곧 탁자 위로 뭔가 떨어져요. 그때 톡톡 두드리면 돼요', 'Something will land on the table soon. Just tap it') });

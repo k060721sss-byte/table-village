@@ -59,7 +59,7 @@ function interview() {
   if ((s.permits || 0) >= 3) opts.push('집 하나 짓는 것도 영주님께 먼저 여쭤봐요. 허락해 주시면 정말 기뻐요.');
   if ((s.denies || 0) >= 1) opts.push('지난번엔 안 된다고 하셨어요. …영주님 뜻이니까요. 다음엔 되겠죠?');
   if (s.blesses >= 2) opts.push('우리 영주님은 좋은 분이에요. 아마도요.');
-  if (s.rain > 15) opts.push('비가 오면 곡식이 쑥쑥 자라요. 하늘이 우리 편이에요.');
+  if (s.rain > 15) opts.push('비가 오면 곡식이 쑥쑥 자라요. 영주님이 우리 편이에요.');
   if (s.wolves) opts.push('늑대는 왜 자꾸 하늘에서 떨어지는 거죠?');
   if (s.coffee) opts.push('검은 호수엔 절대 가까이 가지 마세요.');
   if (s.offtable) opts.push('탁자 끝에 가면 안 돼요. 거기서 돌아온 사람은 없어요.');
@@ -154,7 +154,7 @@ $('#bRelic').addEventListener('click', openRelics);
 $('#bGift').addEventListener('click', takeGift);
 $('#shX').addEventListener('click', closeSheet);
 $('#goals').addEventListener('click', e => { if (e.target.closest('#bUp')) return stageUp(); const g = e.target.closest('[data-g]'); if (g) pinGoal(+g.dataset.g); });
-$('#proj').addEventListener('click', () => { const s = curSite(); if (!s) return; if (s.x !== undefined) camTo(s.x, s.y, .5); tip(T2('🙏 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙏 Wishes and events speed up construction.'), 3000); });
+$('#proj').addEventListener('click', () => { const s = curSite(); if (!s) return; if (s.x !== undefined) camTo(s.x, s.y, .5); tip(T2('🙋 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙋 Wishes and events speed up construction.'), 3000); });
 $('#pq').addEventListener('click', () => { const p = W.card && W.card.p; if (p && !p.gone) camTo(p.x, p.y, .4); });
 $('#pyes').addEventListener('click', () => answerCard(true));
 $('#pno').addEventListener('click', () => answerCard(false));

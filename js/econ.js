@@ -106,7 +106,7 @@ const GTXT = {
   card: n => T2('청에 답하기', 'Answer petitions'), party: n => T2('잔치 열기', 'Throw a feast'),
   call: n => T2('사람들 부르기', 'Summon them'), law: n => T2('법 정하기', 'Declare a law'), sun: n => T2('해 밀기', 'Push the sun'), clay: n => T2('흙으로 사람 빚기', 'Mold a person'),
 };
-const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙏', evt: '🐾', card: '📜', party: '🎉', call: '👆', law: '⚖️', sun: '☀️', clay: '🧑' };
+const GICO = { hl: '🏠', fl: '🌾', pop: '👥', relic: '🧸', tax: '🪙', req: '🙋', evt: '🐾', card: '📜', party: '🎉', call: '👆', law: '⚖️', sun: '☀️', clay: '🧑' };
 function goalState(gl) {
   const [t, a, b] = gl; let have, need;
   if (t === 'n') { need = b; have = BLD[a].project ? (W.g.done[a] ? 1 : 0) : ofKind(a).filter(o => o.built || o.fix).length; }

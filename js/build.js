@@ -84,7 +84,7 @@ function tapSite(b) {
   const left = b.t1 - nowMs(), s = toScreen(b.x, b.y, groundH(b.x, b.y) + 22); b.pop = .15; SFX.chop();
   burst(b.x, b.y, 4, 'chip', () => ({ z: 8, vx: rand(-30, 30), vy: rand(-10, 10), vz: rand(30, 70), g: 300, max: .6, c: '#d6a868', s: 1.4 }));
   if (b.len <= 130000) { const d = Math.min(left, Math.max(400, b.len * .035)); b.t1 -= d; b.t0 -= d; floatTxt(s.x, s.y, pick([T2('뚝딱!', 'Bang!'), T2('어서!', 'Hurry!'), T2('빨리!', 'Faster!')]), '#ffe07a', 15); const p = W.people.find(p => p.task && p.task.t === b); if (p && R() < .35) say(p, pick(L.hurry), 1.3, true); }
-  else { floatTxt(s.x, s.y, dur(left), '#fff', 15); tip(T2('🙏 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙏 Wishes and events speed up construction.'), 3000); }
+  else { floatTxt(s.x, s.y, dur(left), '#fff', 15); tip(T2('🙋 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙋 Wishes and events speed up construction.'), 3000); }
 }
 function upgrade(b) {
   if (!b || !b.built) return false;

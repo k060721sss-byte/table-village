@@ -55,13 +55,13 @@ const TOOLS = [
   { id: 'rain', at: 3, ico: '🌧️', name: '비', cost: 6, per: '/초', desc: '🌧️ 누르고 있는 동안 비가 내려요. 불을 끄고 밭의 세금이 빨리 차요.' },
   { id: 'law', at: 4, ico: '⚖️', name: T2('법', 'Law'), cost: 20, desc: T2('⚖️ 법을 하나 정해요. 정하는 순간 온 마을이 그대로 해요.', '⚖️ Declare one law. The whole village obeys at once.') },
   { id: 'seed', at: 5, ico: '🌱', name: '씨앗', cost: 1, desc: '🌱 문지르면 나무가 심어져요. 숨바꼭질하기 좋아져요.' },
-  { id: 'bless', at: 10, ico: '✨', name: '축복', cost: 20, desc: '✨ 아픈 사람을 고치고 밭을 영글게 해요. 다들 영주님을 더 따라요.' },
+  { id: 'bless', at: 10, ico: '✨', name: '약손', cost: 20, desc: '✨ 아픈 사람을 고치고 밭을 영글게 해요. 다들 영주님을 더 따라요.' },
   { id: 'sun', at: 6, ico: '☀️', name: T2('해', 'Sun'), cost: 25, desc: T2('☀️ 해를 밀어요. 낮이면 밤이 되고, 밤이면 아침이 돼요.', '☀️ Push the sun. Day turns to night, night to morning.') },
   { id: 'sheep', at: 9, ico: '🐑', name: '양', cost: 8, desc: '🐑 양 두 마리를 내려보내요. 다들 이름부터 지어요.' },
   { id: 'human', at: 11, ico: '🧑', name: '사람', cost: 30, desc: '🧑 흙으로 사람을 빚어요.' },
   { id: 'party', at: 18, ico: '🎉', name: T2('잔치', 'Feast'), cost: 120, desc: T2('🎉 온 마을이 춤춰요. 잠깐 동안 세금이 세 배가 돼요. (10분에 한 번)', '🎉 The whole village dances. Taxes triple for a while. (Once per 10 min)') },
   { id: 'bolt', at: 13, ico: '⚡', name: '번개', cost: 12, sep: true, desc: '⚡ 본때를 보여줘요. 겁먹어도 충성은 충성이에요. 마른 땅엔 불이 붙어요.' },
-  { id: 'wolf', at: 16, ico: '🐺', name: '늑대', cost: 15, desc: '🐺 시련을 내려요. 사람들이 뭉치면 이겨낼지도.' },
+  { id: 'wolf', at: 16, ico: '🐺', name: '늑대', cost: 15, desc: '🐺 늑대를 풀어요. 사람들이 뭉치면 이겨낼지도.' },
   { id: 'meteor', at: 20, ico: '☄️', name: '운석', cost: 60, desc: '☄️ …정말요?' },
 ];
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
@@ -128,7 +128,7 @@ const L = {
   call: [T2('부르셨습니까!', 'You called?!'), T2('대령했습니다!', 'At your service!'), T2('갑니다, 가요!', 'Coming, coming!'), T2('제가 1등!', 'I was first!'), T2('헉… 헉… 왔습니다', 'Huff… puff… here')],
   awe: [T2('손이다…', 'The Hand…'), T2('그늘이 졌어', 'A shadow…'), T2('위, 위에…', 'Up, up there…'), T2('저 여기 있습니다', 'I am right here, my lord'), T2('숨 참아', 'Hold your breath')],
   hurry: [T2('네, 네!!', 'Yes, yes!!'), T2('다 돼 갑니다!', 'Nearly done!'), T2('빨리빨리!', 'Faster, faster!'), T2('보고 계신다!', "We're being watched!")],
-  wow: [T2('집이 변했어!', 'The house changed!'), T2('기적이다!', "It's a miracle!"), T2('어제까진 풀이었는데', 'It was grass yesterday')],
+  wow: [T2('집이 변했어!', 'The house changed!'), T2('마법이다!', "It's magic!"), T2('어제까진 풀이었는데', 'It was grass yesterday')],
 };
 const TASKNAME = { chop: '나무하는 중', forage: '열매 따는 중', harvest: '수확하는 중', build: '짓는 중', water: '물 긷는 중', pray: '경례하는 중',
   quarry: '돌 캐는 중', wander: '산책 중', play: '노는 중', flee: '도망치는 중', fight: '늑대와 싸우는 중', home: '집에 가는 중', sleep: '자는 중', back: '돌아가는 중',
