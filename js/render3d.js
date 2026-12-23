@@ -33,7 +33,7 @@ function build3D() {
     freeG(world3.R); if (terTA) { terTA.dispose(); terTB.dispose(); fireTex.dispose(); }
   }
   const R = new THREE.Group(); scene.add(R);
-  const w3 = world3 = { R, houses: new Map(), blds: new Map(), sprites: new Map(), rings: [], fireWas: 1 };
+  const w3 = world3 = { R, houses: new Map(), blds: new Map(), rings: [], fireWas: 1 };
   const { BW, BH, M } = W;
   computeHeights();
   // 방바닥
@@ -95,7 +95,7 @@ function build3D() {
   w3.cshadow = [0, 1, 2].map(() => { const m = new THREE.Mesh(w3.blobGeo || new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: w3.blob, transparent: true, opacity: .1, depthWrite: false, depthTest: false })); m.renderOrder = 1; R.add(m); return m; });
   // 건물 밑 그늘 (땅에 붙어 보이게)
   w3.base = mkI(R, w3.blobGeo, new THREE.MeshBasicMaterial({ color: 0x1a1206, alphaMap: w3.blob, transparent: true, opacity: .42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 120, false); w3.base.receiveShadow = false; w3.base.renderOrder = 1;
-  w3.sprSh = mkI(R, w3.blobGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: w3.blob, transparent: true, opacity: .35, depthWrite: false }), 400, false); w3.sprSh.receiveShadow = false; w3.sprSh.renderOrder = 2;
+  initFolk(R);
   // 손 그림자
   w3.hand = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a0602, alphaMap: handTex(), transparent: true, opacity: 0, depthWrite: false, depthTest: false })); w3.hand.renderOrder = 1; w3.hand.visible = false; R.add(w3.hand);
   w3.pilTex = canvasTex(4, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#000'); g.addColorStop(.35, '#555'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, 0, w, h); }, false);
@@ -134,45 +134,8 @@ function updFireMap() {
   fireX.putImageData(id, 0, 0); fireTex.needsUpdate = true;
 }
 
-/* 스프라이트 (2D 인물) — 같은 모습은 한 번만 그려 텍스처를 나눠 쓴다 */
-const SPR_W = 26, SPR_H = 34, SPR_FOOT = 5, SPR_PX = 3, SPR_CAP = 700;
-let SPRITE = false;
-const sprCache = new Map();
-function sprKey(e) {
-  const af = Math.floor(T * 10) % 6;
-  if (e.kind === 'p') {
-    const t = e.task && e.task.type;
-    const working = t && ((t === 'chop' && e.task.ph === 1) || (t === 'quarry' && e.task.ph === 1) || (t === 'build' && !e.moving && !e.carry));
-    const anim = e.held || working || e.daze > 0;
-    return ['p', e.tunic, e.hair, e.skin, e.age < 1 ? Math.round(e.age * 4) : 9, e.face, e.swim ? 1 : 0, t === 'sleep' && !e.moving ? 1 : 0,
-      e.moving ? Math.floor(((e.walk % TAU) + TAU) % TAU / TAU * 6) : 'x', e.praying || e.kneel > 0 ? 1 : 0, t === 'flee' ? 1 : 0, working ? t : 0, e.sick ? 1 : 0, e.thief ? 1 : 0,
-      e.held ? 1 : 0, e.carry || 0, e.char > 0 ? 1 : 0, e.daze > 0 ? 1 : 0, e.love > .5 ? 1 : 0, anim ? af : 0, hasLaw('hat') && e.age >= 1 ? 1 + e.id % 5 : 0].join('|');
-  }
-  return [e.kind, e.lamb ? Math.round(e.lamb * 3) : 0, e.face, e.swim ? 1 : 0, e.moving ? Math.floor(((e.walk * 1.4 % TAU) + TAU) % TAU / TAU * 6) : 'x',
-    e.held ? 1 : 0, e.daze > 0 ? 1 : 0, e.kind === 'wolf' ? af + (darkness() > .2 ? 'n' : 'd') : e.held ? af : 0].join('|');
-}
-function sprTex(e) {
-  const key = sprKey(e); let c = sprCache.get(key);
-  if (c) { sprCache.delete(key); sprCache.set(key, c); return c; }
-  const cv2 = document.createElement('canvas'); cv2.width = SPR_W * SPR_PX; cv2.height = SPR_H * SPR_PX;
-  const x = cv2.getContext('2d'); x.setTransform(SPR_PX, 0, 0, SPR_PX, SPR_W / 2 * SPR_PX, (SPR_H - SPR_FOOT) * SPR_PX);
-  const proxy = Object.create(e); proxy.x = 0; proxy.y = 0; proxy.z = 0;
-  if (e.moving) proxy.walk = (Math.floor(((e.walk % TAU) + TAU) % TAU / TAU * 6) + .5) / 6 * TAU / (e.kind === 'p' ? 1 : 1.4);
-  const keepT = T; T = (Math.floor(T * 10) % 6) / 10;
-  const keep = ctx; ctx = x; SPRITE = true;
-  try { if (e.kind === 'p') drawPerson(proxy); else drawAnimal(proxy); } finally { SPRITE = false; ctx = keep; T = keepT; }
-  const tex = new THREE.CanvasTexture(cv2); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
-  sprCache.set(key, tex);
-  if (sprCache.size > SPR_CAP) { const old = sprCache.keys().next().value; sprCache.get(old).dispose(); sprCache.delete(old); }
-  return tex;
-}
-function makeSprite(e) {
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .3 }));
-  spr.center.set(.5, SPR_FOOT / SPR_H); spr.scale.set(SPR_W * SPR_SCALE, SPR_H * SPR_SCALE, 1);
-  world3.R.add(spr);
-  const s = { spr };
-  world3.sprites.set(e, s); return s;
-}
+// 둥근 네모 (말풍선·이름표)
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 /* 파티클 색 */
 const colCache = new Map();
@@ -384,26 +347,7 @@ function render3D(dt) {
   const pg = w3.points.geometry; pg.setDrawRange(0, n);
   pg.attributes.position.needsUpdate = true; pg.attributes.acolor.needsUpdate = true; pg.attributes.size.needsUpdate = true;
   w3.pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  // 스프라이트
-  const lvl = 1 - nf * .62, liveS = new Set(), hopL = hasLaw('hop'); let nsh = 0;
-  const doS = e => {
-    liveS.add(e); let s = w3.sprites.get(e); if (!s) s = makeSprite(e);
-    if (e.inside || e.gone) { s.spr.visible = false; return; }
-    s.spr.visible = true;
-    const tx = sprTex(e); if (s.spr.material.map !== tx) { s.spr.material.map = tx; s.spr.material.needsUpdate = true; }
-    s.spr.position.set(e.x, baseY(e) + (hopL && e.kind === 'p' && e.moving && !e.held && !e.air ? Math.abs(Math.sin(T * 9 + e.id)) * 5 : 0), e.y);
-    const dc = hyp(e.x - V.cx, e.y - V.cy), br = dc < 80 ? lerp(1, lvl, dc / 80) : lvl;
-    s.spr.material.color.setScalar(br);
-    s.spr.material.opacity = e.falling ? Math.max(0, 1 - e.fallT / 1.3) : 1;
-    if (!e.falling && !e.swim) {
-      const gh = groundH(e.x, e.y), k = 1 - Math.min(e.z, 160) / 220, ch = e.kind === 'p' && e.age < 1 ? .7 : 1;
-      setI(w3.sprSh, nsh++, e.x, gh + .6, e.y, 5 * k * ch, 1, 2.8 * k * ch, 0);
-    }
-  };
-  for (const p of W.people) doS(p);
-  for (const a of W.animals) doS(a);
-  for (const [e, s] of w3.sprites) if (!liveS.has(e)) { s.spr.removeFromParent(); s.spr.material.dispose(); w3.sprites.delete(e); }
-  doneI(w3.sprSh, nsh);
+  updFolk(dt); // 사람과 동물
   camApply();
   renderer.shadowMap.needsUpdate = (++shTick % 3) === 0;
   renderer.render(scene, camera);

@@ -4,7 +4,7 @@
 
 ![미리보기](preview.jpg)
 
-빌드 없는 웹 게임. 3D 탁자 위에 2D 인물이 산다. three.js는 `vendor/`에 들어 있다.
+빌드 없는 웹 게임. 3D 탁자 위에 작은 사람들이 산다. three.js는 `vendor/`에 들어 있다.
 ES 모듈 import 때문에 `file://`로는 안 열리고, 아무 정적 서버로 띄우면 된다 (`python3 -m http.server`).
 한국어 / English (`?lang=en`).
 

@@ -26,7 +26,7 @@ function makeBld(b) {
   if (k === 'light') {
     const bm = new THREE.Group(), bmM = new THREE.MeshBasicMaterial({ color: 0xffeaa0, alphaMap: beamTex(), transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }); for (const s of [0, Math.PI]) { const c = mesh(new THREE.ConeGeometry(20, 130, 14, 1, true).translate(0, -65, 0).rotateZ(Math.PI / 2), bmM, 0, 0, 0, false); c.rotation.y = s; c.receiveShadow = false; bm.add(c); } bm.position.y = 45.6; built.add(bm); o.beam = bm; o.beamM = bmM;
   }
-  if (k === 'stairs') { o.steps = [17, 20, 23, 26][Math.min(3, lv - 1)]; P.top.position.y = o.steps * 2.5 + 4; o.climb = small(3, q => TUNICS[q * 2], 1.2, 2.4); }
+  if (k === 'stairs') { o.steps = [17, 20, 23, 26][Math.min(3, lv - 1)]; P.top.position.y = o.steps * 2.5 + 4; o.climb = true; }
   if (k === 'mini') o.folk = small(6, () => pick(TUNICS), .34, .6);
   if (k === 'castle') { built.scale.setScalar(1.15); if (!hasBld('wing')) { P.wing.removeFromParent(); delete P.wing; } }
   return o;
@@ -89,7 +89,7 @@ function animB(b, o, dt, dk) {
   if (o.float) { o.float.position.y = 6 + Math.sin(T * .8) * 5; o.float.rotation.y = T * .15; }
   if (o.beam) { o.beam.visible = dk > .2; o.beam.rotation.y = T * .7; o.beamM.opacity = dk * .34; }
   const walk = (m, n, f) => { for (let k = 0; k < n; k++) { dmy.position.set(...f(k)); dmy.rotation.set(0, 0, 0); dmy.scale.setScalar(1); dmy.updateMatrix(); m.setMatrixAt(k, dmy.matrix); } m.instanceMatrix.needsUpdate = true; };
-  if (o.climb) walk(o.climb, 3, k => { const u = (T * .55 + k * o.steps / 3) % o.steps, a = u * .42; return [Math.cos(a) * 9, 5 + u * 2.5 + Math.abs(Math.sin(T * 5 + k)) * .6, Math.sin(a) * 9]; });
+  if (o.climb) for (let k = 0; k < 3; k++) { const u = (T * .55 + k * o.steps / 3) % o.steps, a = u * .42, z = o.g.scale.x, q = o.g.position; world3.guests.push({ id: k * 3 + 1, c: TUNICS[k * 2], x: q.x + Math.cos(a) * 9 * z, y: q.y + (3 + u * 2.5 + Math.abs(Math.sin(T * 7 + k)) * .4) * z, z: q.z + Math.sin(a) * 9 * z, yaw: -a, k: .42 * z }); }
   if (o.folk) walk(o.folk, 6, k => { const a = T * (.25 + k * .05) + k * 1.7; return [Math.cos(a) * (3 + k), 16 + Math.abs(Math.sin(T * 6 + k)) * .3, Math.sin(a) * (2.4 + k * .7)]; });
   if (o.ship) { // 2분마다 천장까지 다녀온다
     const c = T % 120, u = c < 14 ? c : 0; o.shipFl.visible = u > 0 && (u < 7 || u > 9); if (c < .05 + dt) SFX.firework();

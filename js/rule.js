@@ -6,7 +6,7 @@ const free = p => !p.gone && !p.inside && !p.air && !p.held && !p.falling && !p.
 /* 둘레 사람들이 하던 일을 멈추고 무릎을 꿇는다 */
 function bow(x, y, range, sec, lines, talk = .35) {
   let n = 0; for (const p of W.people) if (free(p) && hyp(p.x - x, p.y - y) < range) {
-    n++; p.kneel = rand(sec * .8, sec * 1.2); p.cheer = 0; p.face = p.x < x ? 1 : -1; if (lines && R() < talk) say(p, pick(lines), 2, n < 3);
+    n++; p.kneel = rand(sec * .8, sec * 1.2); p.cheer = 0; p.at = { x, y }; p.face = p.x < x ? 1 : -1; if (lines && R() < talk) say(p, pick(lines), 2, n < 3);
   } return n;
 }
 const pillar = (x, y, s = 20, c = '#ffe9a0', max = 1.3) => part('pillar', x, y, { s, c, max });
@@ -26,7 +26,7 @@ function summon(w) {
   return l.length;
 }
 function arrive(p, k) {
-  releaseTask(p); p.moving = false; p.face = p.x < k.cx ? 1 : -1; p.kneel = rand(1.8, 2.8); p.love = Math.min(1, p.love + .02);
+  releaseTask(p); p.moving = false; p.face = p.x < k.cx ? 1 : -1; p.at = { x: k.cx, y: k.cy }; p.kneel = rand(1.8, 2.8); p.love = Math.min(1, p.love + .02);
   if (++k.c.n === 1) count('call'); if (k.c.n < 4) say(p, k.c.n === 1 || R() < .6 ? pick(L.call) : '!', 2, true);
   for (const q of W.quests.slice()) if (q.type === 'gather' && hyp(p.x - q.ring.x, p.y - q.ring.y) < q.r) { q.prog = Math.max(q.prog, k.c.n); updQuestUI(); if (q.prog >= q.need) finishQuest(q); }
 }
@@ -63,13 +63,13 @@ function updRule(dt) {
   if (W.sunGo > 0) { const d = Math.min(W.sunGo, dt * DAY * .3); W.sunGo -= d; pushSun(d); }
   if (W.sunUI > 0) W.sunUI -= dt;
   // 손 그늘이 지나가면 올려다보다 엎드린다
-  const h = handPos(); if (h && !isNight()) for (const p of W.people) if (free(p) && !(p.kneel > 0) && hyp(p.x - h.x, p.y - h.y) < 26 && !((p.aweT || 0) > W.clock)) { p.aweT = W.clock + rand(14, 30); if (R() < .55) { p.kneel = rand(.9, 1.6); if (R() < .5) say(p, pick(L.awe), 1.6); } }
+  const h = handPos(); if (h && !isNight()) for (const p of W.people) if (free(p) && !(p.kneel > 0) && hyp(p.x - h.x, p.y - h.y) < 26 && !((p.aweT || 0) > W.clock)) { p.aweT = W.clock + rand(14, 30); if (R() < .55) { p.at = { x: h.x, y: h.y }; p.kneel = rand(.9, 1.6); if (R() < .5) say(p, pick(L.awe), 1.6); } }
   // 법의 모습
   const g = W.g; if (hasLaw('sheep') && g.mood < 80) g.mood += dt * .02; if (hasLaw('happy') && g.mood < 95) g.mood += dt * .06; if (hasLaw('night') && g.mood > 30) g.mood -= dt * .02;
   lawT -= dt; if (lawT > 0 || !g.laws.length) return; lawT = rand(3, 6); const o = LAWS.find(l => l.id === pick(g.laws)); if (!o) return;
-  if (o.id === 'bow') for (const p of W.people) if (free(p) && R() < .3) p.kneel = rand(1.2, 2);
+  if (o.id === 'bow') for (const p of W.people) if (free(p) && R() < .3) { p.at = null; p.kneel = rand(1.2, 2); }
   const p = pick(W.people); if (!p || !free(p)) return;
-  if (o.id === 'sheep') { const a = W.animals.find(a => a.kind === 'sheep' && !a.air && hyp(a.x - p.x, a.y - p.y) < 90); if (a) { p.kneel = 1.4; p.face = p.x < a.x ? 1 : -1; } else return; }
+  if (o.id === 'sheep') { const a = W.animals.find(a => a.kind === 'sheep' && !a.air && hyp(a.x - p.x, a.y - p.y) < 90); if (a) { p.at = a; p.kneel = 1.4; p.face = p.x < a.x ? 1 : -1; } else return; }
   say(p, pick(o.say), 2);
 }
 

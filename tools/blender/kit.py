@@ -34,7 +34,7 @@ class Part:
 class Model:
     def __init__(s, name, seed=1, ground=True, ao=1.0, dist=13.0):
         s.name, s.parts, s.rnd, s.ground, s.ao, s.dist = name, [Part('main')], random.Random(seed), ground, ao, dist
-        s.cur, s.stack = s.parts[0], [Matrix()]; s.cull, s.spin = True, ()  # cull: 카메라·해에서 절대 안 보이는 면 빼기, spin: 도는 부분은 제외
+        s.cur, s.stack = s.parts[0], [Matrix()]; s.tag, s.solid = 0, None; s.cull, s.spin = True, ()  # cull: 카메라·해에서 절대 안 보이는 면 빼기, spin: 도는 부분은 제외
 
     # ── 상태 ──
     def part(s, name, pivot=(0, 0, 0)):
@@ -61,7 +61,7 @@ class Model:
         many = isinstance(c, list)
         for i, f in enumerate(faces):
             f = tuple(n + k for k in f)
-            s.cur.f.append((f[::-1] if flip else f, rgb(c[i] if many else c), mask, sm, ao))
+            s.cur.f.append((f[::-1] if flip else f, rgb(c[i] if many else c), mask + s.tag * 8, sm, ao))  # tag: 움직이는 인형의 조각 번호 (folk.py)
         return s
 
     def bm(s, bm, c, mask=PLAIN, sm=50, M=None, ao=1):
@@ -409,7 +409,7 @@ class Model:
         """법선 · AO · 꼭짓점 합치기 → 부분마다 {pos, nor, col, idx, cuts}"""
         AV, AF = [], []
         for p in s.parts:
-            n = len(AV); AV += p.v; AF += [tuple(n + i for i in f[0]) for f in p.f]
+            n = len(AV); AV += p.v; AF += [tuple(n + i for i in f[0]) for f in p.f if s.solid is None or f[2] >> 3 in s.solid]  # solid: 그늘을 만드는 조각
         tree = BVHTree.FromPolygons(AV, AF); rnd = random.Random(7); dirs = []
         for k in range(rays):  # 코사인 분포 반구
             u = (k + .5) / rays; a = k * 2.399963; r = math.sqrt(u); dirs.append((math.cos(a) * r, math.sin(a) * r, math.sqrt(1 - u)))
