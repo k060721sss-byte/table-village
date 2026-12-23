@@ -350,7 +350,7 @@ function render3D(dt) {
   w3.pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   updFolk(dt); // 사람과 동물
   camApply();
-  renderer.shadowMap.needsUpdate = (++shTick % 3) === 0;
+  renderer.shadowMap.needsUpdate = (++shTick % (RQ.q < 1 ? 5 : 3)) === 0;
   renderer.render(scene, camera);
 }
 

@@ -1,4 +1,4 @@
-/* 밸런스 확인: 사람처럼 접속하는 봇으로 35단계까지 걸리는 시간을 잰다.  node tools/sim.js
+/* 밸런스 확인: 사람처럼 접속하는 봇으로 끝 단계까지 걸리는 시간을 잰다.  node tools/sim.js
    수치는 js/data.js, 보상 크기(RW)는 js/econ.js 와 같아야 한다. */
 globalThis.T2 = ko => ko;
 const D = require('../js/data.js');
@@ -8,12 +8,12 @@ const RW = { req: 1.2, evt: 4.5, card: 2.2, gift: 4 }, CUT = { req: 1, evt: 4, c
 const ACT = { req: 3, evt: .45, card: .5, gift: .2, relic: .16 };
 
 function run(name, sessions, verbose, skill = 1) {
-  let t = 0, st = 1, coin = 30, proj = null, relics = 0, cnt = {}, log = [], played = 0, mood = 60;
+  let t = 0, st = 1, coin = 30, proj = null, relics = 0, cnt = {}, log = [], played = 0, mood = 60, trips = 0;
   const B = []; // {k, lv}
   const n = k => B.filter(b => b.k === k).length;
   const lvAt = (k, l) => B.filter(b => b.k === k && b.lv >= l).length;
   const income = (day, away) => {
-    const pop = Math.min(66, 2 + B.filter(b => b.k === 'house').reduce((a, b) => a + HOUSES[houseTier(b.lv)][2], 0)), S = SEASONS[day % 4];
+    const pop = Math.min(160, 2 + B.filter(b => b.k === 'house').reduce((a, b) => a + HOUSES[houseTier(b.lv)][2], 0)), S = SEASONS[day % 4];
     let s = 0;
     for (const b of B) {
       let v = incBase(b.k, b.lv);
@@ -22,10 +22,10 @@ function run(name, sessions, verbose, skill = 1) {
       if (S.k === 'all' || S.k === b.k || (S.k === 'shop' && b.k !== 'house' && b.k !== 'field')) v *= S.m;
       s += v;
     }
-    return s * (1 + pop * .01) * (.8 + .4 * mood / 100) * (n('school') ? 1.1 : 1) * (1 + relics * .02) * (away && n('light') ? 1.2 : 1);
+    return s * (1 + pop * .01) * (.8 + .4 * mood / 100) * (n('school') ? 1.1 : 1) * (n('road') ? 1.1 : 1) * (n('power') ? 1.1 : 1) * (1 + relics * .02) * (away && n('light') ? 1.2 : 1);
   };
-  const popN = () => 2 + B.filter(b => b.k === 'house').reduce((a, b) => a + HOUSES[houseTier(b.lv)][2], 0) + (n('castle') ? 6 : 0);
-  const ok = g => { const [ty, a, b] = g; return ['call', 'law', 'sun', 'clay'].includes(ty) ? true : ty === 'n' ? n(a) >= b : ty === 'lv' ? lvAt(a, b) >= 1 : ty === 'hl' ? lvAt('house', b) >= a : ty === 'fl' ? lvAt('field', b) >= a : ty === 'pop' ? popN() >= a : ty === 'relic' ? relics >= a : (cnt[ty] || 0) >= a; };
+  const popN = () => 2 + B.filter(b => b.k === 'house').reduce((a, b) => a + HOUSES[houseTier(b.lv)][2], 0) + (n('castle') ? 6 : 0) + (n('hotel') ? 8 : 0) + (n('blocks') ? 10 : 0);
+  const ok = g => { const [ty, a, b] = g; return ['call', 'law', 'sun', 'clay', 'blow', 'stamp'].includes(ty) ? true : ty === 'n' ? n(a) >= b : ty === 'lv' ? lvAt(a, b) >= 1 : ty === 'hl' ? lvAt('house', b) >= a : ty === 'fl' ? lvAt('field', b) >= a : ty === 'pop' ? popN() >= a : ty === 'relic' ? relics + trips >= a : (cnt[ty] || 0) >= a; };
   const buyList = () => {
     const out = [];
     for (const k of KINDS) {
@@ -59,6 +59,7 @@ function run(name, sessions, verbose, skill = 1) {
     t = at; day = Math.floor(t / 1440);
     if (at > lastEnd) coin += Math.min(at - lastEnd, capMin) * income(day, true);
     if (day !== Math.floor(lastEnd / 1440)) { relics = Math.min(24, relics + 1); coin += 15 * income(day); }
+    if (n('runway') && at > lastEnd) { cnt.trip = (cnt.trip || 0) + 1; trips = Math.min(12, trips + .5); }
     settle(); goalsUp(); shop();
     for (let i = 0; i < len * 4 && st < MAX_ST; i++) { // 15초씩
       t += .25; played += .25; const I = income(day), a = .25 * skill;

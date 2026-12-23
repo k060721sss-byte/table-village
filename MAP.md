@@ -6,7 +6,7 @@
 BS:4 · bR:5 · HTOP:7 · BTOP:8 · bTop:10 · bScale:11 · okArea:13 · spotOk:14 · autoSpot:20 · canBuildMore:34 · buildCost:35 · placing:38 · askBuild:39 · startPlace:47 · movePlace:55 · endPlace:56 · confirmPlace:57 · clearLand:65 · untangle:72 · newB:73 · addSite:78 · tapSite:87 · upgrade:93 · t1:102 · lowest:109 · poor:110 · DONE:115 · completeSite:119 · wreck:135 · celebrate:142 · fireworks:146
 
 ## js/camera.js
-BOARD_T:5 · HOLD_H:5 · SPR_SCALE:5 · WATER_Y:5 · C3:6 · renderer:7 · scene:7 · camera:7 · sun:7 · hemi:7 · campLight:7 · fireLight:7 · fxLight:7 · world3:7 · ray:8 · v3:8 · plane3:8 · ndc:8 · init3D:9 · layout:26 · camClamp:46 · camApply:52 · toWorld:60 · toScreen:66 · hAt:67 · groundH:75 · computeHeights:76 · baseY:86 · headH:91
+BOARD_T:5 · HOLD_H:5 · SPR_SCALE:5 · WATER_Y:5 · C3:6 · renderer:7 · scene:7 · camera:7 · sun:7 · hemi:7 · campLight:7 · fireLight:7 · fxLight:7 · world3:7 · ray:8 · v3:8 · plane3:8 · ndc:8 · init3D:9 · RQ:27 · autoQ:28 · layout:33 · camClamp:53 · camApply:59 · toWorld:67 · toScreen:73 · hAt:74 · groundH:82 · computeHeights:83 · baseY:93 · headH:98
 
 ## js/city.js
 cityReq:6 · cityOk:7 · needCity:8 · BRX:17 · spotFix:18 · CHAIR:19 · lit:20 · blackout:21 · roadT:25 · ROAD:25 · cityDirty:26 · LANES:27 · onRoad:28 · roadNodes:29 · planRoads:34 · ROADW:66 · buildRoads:67 · glowT:89 · cobT:90 · NOOKC:99 · growNooks:100 · cityNooks:111 · nookAt:117 · CARC:120 · cityStreet:121 · peekB:150 · peekT:150 · chairPeek:151 · cityChair:158 · brAt:173 · cityBridge:174 · routeOf:185 · FARP:186 · TRIPSAY:187 · setRoute:193 · flyWait:194 · updPlane:195 · landPlane:200 · routeHtml:205 · pick2:209 · cityPlane:210 · cityInto:226 · PHS:235 · cityAnim:241 · cityFall:252 · fallH:255 · blow:258 · stampFx:266 · stampAt:267 · cityStamp:271 · stewardKeep:283 · stewardPlan:286 · stewP:291 · stewT:291 · stewardRow:292 · stewardGo:296 · CITYP:303 · hallT:304 · calcDay:304 · updCity:305 · cityDraw:310 · cityKite:315
@@ -42,7 +42,7 @@ detTex:5 · woodT:5 · detailTex:7 · dataTex:19 · woodTex:20 · woodMat:35 · 
 ignite:5 · fireTick:11 · ROAM:48 · CAMP:49 · wallOf:50 · moveTo:51 · randGround:73 · dangerFor:80 · fleeFrom:90 · airPhysics:98 · land:105 · updFalling:139 · DEATH:149 · kill:158 · releaseTask:177 · setTask:178 · freeRes:179 · nearest:180 · chooseTask:181 · deliver:202 · runTask:203 · spreadOut:309 · updatePerson:317 · updateAnimal:388 · updWorldObjs:450 · homeT:508 · birthT:508 · travelT:508 · housing:509 · addBaby:514 · births:518 · growTable:524 · travelers:532
 
 ## js/main.js
-startGame:5 · godTitle:31 · interview:51 · newGame:70 · askNew:79 · showStart:83 · last:101 · camTween:101 · stepCam:102 · frame:109 · i18nDom:123 · langSwitch:130
+startGame:5 · godTitle:31 · interview:51 · newGame:70 · askNew:79 · showStart:83 · last:101 · camTween:101 · stepCam:102 · frame:109 · i18nDom:124 · langSwitch:131
 
 ## js/models.js
 NOFLAG:5 · LOWK:6 · roofTint:8 · makeHouse:9 · raise:11 · makeBld:17 · beamT:37 · shrineInto:39 · relicRow:50 · relicSlot:51 · buildRelics:52 · makeTrain:59 · freeG:70 · syncB:72 · animB:86 · ghostOf:105

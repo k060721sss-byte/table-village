@@ -77,7 +77,7 @@ function syncB(b, o) {
     o.built.children.forEach(c => { const main = c === o.P.main; if (main) { c.material = b.built ? o.mat : o.cutM; c.castShadow = b.built; } else c.visible = b.built || !!drop; });
   }
   const s = bScale(b), k = b.pop > 0 ? Math.sin(b.pop * 26) * Math.min(1, b.pop * 2.6) * .22 : 0; o.g.scale.set(s * (1 - k * .5), s * (1 + k) * (o.tall || 1), s * (1 - k * .5));
-  if (!b.built && drop) { const p = prog(b); o.cutM.U.uCut.value = 1e9; o.deck.visible = o.site.visible; o.deck.position.set(0, o.H * (.15 + .75 * p), 0); o.deck.scale.set(o.r * 1.7, 1, o.r * 1.4); } // 통째로 내려온 물건: 비계를 두르고 고친다
+  if (!b.built && drop) { const p = prog(b); o.cutM.U.uCut.value = 1e9; o.deck.visible = false; } // 통째로 내려온 물건: 비계만 두르고 고친다
   else if (!b.built) {
     const p = prog(b), k1 = b.kind === 'castle' ? 1.15 : 1, h = Math.max(.6, o.H * Math.min(1, p * 1.04)), q = gband(o.name, h); o.cutM.U.uCut.value = o.g.position.y + h * s * k1;
     o.deck.visible = p > .03 && p < .97; o.deck.position.set((q[0] + q[1]) / 2 * k1, (h - .3) * k1, (q[2] + q[3]) / 2 * k1); o.deck.scale.set(Math.max(.1, (q[1] - q[0] - 1.6) * k1), 1, Math.max(.1, (q[3] - q[2] - 1.6) * k1));

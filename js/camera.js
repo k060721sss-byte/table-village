@@ -23,6 +23,13 @@ function init3D() {
   fireLight = new THREE.PointLight(0xff7a30, 0, 260, 0); scene.add(fireLight);
   fxLight = new THREE.PointLight(0xfff4d0, 0, 400, 0); scene.add(fxLight);
 }
+/* 도시가 커져 느려진 기기에서는 3D 그림만 조금 거칠게 그린다. 낮춰도 빨라지지 않으면(절전 모드 등) 되돌리고 그만둔다 */
+const RQ = { q: 1, ema: 0, t: 0, was: 0, off: false };
+function autoQ(dt) {
+  if (RQ.off || dt > .25 || document.hidden) return; RQ.ema = RQ.ema ? RQ.ema * .97 + dt * .03 : dt; if ((RQ.t += dt) < 5) return;
+  if (RQ.was) { if (RQ.ema > RQ.was * .88) { RQ.q /= .78; RQ.off = true; layout(); return; } RQ.was = 0; }
+  if (RQ.ema > .026 && RQ.q * DPR > .95) { RQ.was = RQ.ema; RQ.q *= .78; RQ.t = 0; RQ.ema = 0; layout(); } else RQ.t = 2;
+}
 function layout() {
   VW = innerWidth; VH = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
@@ -30,7 +37,7 @@ function layout() {
   view = { x: 4, y: top, w: VW - 8, h: Math.max(100, VH - top - bot) };
   document.documentElement.style.setProperty('--hud', top + 'px');
   if (!renderer) return;
-  renderer.setPixelRatio(DPR); renderer.setSize(VW, VH, false);
+  renderer.setPixelRatio(DPR * RQ.q); renderer.setSize(VW, VH, false);
   camera.aspect = VW / VH;
   const cyOff = (view.y + view.h / 2) - VH / 2;
   camera.setViewOffset(VW, VH, 0, -cyOff, VW, VH); camera.updateProjectionMatrix();

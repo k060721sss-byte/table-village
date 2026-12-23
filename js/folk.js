@@ -56,7 +56,7 @@ function folkSet(R, rig, names, cap) {
   });
 }
 function initFolk(R) {
-  const w3 = world3; w3.folk = folkSet(R, 'folk', [['folk', 'main'], ['folk', 'x'], ['folk_lo', 'main'], ['folk_lo', 'x']], 220); w3.sheep = folkSet(R, 'sheep', [['sheep', 'main']], 60)[0]; w3.wolf = folkSet(R, 'wolf', [['wolf', 'main']], 16)[0];
+  const w3 = world3; w3.folk = folkSet(R, 'folk', [['folk', 'main'], ['folk', 'x'], ['folk_lo', 'main'], ['folk_lo', 'x']], 300); w3.sheep = folkSet(R, 'sheep', [['sheep', 'main']], 60)[0]; w3.wolf = folkSet(R, 'wolf', [['wolf', 'main']], 16)[0];
   w3.guests = []; // 계단을 오르는 사람들처럼 건물이 데리고 있는 인형
   w3.feet = mkI(R, w3.blobGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: w3.blob, transparent: true, opacity: .34, depthWrite: false }), 300, false); w3.feet.receiveShadow = false; w3.feet.renderOrder = 2;
   w3.wake = mkI(R, new THREE.RingGeometry(.8, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .32, depthWrite: false }), 60, false); w3.wake.receiveShadow = false; w3.wake.renderOrder = 2;

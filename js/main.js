@@ -108,6 +108,7 @@ function stepCam(dt) {
 }
 function frame(now) {
   if (!W) { requestAnimationFrame(frame); return; }
+  if (started && !paused) autoQ((now - last) / 1000);
   const dt = Math.min(.07, (now - last) / 1000); last = now; T = now / 1000;
   if (!paused) {
     stepCam(dt); camKeys(dt);
