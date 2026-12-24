@@ -214,13 +214,8 @@ function tapQuest(sx, sy) {
   return false;
 }
 function focusQuest(q, stay) {
-<<<<<<< HEAD
-  const o = qPos(q) || q.p2; q.seen = true; if (q.max > 120) q.t = Math.max(q.t, 120); updQuestUI(); tip(QHOW[q.type], 5500); if (q.secret) { selectTool('hand', true); if (!stay) camHome(); return; }
   const need = { rain: 'rain', trees: 'seed', bless: 'bless', dark: 'sun', lazy: 'bolt', smash: 'meteor', kite: 'blow', paper: 'stamp' }[q.type]; selectTool(need || 'hand', true); q.auto = need;
-=======
   q.seen = true; const o = qPos(q) || q.p2; if (q.max > 120) q.t = Math.max(q.t, 120); updQuestUI(); tip(QHOW[q.type], 5500); if (q.secret) { selectTool('hand', true); if (!stay) camHome(); return; }
-  const need = { rain: 'rain', trees: 'seed', bless: 'bless', dark: 'sun', lazy: 'bolt', smash: 'meteor' }[q.type]; selectTool(need || 'hand', true); q.auto = need;
->>>>>>> calm
   if (o && !stay) camTo(o.x, o.y, .5);
 }
 const camTo = (x, y, k = .42) => { camTween = { t: 0, from: { ...C3 }, to: { tx: x, ty: y + 6, dist: clamp(C3.dist, C3.fitD * .3, C3.fitD * k), pitch: C3.pitch, yaw: C3.yaw }, dur: .6 }; };
