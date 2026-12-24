@@ -16,6 +16,7 @@ button{font-family:inherit}
 .pill small{color:#8a7a66;font-size:12px}
 .pill b{font-weight:400}
 .home{text-decoration:none;font-family:"Bagel Fat One",var(--fun)}
+.no-home .home{display:none}
 .lv{min-width:0}.lv b{overflow:hidden;text-overflow:ellipsis}
 .lv i{font-style:normal;background:var(--accent);color:#fff;border-radius:999px;min-width:23px;height:23px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;margin-left:-5px}
 .spacer{flex:1}
@@ -40,7 +41,7 @@ button{font-family:inherit}
 @media (max-width:374px){#coinPill small{display:none}}
 
 /* 화면을 움직여 둘러보는 동안에는 글자와 단추가 물러난다 (input.js updLook) */
-#hud,#side,#quests,#dock{transition:opacity .5s}.look #hud,.look #side,.look #quests,.look #dock{opacity:.15;transition-duration:.2s}
+#hud,#side,#quests,#dock{transition:opacity .18s}.look #hud,.look #side,.look #quests,.look #dock{opacity:.15}
 
 /* 왼쪽: 목표 · 공사 · 기록 */
 #side{position:fixed;left:10px;top:calc(var(--hud,84px) + 4px);width:224px;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:6px}

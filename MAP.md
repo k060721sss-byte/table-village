@@ -33,7 +33,7 @@ MD:5 · G_TIME:6 · G_SNOW:6 · gunzip:10 · inflate:14 · loadModels:30 · G_VE
 ASK:7 · THX:63 · thank:69 · ASK2:70 · ASKUP:87 · QHOW:89 · chief:116 · about:123 · pay:124 · stepBuild:125 · stepUp:132 · stepLv:139 · stepFaith:144 · stepOf:146 · GD:174 · nowStep:176 · pinGoal:184 · hintAt:187 · hintT:187 · EASY:188 · toggleGoals:189 · hintTick:190 · PILLS:211 · showHelp:220
 
 ## js/input.js
-ptrs:5 · isGesture:6 · groundAt:7 · pickS:12 · holdPos:23 · pickCoin:28 · pickB:34 · beginAct:42 · moveAct:74 · endAct:97 · lookT:118 · looked:119 · paceMul:120 · updLook:121 · keepUnder:123 · zoomAt:124 · panBy:125 · keys:126 · KEYDIR:127 · camKeys:128 · beginGesture:135 · moveGesture:141 · up:172 · camHome:196
+ptrs:5 · isGesture:6 · groundAt:7 · pickS:12 · holdPos:23 · pickCoin:28 · pickB:34 · beginAct:42 · moveAct:74 · endAct:97 · lookT:119 · looked:120 · paceMul:121 · updLook:122 · keepUnder:124 · zoomAt:125 · panBy:126 · keys:127 · KEYDIR:128 · camKeys:129 · beginGesture:136 · moveGesture:142 · up:173 · camHome:197
 
 ## js/land.js
 detTex:5 · woodT:5 · detailTex:7 · dataTex:19 · woodTex:20 · woodMat:35 · terTA:51 · terTB:51 · terU:51 · terMat:52 · DECO_CAP:97 · hsh:98 · initDeco:99 · updDeco:100
