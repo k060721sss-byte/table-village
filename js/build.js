@@ -102,7 +102,7 @@ function upgrade(b) {
 const t1 = houseTier(b.lv);
   if (b.kind === 'house' && t1 !== t0) { // 하룻밤 새가 아니라 눈앞에서 바뀐다
     pillar(b.x, b.y, 17, '#ffe9a0', 1.4); W.lightFx = { x: b.x, y: b.y, r: 90, t: .8 }; SFX.bless(); bow(b.x, b.y, 80, 1.6, L.wow, .7);
-    log(K2('손길이 닿자 <b>{a}</b>{a:이/가} <b>{b}</b>{b:이/가} 되었다.', 'At your touch, a <b>{a}</b> became a <b>{b}</b>.', { a: HOUSES[t0][1], b: HOUSES[t1][1] }), 'good', 'tier' + t1, 25); if (t1 === 5) discover('floor2');
+    log(K2('손길이 닿자 <b>{a}</b>{a:이/가} <b>{b}</b>{b:이/가} 되었다.', 'At your touch, a <b>{a}</b> became a <b>{b}</b>.', { a: HOUSES[t0][1], b: HOUSES[t1][1] }), 'good', 'tier' + t1, 600); if (t1 === 5) discover('floor2');
   }
   return true;
 }
@@ -124,9 +124,9 @@ function completeSite(b, quiet) {
   burst(b.x, b.y, 14, 'dust', () => ({ vx: rand(-40, 40), vy: rand(-15, 15), vz: rand(10, 40), max: .9, s: 2.5, c: 'rgba(230,210,170,.8)' }));
   if (fix) { log(K2('부서진 <b>{n}</b>{n:을/를} 다시 고쳤다.', 'The <b>{n}</b> has been repaired.', { n: BLD[b.kind].name }), 'good', 'fix', 5); SFX.pop(); return; }
   thank(b); cityDirty();
-  if (b.kind === 'house') { const n = W.houses.filter(h => h.built).length; W.st.houses++; log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : K('{n}번째 집이 지어졌다.', { n }), 'good'); SFX.chime(); celebrate(b, L.cheer, 90); if (n === 1) toast(T2('🏠 첫 집이 생겼다<small>살 자리가 늘었고, 이제 세금이 쌓여요</small>', '🏠 The first house<small>Room for more people, and taxes start to pile up</small>'), 3000); return; }
-  if (b.kind === 'field') { log('밭을 일구었다.', 'good'); SFX.chime(); if (W.fields.length === 1) toast(T2('🌾 첫 밭이 생겼다<small>이제 굶지 않아요. 밭에서도 세금이 쌓여요</small>', '🌾 The first field<small>No more hunger. Fields pay taxes, too</small>'), 3000); return; }
-  log(DONE[b.kind] || K2('<b>{n}</b>{n:이/가} 완성되었다!', 'The <b>{n}</b> is finished!', { n: BLD[b.kind].name }), 'gold');
+  if (b.kind === 'house') { const n = W.houses.filter(h => h.built).length; W.st.houses++; log(n === 1 ? '마을에 첫 번째 집이 지어졌다.' : K('{n}번째 집이 지어졌다.', { n }), 'good', null, 0, n > 1); SFX.chime(); celebrate(b, L.cheer, 90); if (n === 1) toast(T2('🏠 첫 집이 생겼다<small>살 자리가 늘었고, 이제 세금이 쌓여요</small>', '🏠 The first house<small>Room for more people, and taxes start to pile up</small>'), 3000); return; }
+  if (b.kind === 'field') { log('밭을 일구었다.', 'good', null, 0, true); SFX.chime(); if (W.fields.length === 1) toast(T2('🌾 첫 밭이 생겼다<small>이제 굶지 않아요. 밭에서도 세금이 쌓여요</small>', '🌾 The first field<small>No more hunger. Fields pay taxes, too</small>'), 3000); return; }
+  log(DONE[b.kind] || K2('<b>{n}</b>{n:이/가} 완성되었다!', 'The <b>{n}</b> is finished!', { n: BLD[b.kind].name }), 'gold', null, 0, true); // 아래 알림이 같은 말을 한다
   SFX.fanfare(); celebrate(b); fireworks(2); if (b.kind === 'bell') setTimeout(() => SFX.bell(), 500);
   toast(K2('{i} <b>{n}</b> 완성<small>{e}</small>', '{i} <b>{n}</b> is done<small>{e}</small>', { i: BLD[b.kind].ico, n: b.kind === 'mini' ? T2('작은 탁자', 'The Small Table') : BLD[b.kind].name, e: b.kind === 'mini' ? T2('가까이 들여다보세요', 'Look closer') : BLD[b.kind].eff }), 3000);
   saveGame();

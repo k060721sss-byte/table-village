@@ -218,7 +218,6 @@ Object.assign(EN, {
   // ── 영주 연대기
   '사람들이 <b>영주님 깃발</b>을 세웠다!': 'The people raised <b>the lord\'s flag</b>!',
   '사람들이 돌로 <b>영주님 동상</b>을 세웠다. 어딘가 닮았다.': 'The people raised <b>a statue of the lord</b> in stone. It looks a bit like you.',
-  '사람들이 영주님이 계시긴 한지 의심하기 시작했다.': 'The people began to wonder whether they even have a lord.',
   '👑 충성심이 부족해요': '👑 Not enough loyalty',
   '👑 충성심이 부족해요<small>사람이 많을수록, 영주님을 따를수록 빨리 차요</small>': '👑 Not enough loyalty<small>It fills faster with more people who follow you</small>',
   '👑 충성심이 부족해서 비가 그쳤어요': '👑 Out of loyalty — the rain stopped',
@@ -230,7 +229,7 @@ Object.assign(EN, {
   '어느 마을에서 오셨어요?': 'Which village are you from?', '우리 영주님 친구인가 봐': 'Must be our lord\'s friend',
   '영주님이 돌아오셨다!': 'Our lord is back!',
   '영주님 감사합니다!': 'Thank you, my lord!', '영주님이 노하셨다!': 'The lord is angry!', '으아아아!': 'Waaah!',
-  '영주님은 어디 계시지?': 'Where is our lord?', '요즘 조용하네': 'So quiet lately', '영주 같은 건 없나 봐': 'Maybe there\'s no lord at all',
+  '요즘 조용하네': 'So quiet lately',
   '❤ 영주님을 따름': '❤ follows you', '😨 영주님을 두려워함': '😨 fears you',
 
   // ── 영주 칭호 · 인터뷰

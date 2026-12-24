@@ -151,7 +151,7 @@ function cityStreet(dt, dk) {
 let peekB = null, peekT = 0;
 function chairPeek(dt) {
   const st = ST(), g = W.g; if (peekB) { if (!camTween && (ptrs.size || hyp(C3.tx - CHAIR().x, C3.ty + 170) > 20)) { peekB = null; return; } if ((peekT -= dt) <= 0) { camTween = { t: 0, from: { ...C3 }, to: peekB, dur: 1.4 }; peekB = null; } return; }
-  const n = st >= 51 ? 51 : st >= 46 ? 46 : st >= 41 ? 41 : 0; if (!n || (g.peek || 0) >= n || cardOn || sheet || placing || W.ev || ptrs.size || GD.hush > 0) return;
+  const n = st >= 51 ? 51 : st >= 46 ? 46 : st >= 41 ? 41 : 0; if (!n || (g.peek || 0) >= n || cardOn || sheet || placing || W.ev || ptrs.size || GD.hush > 0 || lookT > 0 || W.clock - W.lastAct < 6) return; // 둘러보거나 뭔가 하는 중이면 기다린다
   g.peek = n; if (st > n + 1) return; peekB = { ...C3 }; peekT = 5; camTween = { t: 0, from: { ...C3 }, to: { tx: CHAIR().x, ty: -170, dist: C3.fitD * .62, pitch: .62, yaw: 0 }, dur: 1.8 };
   if (n === 41) { discover('chair'); SFX.thud(); W.shake = 8; log(T2('쿵. 탁자 옆에 <b>커다란 의자</b>가 놓였다.', 'Thud. A <b>giant chair</b> now stands beside the table.'), 'gold'); }
   else log(n === 46 ? T2('의자 위에 <b>불빛</b>이 켜졌다. 누가 산다.', '<b>Lights</b> on the chair. Someone lives there.') : T2('의자 위가 어느새 <b>마을</b>이 되었다.', 'The chair has become a <b>village</b>.'), 'gold');
@@ -305,7 +305,7 @@ const CITYP = { road: () => { cityDirty(); roadT = .01; log(T2('건물마다 길
 let hallT = 60, calcDay = 0;
 function updCity(dt) {
   if (ST() < 36) return; cityFall(dt); if (roadT > 0 && (roadT -= dt) <= 0) buildRoads(); if (window.VISIT) return; updPlane(dt); chairPeek(dt);
-  if (hasBld('cityhall') && (hallT -= dt) <= 0) { hallT = 60; sweepAll(0, 30, true); if (R() < .3) SFX.bell(); }
+  if (hasBld('cityhall') && (hallT -= dt) <= 0) { hallT = 60; const b = ofKind('cityhall')[0], s = toScreen(b.x, b.y, groundH(b.x, b.y) + bTop(b)); reward(.1, s.x, s.y, 2); }
   if (hasBld('calc') && phase() > .06 && phase() < .3 && calcDay !== W.dayNum) { if (calcDay) { const b = W.blds.find(b => b.kind === 'calc'), s = toScreen(b.x, b.y, 40); reward(.25, clamp(s.x, 40, VW - 40), clamp(s.y, 100, VH - 120), 4); } calcDay = W.dayNum; }
 }
 function cityDraw(dt, dk) { // render3D 가 부른다

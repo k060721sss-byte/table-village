@@ -73,7 +73,7 @@ function newGame(fresh, data) {
   if (d) { try { restore(d); ok = true; } catch (e) { console.warn('저장 불러오기 실패', e); if (!data) { try { localStorage.setItem(SAVE_KEY + '_bad', JSON.stringify(d)); } catch (_) {} } else throw e; } }
   if (!ok) { genWorld(); W.found = {}; }
   if (W.g.moved) untangle();
-  applySeason(); incMul = calcMul(false); incNow = totalInc(); lastEv = lastQ = ''; questT = 3; evT = 5; cardT = 12;
+  applySeason(); incMul = calcMul(false); incNow = totalInc(); lastEv = lastQ = ''; questT = 30; evT = 150; cardT = 90; // 켜자마자 일이 생기지 않게
   tool = 'hand'; buildTools(); build3D(); layout(); renderTerrain(); logEl.innerHTML = '';
 }
 function askNew() {
@@ -111,7 +111,7 @@ function frame(now) {
   if (started && !paused) autoQ((now - last) / 1000);
   const dt = Math.min(.07, (now - last) / 1000); last = now; T = now / 1000;
   if (!paused) {
-    stepCam(dt); camKeys(dt);
+    stepCam(dt); camKeys(dt); updLook(dt);
     if (started) { update(dt); autosave(dt); }
     else { updParts(dt); for (const s of W.shadows) s.x += s.v * dt * .5; if (W.dirty) renderTerrain(); }
     fxTick(dt);
@@ -154,7 +154,7 @@ $('#bBuild').addEventListener('click', () => sheet && sheet.id === 'build' ? clo
 $('#bRelic').addEventListener('click', openRelics);
 $('#bGift').addEventListener('click', takeGift);
 $('#shX').addEventListener('click', closeSheet);
-$('#goals').addEventListener('click', e => { if (e.target.closest('#bUp')) return stageUp(); const g = e.target.closest('[data-g]'); if (g) pinGoal(+g.dataset.g); });
+$('#goals').addEventListener('click', e => { if (e.target.closest('#bUp')) return stageUp(); if (e.target.closest('[data-gt]')) return toggleGoals(); const g = e.target.closest('[data-g]'); if (g) pinGoal(+g.dataset.g); });
 $('#proj').addEventListener('click', () => { const s = curSite(); if (!s) return; if (s.x !== undefined) camTo(s.x, s.y, .5); tip(T2('🙋 소원과 사건을 해결하면 공사가 앞당겨져요.', '🙋 Wishes and events speed up construction.'), 3000); });
 $('#pq').addEventListener('click', () => { const p = W.card && W.card.p; if (p && !p.gone) camTo(p.x, p.y, .4); });
 $('#pyes').addEventListener('click', () => answerCard(true));

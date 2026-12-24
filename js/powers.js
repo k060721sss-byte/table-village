@@ -246,7 +246,7 @@ function update(dt) {
   else if (W.ev) updEvent(dt);
   if (hasBld('bell')) { const ph = phase(); if (W.bellDay !== W.dayNum && ph > .05 && ph < .2) {
     W.bellDay = W.dayNum; SFX.bell(); for (const p of W.people) if (!p.gone && R() < .3) p.love = Math.min(1, p.love + .1);
-    if (!window.VISIT) { sweepAll(300, 60); }
+    if (!window.VISIT) { sweepAll(300, 60); const b = W.blds.find(o => o.kind === 'bell'), s = toScreen(b.x, b.y, groundH(b.x, b.y) + bTop(b)); reward(.25, s.x, s.y, 5); }
   } }
   breedT -= dt; if (breedT <= 0) {
     breedT = 9; const sh = W.animals.filter(a => a.kind === 'sheep' && !a.air && !a.held && !a.q), rn = W.blds.find(b => b.kind === 'ranch' && b.built);
@@ -272,9 +272,9 @@ function update(dt) {
   W.faith = Math.min(maxFaith(), W.faith + gain * dt);
   const pop = popNow(); W.st.maxPop = Math.max(W.st.maxPop, pop); if (pop >= 20) discover('pop20');
   sampleT -= dt; if (sampleT <= 0) { sampleT = 20; W.popHist.push(pop); }
-  if (!W.idleWarned && W.clock - W.lastAct > 60 && !W.cloud.on) {
-    W.idleWarned = true; discover('idle'); log('사람들이 영주님이 계시긴 한지 의심하기 시작했다.', '');
-    for (const p of W.people) if (R() < .4) say(p, pick(['영주님은 어디 계시지?', '요즘 조용하네', '영주 같은 건 없나 봐']), 2.4);
+  if (!W.idleWarned && W.clock - W.lastAct > 300 && !W.cloud.on) {
+    W.idleWarned = true; discover('idle'); log(T2('영주님이 가만히 내려다보고 계신다. 다들 괜히 허리를 편다.', 'The lord is just watching. Everyone stands a little straighter.'), '');
+    for (const p of W.people) if (R() < .4) say(p, pick([T2('오늘은 구경만 하시네', 'Just watching today'), '요즘 조용하네', T2('이런 날도 좋지', 'Days like this are nice')]), 2.4);
   }
   for (const s of W.shadows) { s.x += s.v * dt; if (s.x - s.r > W.BW + W.M) { s.x = -W.M - s.r; s.y = rand(0, W.BH); } }
   seasonFx(dt);

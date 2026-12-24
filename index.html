@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=428a13d0">
-<script src="js/config.js?v=428a13d0"></script>
-<script src="js/lang.js?v=428a13d0"></script>
-<script src="js/en.js?v=428a13d0"></script>
+<link rel="stylesheet" href="style.css?v=08fb6403">
+<script src="js/config.js?v=08fb6403"></script>
+<script src="js/lang.js?v=08fb6403"></script>
+<script src="js/en.js?v=08fb6403"></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -61,7 +61,7 @@
 <div id="dock">
   <div id="tip"></div>
   <div id="guide" class="own hide"><i id="gdI"></i><div><small id="gdW"></small><p id="gdA"></p><em id="gdH"></em></div><button class="btn sm" id="gdB"></button></div>
-  <div id="evBar" class="hide"><span id="evIco"></span><b id="evTxt"></b><div class="bar"><i></i></div></div>
+  <div id="evBar" class="hide"><span id="evIco"></span><b id="evTxt"></b></div>
   <div id="permit" class="hide"><p id="pq"></p><div class="pbtn"><button class="btn sm" id="pyes"></button><button class="btn sub sm" id="pno"></button></div></div>
   <div id="place" class="hide"><p id="placeT"></p><small id="placeH" data-t>땅을 누르면 자리가 옮겨져요</small><div class="pbtn"><button class="btn sm" id="plOk"></button><button class="btn sub sm" id="plNo"></button></div></div>
   <nav id="tools" aria-label="명령" data-ta>
@@ -111,7 +111,7 @@
 
 <script type="module">
 // three.js를 먼저 불러오고, 게임 스크립트를 순서대로 붙인다 (일반 스크립트끼리 전역을 공유)
-const VER = '428a13d0'; window.VER = VER; // tools/stamp.js 가 적는다
+const VER = '08fb6403'; window.VER = VER; // tools/stamp.js 가 적는다
 const FILES = ['core', 'data', 'world', 'camera', 'econ', 'build', 'ui', 'life', 'quests', 'events', 'powers', 'rule', 'guide', 'gfx', 'land', 'folk', 'render3d', 'models', 'city', 'input', 'save', 'share', 'main'];
 // 불러오는 동안 시작 버튼에 몇 %인지 보여 준다. 다 불러오면 main.js의 showStart가 글자를 적는다
 const go = document.querySelector('#go'), done = { three: 0, models: 0, files: 0 }; // 각각 0~1

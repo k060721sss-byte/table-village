@@ -4,11 +4,11 @@
 /* ───────── 알림 ───────── */
 const logEl = $('#log');
 function dayStr() { return K('{n}일째', { n: W.dayNum }); }
-function log(text, kind = '', key = null, cd = 0) {
+function log(text, kind = '', key = null, cd = 0, quiet = false) { // quiet: 기록(마을 이야기)에만 적고 화면에는 띄우지 않는다
   if (key) { if (W.logCd[key] && W.clock < W.logCd[key]) return; W.logCd[key] = W.clock + cd; }
   text = tr(text);
   W.chron.push({ d: dayStr(), text, kind }); if (W.chron.length > 200) W.chron.splice(0, 100);
-  if (!started) return;
+  if (!started || quiet) return;
   const d = document.createElement('div'); if (kind) d.className = kind;
   d.innerHTML = text; logEl.appendChild(d);
   while (logEl.children.length > (ST() < 4 ? 1 : 3)) logEl.firstChild.remove();
@@ -80,19 +80,18 @@ function updateHud() {
   const gf = $('#bGift'), ok = g.gift >= GIFT_LEN; gf.classList.toggle('ready', ok); gf.classList.toggle('hide', st < 3);
   setTxt($('#giftT'), ok ? T2('받기', 'Open') : dur((GIFT_LEN - g.gift) * 1000)); gf.style.setProperty('--p', clamp(g.gift / GIFT_LEN, 0, 1));
   $('#bRelic').classList.toggle('hide', !relicN());
-  const can = [...goalKinds()].some(k => BLD[k] && ((canBuildMore(k) && !(BLD[k].min >= .5 && curSite()) && g.coin >= buildCost(k)) || (lowest(k) && g.coin >= costOf(k, lowest(k).lv + 1)))); // 할 일에 필요한 것을 살 수 있을 때만 점을 찍는다
-  $('#bBuild').classList.toggle('can', can && st > 1);
-  for (const q of W.quests) if (q.el) { q.el.style.setProperty('--p', clamp(q.t / q.max, 0, 1)); q.el.classList.toggle('hurry', q.t < 12); }
   if (sheet && sheet.live) sheet.live();
 }
 function updGoals() {
   const st = ST(), box = $('#goals'); if (st >= MAX_ST) { box.classList.remove('hide', 'ready'); setHtml(box, `<div class="gh">${T2('여기까지가 지금의 끝', 'The end, for now')}</div><p class="gn">🔦 ${T2('방바닥에서 온 불빛은 다음 이야기에서', 'The light on the floor comes next')}</p>`); $('#proj').classList.add('hide'); return; }
   const gl = goals(), up = canUp(), site = curSite(), ok = st + gl.map(g => +g.ok).join(''), nx = newsOf(st + 1)[0]; box.classList.toggle('hide', st < 2 && !W.g.cnt.call && !W.houses.length);
-  if (GD.ok !== ok) { const o = GD.ok; GD.ok = ok; GD.fresh = o.length === ok.length && o.slice(0, -gl.length) === String(st) ? gl.findIndex((g, i) => g.ok && o[o.length - gl.length + i] === '0') : -1; if (GD.fresh >= 0) { GD.freshT = 1.2; SFX.chime(); } }
-  let h = `<div class="gh">${K2('{n}단계까지', 'To stage {n}', { n: st + 1 })} <b>${gl.filter(g => g.ok).length}/${gl.length}</b></div>`;
-  h += gl.map((g, i) => `<button class="goal${g.ok ? ' ok' : i === GD.i ? ' now' : ''}${i === GD.fresh && GD.freshT > 0 ? ' fresh' : ''}" data-g="${i}"><i>${g.ok ? '✅' : g.ico}</i><span>${g.txt}</span>${g.need > 1 && !g.ok ? `<em>${g.have}/${g.need}</em>` : ''}</button>`).join('');
+  if (GD.ok !== ok) { const o = GD.ok; GD.ok = ok; GD.fresh = o.length === ok.length && o.slice(0, -gl.length) === String(st) ? gl.findIndex((g, i) => g.ok && o[o.length - gl.length + i] === '0') : -1; if (GD.fresh >= 0) GD.freshT = 1.2; }
+  // 접어 둔 채로 시작한다: 지금 하던 것 한 줄만. 누르면 펼쳐지고 까닭도 나온다
+  const cur = gl[GD.i] && !gl[GD.i].ok ? gl[GD.i] : gl.find(g => !g.ok), n = gl.filter(g => g.ok).length, fr = GD.fresh >= 0 && GD.freshT > 0 && gl[GD.fresh]; box.classList.toggle('open', GD.open);
+  let h = up ? '' : `<button class="gh${fr ? ' fresh' : GD.can ? ' can' : ''}" data-gt><span>${GD.open ? K2('{n}단계까지', 'To stage {n}', { n: st + 1 }) : fr ? `✅ ${fr.txt}` : `${cur.ico} ${cur.txt}`}</span> <b>${n}/${gl.length} ${GD.open ? '▴' : '▾'}</b></button>`;
+  if (GD.open && !up) h += gl.map((g, i) => `<button class="goal${g.ok ? ' ok' : i === GD.i ? ' now' : ''}${i === GD.fresh && GD.freshT > 0 ? ' fresh' : ''}" data-g="${i}"><i>${g.ok ? '✅' : g.ico}</i><span>${g.txt}</span>${g.need > 1 && !g.ok ? `<em>${g.have}/${g.need}</em>` : ''}</button>`).join('');
   if (up) h += `<button class="btn up" id="bUp">👑 ${K2('{n}단계 선포!', 'Proclaim stage {n}!', { n: st + 1 })}</button>`;
-  else if (nx) h += `<p class="gn">🔓 ${K2('마치면 {n}', 'Next: {n}', { n: nx[0] + ' ' + nx[1] })}</p>`;
+  else if (nx && GD.open) h += `<p class="gn">🔓 ${K2('마치면 {n}', 'Next: {n}', { n: nx[0] + ' ' + nx[1] })}</p>`;
   setHtml(box, h); box.classList.toggle('ready', up);
   const pj = $('#proj'); pj.classList.toggle('hide', !site);
   if (site) { const p = clamp((nowMs() - site.t0) / Math.max(1, site.t1 - site.t0), 0, 1); setTxt($('#pjIco'), BLD[site.kind].ico); setTxt($('#pjName'), BLD[site.kind].name); setTxt($('#pjT'), dur(site.t1 - nowMs())); $('#pjBar').style.width = p * 100 + '%'; }
@@ -100,13 +99,14 @@ function updGoals() {
 function updQuestUI() {
   const box = $('#quests'); box.innerHTML = '';
   for (const q of W.quests) {
+    q.el = null; if (!q.seen) continue; // 눌러 본 소원만 옆에 적어 둔다
     const b = document.createElement('button'); b.className = 'quest'; b.innerHTML = `<i>${q.ico}</i><span>${q.txt}</span>${q.need > 1 ? `<em>${Math.min(q.need, Math.floor(q.prog))}/${Math.ceil(q.need)}</em>` : ''}`;
     if (q.type === 'rain') b.querySelector('em')?.remove();
-    b.addEventListener('click', () => { SFX.tick(); focusQuest(q); }); box.appendChild(b); q.el = b; b.style.setProperty('--p', clamp(q.t / q.max, 0, 1));
+    b.addEventListener('click', () => { SFX.tick(); focusQuest(q); }); box.appendChild(b); q.el = b;
   }
 }
 function updCardUI() {
-  const k = W.card, box = $('#permit'); box.classList.toggle('hide', !k); document.body.classList.toggle('permitOn', !!k); if (!k) return;
+  const k = W.card && W.card.open ? W.card : null, box = $('#permit'); box.classList.toggle('hide', !k); document.body.classList.toggle('permitOn', !!k); if (!k) return;
   $('#pq').textContent = fillT(k.c.q, { n: k.n }); $('#pyes').textContent = k.c.la || T2('허가', 'Grant'); $('#pno').textContent = k.c.lb || T2('거절', 'Deny');
 }
 
@@ -196,11 +196,14 @@ $('#endCard').addEventListener('click', e => { if (e.target.closest('[data-ok]')
 const li = n => `<li><i>${n[0]}</i><div><b>${n[1]}</b><small>${n[2]}</small></div></li>`;
 function showStage(st, gift) {
   const era = eraIdx(st) !== eraIdx(st - 1), news = newsOf(st);
+  if (!era) { // 시대가 바뀔 때만 카드. 보통은 한 줄 알림으로 지나간다
+    const [a, ...r] = news; toast(`👑 <b>${K('{n}단계', { n: st })}</b>${a ? `<small>${a[0]} <b>${a[1]}</b> · ${a[2]}</small>` : ''}${r.length ? `<small>${r.map(n => n[0] + ' ' + n[1]).join('  ')}</small>` : ''}`, 4600); return;
+  }
   showCard(`<p class="kicker">${V.name}</p><p class="big-st">${K('{n}단계', { n: st })}</p>${era ? `<p class="era">${eraName(st)}</p><p class="ms">${K2('사람들은 이제 당신을 <b>「{n}」</b>{n:이라/라} 부른다', 'They now call you <b>“{n}”</b>', { n: CALLS[eraIdx(st)] })}</p>` : ''}
     <p class="god-sub">🪙 +${fmt(gift)} · 👑 ${T2('가득', 'full')}</p>
     ${news.length ? `<p class="sec">${T2('이제 할 수 있어요', 'Now you can')}</p><div class="hero"><i>${news[0][0]}</i><b>${news[0][1]}</b><small>${news[0][2]}</small></div>` : ''}
     ${news.length > 1 ? `<p class="also">${T2('그 밖에', 'Also new')} ${news.slice(1).map(n => `<span>${n[0]} ${n[1]}</span>`).join('')}</p>` : ''}
-    <button class="btn" data-ok>${T2('그리하라', 'So be it')}</button>`, null, () => { GD.show = 14; hintT = 0; });
+    <button class="btn" data-ok>${T2('그리하라', 'So be it')}</button>`, null);
 }
 // 하던 일 한 줄 (다시 왔을 때 어디까지 했는지)
 const goalLine = () => { if (ST() >= MAX_ST) return ''; const gl = goals(), g = gl.find(o => !o.ok); return `<p class="bk">📌 ${g ? K2('하던 일: <b>{t}</b> · {a}/{b}', 'You were on: <b>{t}</b> · {a}/{b}', { t: g.txt, a: gl.filter(o => o.ok).length, b: gl.length }) : K2('<b>{n}단계</b>를 선포할 차례예요', 'Ready to proclaim <b>stage {n}</b>', { n: ST() + 1 })}</p>`; };
@@ -211,7 +214,7 @@ function showRelic(r, isNew) {
 }
 /* 다시 왔을 때: 창도 단추도 없다. 쌓인 세금은 저절로 걷히고 한 줄만 알려 준다 (받는 일이 숙제처럼 느껴지지 않게) */
 function showBack(o) {
-  const g = W.g, S = season(), out = []; GD.hush = 4.5; questT = Math.max(questT, 12); evT = Math.max(evT, 45); cardT = Math.max(cardT, 60); // 오자마자 일이 몰리지 않게
+  const g = W.g, S = season(), out = []; GD.hush = 4.5; questT = Math.max(questT, 40); evT = Math.max(evT, 180); cardT = Math.max(cardT, 120); // 오자마자 일이 몰리지 않게
   if (o.sum > 1) { out.push('🪙 +' + fmt(o.sum)); sweepAll(0, 45, true); SFX.jackpot(); }
   if (o.done && o.done.length) out.push(K2('🔨 {n} 완성', '🔨 {n} finished', { n: o.done.join(', ') }));
   if (o.born) out.push(K2('👶 식구 {n}명', '👶 {n} new villagers', { n: o.born }));
