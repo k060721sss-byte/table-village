@@ -106,6 +106,9 @@ function endAct(cancel) {
     e.held = false; e.air = true; const w0 = act.hist[0]; if (w0) { e.x0 = e.x; e.y0 = e.y; } if (e.expel) { e.expel = false; setTimeout(() => { e.gone = true; part('ghost', e.x, e.y, { z: 8, vz: 14, max: 1.6, c: '#fff' }); }, 1400); } e.vx = vx; e.vy = vy; e.vz = sp > 40 ? 50 + Math.min(sp, mx) * .33 : 0; e.bounced = false; e.zmax = e.z;
     if (sp > 180) { W.st.throws++; SFX.throw(); if (e.kind === 'p') say(e, pick(['으아아아아!', '날아간다!!', '살려줘어!']), 1.6, true); }
   }
+  if (act.type === 'hold' && !cancel) { // 끌지 않고 톡 눌렀는데 소원을 비는 사람이면 그 소원을 듣는다
+    const q = act.e.q, a = act.hist[0], b = act.hist[act.hist.length - 1]; if (q && !q.seen && !q.secret && W.quests.includes(q) && a && hyp(a.x - b.x, a.y - b.y) < 6) focusQuest(q, true);
+  }
   if (act.type === 'rain') W.cloud.on = false;
   if (act.type === 'sun') { if (act.mv < 4) sunAuto(); sunDone(); }
   if (act.type === 'pan' && !act.moved && !cancel) {

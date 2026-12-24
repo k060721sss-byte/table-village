@@ -33,7 +33,7 @@ MD:5 · G_TIME:6 · G_SNOW:6 · gunzip:10 · inflate:14 · loadModels:30 · G_VE
 ASK:7 · THX:63 · thank:69 · ASK2:70 · ASKUP:87 · QHOW:89 · chief:116 · about:123 · pay:124 · stepBuild:125 · stepUp:132 · stepLv:139 · stepFaith:144 · stepOf:146 · GD:174 · nowStep:176 · pinGoal:184 · hintAt:187 · hintT:187 · EASY:188 · toggleGoals:189 · hintTick:190 · PILLS:211 · showHelp:220
 
 ## js/input.js
-ptrs:5 · isGesture:6 · groundAt:7 · pickS:12 · holdPos:23 · pickCoin:28 · pickB:34 · beginAct:42 · moveAct:74 · endAct:97 · lookT:119 · looked:120 · paceMul:121 · updLook:122 · keepUnder:124 · zoomAt:125 · panBy:126 · keys:127 · KEYDIR:128 · camKeys:129 · beginGesture:136 · moveGesture:142 · up:173 · camHome:197
+ptrs:5 · isGesture:6 · groundAt:7 · pickS:12 · holdPos:23 · pickCoin:28 · pickB:34 · beginAct:42 · moveAct:74 · endAct:97 · lookT:122 · looked:123 · paceMul:124 · updLook:125 · keepUnder:127 · zoomAt:128 · panBy:129 · keys:130 · KEYDIR:131 · camKeys:132 · beginGesture:139 · moveGesture:145 · up:176 · camHome:200
 
 ## js/land.js
 detTex:5 · woodT:5 · detailTex:7 · dataTex:19 · woodTex:20 · woodMat:35 · terTA:51 · terTB:51 · terU:51 · terMat:52 · DECO_CAP:97 · hsh:98 · initDeco:99 · updDeco:100
@@ -51,7 +51,7 @@ NOFLAG:5 · LOWK:6 · roofTint:8 · makeHouse:9 · raise:11 · makeBld:17 · bea
 grab:5 · plantSeed:15 · doPower:26 · bless:54 · forTiles:73 · lightning:80 · meteorImpact:115 · mugHit:159 · updMeteors:166 · updCloud:183 · partyCd:215 · party:216 · fireAcc:226 · birdT:226 · breedT:226 · spreadT:226 · sampleT:226 · musT:226 · musI:226 · update:227 · seasonFx:294
 
 ## js/quests.js
-NOTHIEF:5 · qPick:6 · farSpot:7 · QT:10 · JUDGE:71 · questT:77 · updQuests:78 · lastQ:95 · spawnQuest:96 · qPos:107 · clearQ:108 · dropQuest:115 · failQuest:116 · finishQuest:121 · qPerson:134 · qGrab:150 · qLand:161 · qTool:185 · tapQuest:198 · focusQuest:215 · camTo:220 · cardT:223 · updCards:224 · askCard:232 · openCard:236 · tapPin:238 · answerCard:244
+NOTHIEF:5 · qPick:6 · farSpot:7 · QT:10 · JUDGE:71 · questT:77 · updQuests:78 · lastQ:95 · spawnQuest:96 · qPos:108 · clearQ:109 · dropQuest:116 · failQuest:117 · finishQuest:122 · qPerson:135 · qGrab:151 · qLand:162 · qTool:186 · tapQuest:199 · focusQuest:216 · camTo:226 · cardT:229 · updCards:230 · askCard:238 · openCard:242 · tapPin:244 · answerCard:250
 
 ## js/render3d.js
 fireC:5 · fireX:5 · fireTex:5 · terMesh:5 · terGeo:5 · dmy:6 · col:6 · col2:6 · WHITE:7 · canvasTex:8 · blobTex:12 · lam:15 · mesh:16 · mkI:17 · setI:23 · doneI:28 · build3D:30 · updateHeights:121 · onTerrainRedraw:128 · updFireMap:129 · rr:138 · colCache:141 · rgba:142 · shTick:150 · render3D:151 · fxTick:358 · pin:370 · COIN_MAX:378 · drawMarks:379 · drawUI:401
