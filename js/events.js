@@ -83,7 +83,7 @@ let evT = 150, lastEv = '';
 function updEvent(dt) {
   const e = W.ev;
   if (!e) {
-    if (window.VISIT || ST() < 7 || placing) return; evT -= dt; if (evT > 0) return;
+    if (window.VISIT || ST() < 7 || placing) return; evT -= dt * paceMul(); if (evT > 0) return;
     const pool = Object.keys(EV).filter(k => ST() >= EV[k].at && k !== lastEv && (!EV[k].night || isNight()) && (!EV[k].need || hasBld(EV[k].need))), fresh = pool.filter(k => !(W.st.ev || {})[k]);
     if (!pool.length) { evT = 10; lastEv = ''; return; } startEvent(fresh.length ? pick(fresh) : pick(pool)); return;
   }

@@ -114,17 +114,22 @@ function endAct(cancel) {
   }
   act = null;
 }
+/* 둘러보는 중: 화면을 움직이는 동안 글자와 단추가 물러나고(body.look), 그 뒤로도 잠깐은 새 일이 천천히 온다 */
+let lookT = 0;
+const looked = () => { lookT = 14; };
+const paceMul = () => lookT > 0 ? .3 : 1;
+function updLook(dt) { if (lookT > 0) lookT -= dt; document.body.classList.toggle('look', lookT > 13 && !placing && !sheet && !cardOn); }
 /* 카메라 조작 */
 function keepUnder(w0, sx, sy) { camApply(); const w1 = toWorld(sx, sy); if (w0.miss || w1.miss) return; C3.tx += w0.x - w1.x; C3.ty += w0.y - w1.y; camClamp(); }
-function zoomAt(sx, sy, f) { const w0 = toWorld(sx, sy); C3.dist *= f; camClamp(); keepUnder(w0, sx, sy); }
-function panBy(x0, y0, x1, y1) { camApply(); const w0 = toWorld(x0, y0), w1 = toWorld(x1, y1); if (!w0.miss && !w1.miss) { C3.tx += w0.x - w1.x; C3.ty += w0.y - w1.y; camClamp(); } }
+function zoomAt(sx, sy, f) { looked(); const w0 = toWorld(sx, sy); C3.dist *= f; camClamp(); keepUnder(w0, sx, sy); }
+function panBy(x0, y0, x1, y1) { looked(); camApply(); const w0 = toWorld(x0, y0), w1 = toWorld(x1, y1); if (!w0.miss && !w1.miss) { C3.tx += w0.x - w1.x; C3.ty += w0.y - w1.y; camClamp(); } }
 const keys = new Set();
 const KEYDIR = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] };
 function camKeys(dt) {
   if (!keys.size || !W) return;
   let dx = 0, dy = 0; for (const k of keys) { dx += KEYDIR[k][0]; dy += KEYDIR[k][1]; }
   if (!dx && !dy) return;
-  camTween = null; const sp = C3.dist * .9 * dt / hyp(dx, dy);
+  looked(); camTween = null; const sp = C3.dist * .9 * dt / hyp(dx, dy);
   C3.tx += dx * sp; C3.ty += dy * sp; camClamp();
 }
 function beginGesture() {
@@ -140,7 +145,7 @@ function moveGesture() {
     panBy(gest.lx, gest.ly, p.x, p.y);
     gest.lx = p.x; gest.ly = p.y; return;
   }
-  if (ps.length < 2) return;
+  if (ps.length < 2) return; looked();
   const [a, b] = ps, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, d = hyp(a.x - b.x, a.y - b.y);
   C3.dist = gest.dist0 * Math.max(20, gest.d0) / Math.max(20, d);
   camClamp(); keepUnder(gest.w, mx, my);

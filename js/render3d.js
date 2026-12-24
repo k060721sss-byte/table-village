@@ -374,13 +374,15 @@ function pin(x, y, ico, r, bg, stay) { // 화면 밖이면 가장자리에 붙�
   if (!off) { ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(qx - 5, qy + r - 2); ctx.lineTo(qx, qy + r + 7); ctx.lineTo(qx + 5, qy + r - 2); ctx.fill(); }
   ctx.fillStyle = '#2a2220'; ctx.font = `${r * 1.15}px sans-serif`; ctx.fillText(ico, qx, qy + 1); return { x: qx, y: qy };
 }
+const COIN_MAX = 5;
 function drawMarks(fs) {
-  const own = !window.VISIT;
+  const own = !window.VISIT; let nc = 0; for (const b of allB()) { if (b.shown && !ripe(b)) b.shown = false; if (b.shown) nc++; } // 동전은 한 번에 몇 개만 보인다. 나머지는 말없이 들어온다
   for (const b of allB()) {
     b.bub = null; const g = groundH(b.x, b.y);
     if (!b.built) { const s = toScreen(b.x, b.y, g + 24); if (!s.behind) { const t = dur(b.t1 - nowMs()), p = prog(b), w = 46; ctx.fillStyle = 'rgba(32,24,20,.78)'; rr(s.x - w / 2 - 3, s.y - 12, w + 6, 24, 8); ctx.fill(); ctx.fillStyle = '#4a3a30'; ctx.fillRect(s.x - w / 2, s.y + 4, w, 4); ctx.fillStyle = '#8fd4f2'; ctx.fillRect(s.x - w / 2, s.y + 4, w * p, 4); ctx.fillStyle = '#fff'; ctx.font = '11px Jua, sans-serif'; ctx.fillText('🔨' + t, s.x, s.y - 3); } continue; }
     if (!own || !ripe(b) || placing) continue;
-    const s = toScreen(b.x, b.y, g + bTop(b) + 9); if (s.behind || s.x < -20 || s.x > VW + 20 || s.y < view.y - 16 || s.y > VH) continue;
+    const s = toScreen(b.x, b.y, g + bTop(b) + 9); if (s.behind || s.x < -20 || s.x > VW + 20 || s.y < view.y - 16 || s.y > VH) { if (b.shown) { b.shown = false; nc--; } continue; }
+    if (!b.shown) { if (nc >= COIN_MAX) continue; b.shown = true; nc++; }
     const full = clamp(b.pend / Math.max(1, incOf(b) / 60 * bubSec() * 8), 0, 1), r = (VW < 700 ? 10 : 11) + full * 4, y = s.y - r + Math.sin(T * 3 + b.x) * 2; b.bub = { x: s.x, y };
     ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.arc(s.x + 1, y + 2, r + 2, 0, TAU); ctx.fill();
     ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(s.x, y, r + 2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(s.x - 4, y + r); ctx.lineTo(s.x, y + r + 7); ctx.lineTo(s.x + 4, y + r); ctx.fill();

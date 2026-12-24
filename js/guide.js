@@ -159,11 +159,11 @@ function toggleGoals() { GD.open = !GD.open; if (GD.open && GD.i >= 0) pinGoal(G
 function hintTick(dt) {
   GD.pin -= dt; GD.hush -= dt; GD.freshT -= dt; GD.at += dt; hintT -= dt; if (hintT > 0) return; hintT = .25; hintAt = null;
   const st = ST(), box = $('#guide'); if (GD.st !== st) { GD.st = st; GD.i = -1; GD.pin = 0; }
-  const s = nowStep(), still = W.clock - W.lastAct, key = s ? st + '/' + s.i + (s.up ? 'up' : '') : ''; GD.i = s ? s.i : -1;
-  if (key !== GD.key) { GD.key = key; GD.at = 0; GD.wait = st > EASY ? 1e9 : st === 1 && s && s.i === 0 ? 13 : 18; if (GD.pin <= 0) GD.show = 0; if (GD.auto && GD.auto === tool) selectTool('hand', true); GD.auto = null; }
+  const s = nowStep(), still = W.clock - W.lastAct, key = s ? st + '/' + s.i + (s.up ? 'up' : '') : ''; GD.i = s ? s.i : -1; GD.can = !!(s && s.ready && !s.lazy);
+  if (key !== GD.key) { GD.key = key; GD.at = 0; GD.wait = st > EASY ? 1e9 : st === 1 && s && s.i === 0 ? 20 : 30; if (GD.pin <= 0) GD.show = 0; if (GD.auto && GD.auto === tool) selectTool('hand', true); GD.auto = null; }
   const busy = !s || !started || sheet || placing || cardOn || (GD.pin <= 0 && ((W.card && W.card.open) || W.ev)) || GD.hush > 0 || W.clock < 2.5 || $('#tip').classList.contains('show');
   // 할 틈을 주고, 화면을 만지는 중이면 기다린다. 처음 두 단계에서만 오래 멈춰 있으면 다시 말한다
-  if (!busy) { if (GD.show > 0) GD.show -= .25; else { GD.wait -= .25; if (GD.wait <= 0 && still > 4) { GD.show = 11; GD.wait = st <= 2 ? 45 : 1e9; } } }
+  if (!busy) { if (GD.show > 0) GD.show -= .25; else { GD.wait -= .25 * paceMul(); if (GD.wait <= 0 && still > 4) { GD.show = 11; GD.wait = st <= 2 ? 45 : 1e9; } } }
   const on = !busy && GD.show > 0;
   box.classList.toggle('hide', !on); document.body.classList.toggle('guideOn', on); if (!on) return;
   const p = s.solo ? null : chief();

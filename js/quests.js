@@ -67,11 +67,11 @@ const JUDGE = [
 let questT = 3;
 function updQuests(dt) {
   const st = ST(), max = st < 3 ? 0 : st < 8 ? 1 : 2;
-  questT -= dt;
+  questT -= dt * paceMul();
   if (questT <= 0 && W.quests.length < max) { questT = rand(35, 60); spawnQuest(); }
   for (const q of W.quests.slice()) {
     q.t -= dt;
-    if (q.sus) { if (q.sus.some(p => p.gone)) { dropQuest(q); continue; } q.sayT -= dt; if (q.sayT <= 0) { q.sayT = q.seen ? 2.3 : rand(7, 11); const p = q.sus[q.turn++ % 3]; say(p, pick(p === q.bad ? q.c.yes : q.c.no), 2.2, true); } }
+    if (q.sus) { if (q.sus.some(p => p.gone)) { dropQuest(q); continue; } q.sayT -= dt; if (q.sayT <= 0) { q.sayT = q.seen ? 2.3 : rand(16, 26); const p = q.sus[q.turn++ % 3]; say(p, pick(p === q.bad ? q.c.yes : q.c.no), 2.2, !!q.seen); } }
     if (q.p && q.p.gone && !q.done) { dropQuest(q); continue; }
     if (q.type === 'wolf' && q.e.gone) { q.e.life <= 0 ? failQuest(q) : finishQuest(q); continue; }
     if (q.type === 'sheep' && q.e.gone) { failQuest(q); continue; }
@@ -210,7 +210,7 @@ const camTo = (x, y, k = .42) => { camTween = { t: 0, from: { ...C3 }, to: { tx:
 let cardT = 90;
 function updCards(dt) {
   const k = W.card; if (k) { k.age += dt; if (!k.open && (k.age > 180 || !k.p || k.p.gone)) { W.card = null; cardT = rand(120, 200); } return; }
-  if (ST() < 9) return; cardT -= dt; if (cardT > 0) return;
+  if (ST() < 9) return; cardT -= dt * paceMul(); if (cardT > 0) return;
   const g = W.g, l = CARDS.filter(c => c.st <= ST() && !g.cards.includes(c.id)); if (!l.length) { g.cards = g.cards.slice(-6); return; }
   const who = W.people.filter(p => !p.gone && p.age >= 1 && !p.thief); if (!who.length) return;
   const nw = l.filter(c => ST() - c.st <= 1), c = nw.length && R() < .6 ? pick(nw) : pick(l); g.cards.push(c.id); if (g.cards.length > 18) g.cards.shift();

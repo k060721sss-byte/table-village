@@ -246,14 +246,14 @@ function runTask(p, dt) {
     case 'forage': {
       const b = k.t;
       if (k.ph === 0) { if (!W.bushes.includes(b) || b.berries < 1) return releaseTask(p); if (moveTo(p, b.x - 5, b.y + 2, 24, dt)) k.ph = 1; }
-      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 1.4) { b.berries--; b.t = 0; p.carry = 'food'; k.ph = 2; SFX.pop(); } }
+      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 1.4) { b.berries--; b.t = 0; p.carry = 'food'; k.ph = 2; if (C3.dist < C3.fitD * .45) SFX.pop(); } }
       else ret();
       break;
     }
     case 'harvest': {
       const f = k.t;
       if (k.ph === 0) { if (!W.fields.includes(f) || !f.built) return releaseTask(p); if (moveTo(p, f.x + (p.id % 5 - 2) * 4, f.y + 2, 24, dt)) k.ph = 1; }
-      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 2) { p.carry = 'food'; k.ph = 2; SFX.pop(); } }
+      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 2) { p.carry = 'food'; k.ph = 2; if (C3.dist < C3.fitD * .45) SFX.pop(); } }
       else ret();
       break;
     }
@@ -397,7 +397,7 @@ function updateAnimal(a, dt) {
   if (!onBoard(a.x, a.y) && a.kind !== 'wolf') { moveTo(a, clamp(a.x, 12, W.BW - 12), clamp(a.y, 12, W.BH - 12), 18, dt); return; }
   const dg = dangerFor(a);
   if (a.kind === 'sheep') {
-    if (a.q) { a.moving = false; a.t -= dt; if (a.t <= 0) { a.t = rand(3, 5); say(a, '메에!!', 1.6, true); } return; }
+    if (a.q) { a.moving = false; a.t -= dt; if (a.t <= 0) { const s = a.q.seen; a.t = s ? rand(3, 5) : rand(16, 26); say(a, '메에!!', 1.6, s); } return; }
     if (dg) { fleeFrom(a, dg, dt, 30); return; }
     const wolf = nearest(W.animals, a, o => o.kind === 'wolf' && !o.gone && !o.air && hyp(o.x - a.x, o.y - a.y) < 70);
     if (wolf) { fleeFrom(a, wolf, dt, 27); if (R() < dt) say(a, '메에!!', 1); return; }
@@ -519,7 +519,7 @@ function addBaby(grown) {
 function births(dt) {
   birthT -= dt; if (birthT > 0) return; const free = capacity() - popNow(); birthT = free > 8 ? 4 : free > 3 ? 7 : 11;
   if (free <= 0 || isNight()) return;
-  const b = addBaby(false); log(ST() < 3 ? K2('빈자리가 있어 아기 <b>{n}</b>{n:이/가} 태어났다.', 'There was room, so baby <b>{n}</b> was born.', { n: b.name }) : K('아기 <b>{n}</b>{n:이/가} 태어났다.', { n: b.name }), 'good', 'birth', 25); discover('baby'); SFX.chime();
+  const b = addBaby(false); log(ST() < 3 ? K2('빈자리가 있어 아기 <b>{n}</b>{n:이/가} 태어났다.', 'There was room, so baby <b>{n}</b> was born.', { n: b.name }) : K('아기 <b>{n}</b>{n:이/가} 태어났다.', { n: b.name }), 'good', 'birth', 25, ST() > 2); discover('baby'); if (ST() < 3) SFX.chime();
   burst(b.x, b.y, 6, 'heart', () => ({ z: 10, vz: rand(15, 30), vx: rand(-10, 10), max: 1.4, s: 2.2, c: '#ff6b8a' }));
 }
 function growTable() {

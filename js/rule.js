@@ -48,7 +48,7 @@ function proclaim(id) {
   if (!spend(LAW_COST, 'law')) return;
   g.laws.push(id); while (g.laws.length > lawSlots()) g.laws.shift();
   count('law'); econT = 0; closeSheet(); discover('law'); decree(1.6); SFX.bell();
-  toast(`${o.ico} <b>${o.name}</b><small>${o.eff}</small>`, 3000); log(K2('영주님이 법을 정하셨다: <b>{n}</b>', 'The lord has spoken: <b>{n}</b>', { n: o.name }), 'gold');
+  toast(`${o.ico} <b>${o.name}</b><small>${o.eff}</small>`, 3000); log(K2('영주님이 법을 정하셨다: <b>{n}</b>', 'The lord has spoken: <b>{n}</b>', { n: o.name }), 'gold', null, 0, true);
   setTimeout(() => { let n = 0; for (const p of W.people) if (free(p) && n < 5 && R() < .6) { n++; say(p, pick(o.say), 2.6, true); } }, 1900); saveGame();
 }
 /* 온 마을이 엎드리는 순간 (법, 단계 선포) */

@@ -139,7 +139,7 @@ function stageUp() {
   const st = ST(), gift = (st < 10 ? 1.5 : 3) * I(); GD.hush = 3.4; questT = Math.max(questT, 25); earn(gift, VW / 2, VH * .4, 14); W.faith = maxFaith(); mood(5);
   const era = eraIdx(st) !== eraIdx(prev);
   SFX.fanfare(); W.flash = .3; decree(2.4); setTimeout(() => { fireworks(era ? 9 : 4); W.dance = Math.max(W.dance, 9); }, 2300);
-  log(eraIdx(st) !== eraIdx(prev) ? K2('영주님 말씀대로, {v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('영주님이 <b>{n}단계</b>를 선포하셨다.', 'The lord proclaimed <b>stage {n}</b>.', { n: st }), 'gold');
+  log(eraIdx(st) !== eraIdx(prev) ? K2('영주님 말씀대로, {v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('영주님이 <b>{n}단계</b>를 선포하셨다.', 'The lord proclaimed <b>stage {n}</b>.', { n: st }), 'gold', null, 0, true);
   buildTools(); saveGame(); updateHud(true);
   if (st >= MAX_ST) { g.end = 1; discover('kingdom'); setTimeout(ending, 3600); } else setTimeout(() => showStage(st, gift), 2500);
 }

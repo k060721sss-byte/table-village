@@ -4,11 +4,11 @@
 /* ───────── 알림 ───────── */
 const logEl = $('#log');
 function dayStr() { return K('{n}일째', { n: W.dayNum }); }
-function log(text, kind = '', key = null, cd = 0) {
+function log(text, kind = '', key = null, cd = 0, quiet = false) { // quiet: 기록(마을 이야기)에만 적고 화면에는 띄우지 않는다
   if (key) { if (W.logCd[key] && W.clock < W.logCd[key]) return; W.logCd[key] = W.clock + cd; }
   text = tr(text);
   W.chron.push({ d: dayStr(), text, kind }); if (W.chron.length > 200) W.chron.splice(0, 100);
-  if (!started) return;
+  if (!started || quiet) return;
   const d = document.createElement('div'); if (kind) d.className = kind;
   d.innerHTML = text; logEl.appendChild(d);
   while (logEl.children.length > (ST() < 4 ? 1 : 3)) logEl.firstChild.remove();
@@ -80,8 +80,6 @@ function updateHud() {
   const gf = $('#bGift'), ok = g.gift >= GIFT_LEN; gf.classList.toggle('ready', ok); gf.classList.toggle('hide', st < 3);
   setTxt($('#giftT'), ok ? T2('받기', 'Open') : dur((GIFT_LEN - g.gift) * 1000)); gf.style.setProperty('--p', clamp(g.gift / GIFT_LEN, 0, 1));
   $('#bRelic').classList.toggle('hide', !relicN());
-  const can = [...goalKinds()].some(k => BLD[k] && ((canBuildMore(k) && !(BLD[k].min >= .5 && curSite()) && g.coin >= buildCost(k)) || (lowest(k) && g.coin >= costOf(k, lowest(k).lv + 1)))); // 할 일에 필요한 것을 살 수 있을 때만 점을 찍는다
-  $('#bBuild').classList.toggle('can', can && st > 1);
   if (sheet && sheet.live) sheet.live();
 }
 function updGoals() {
@@ -90,7 +88,7 @@ function updGoals() {
   if (GD.ok !== ok) { const o = GD.ok; GD.ok = ok; GD.fresh = o.length === ok.length && o.slice(0, -gl.length) === String(st) ? gl.findIndex((g, i) => g.ok && o[o.length - gl.length + i] === '0') : -1; if (GD.fresh >= 0) GD.freshT = 1.2; }
   // 접어 둔 채로 시작한다: 지금 하던 것 한 줄만. 누르면 펼쳐지고 까닭도 나온다
   const cur = gl[GD.i] && !gl[GD.i].ok ? gl[GD.i] : gl.find(g => !g.ok), n = gl.filter(g => g.ok).length, fr = GD.fresh >= 0 && GD.freshT > 0 && gl[GD.fresh]; box.classList.toggle('open', GD.open);
-  let h = up ? '' : `<button class="gh${fr ? ' fresh' : ''}" data-gt><span>${GD.open ? K2('{n}단계까지', 'To stage {n}', { n: st + 1 }) : fr ? `✅ ${fr.txt}` : `${cur.ico} ${cur.txt}`}</span> <b>${n}/${gl.length} ${GD.open ? '▴' : '▾'}</b></button>`;
+  let h = up ? '' : `<button class="gh${fr ? ' fresh' : GD.can ? ' can' : ''}" data-gt><span>${GD.open ? K2('{n}단계까지', 'To stage {n}', { n: st + 1 }) : fr ? `✅ ${fr.txt}` : `${cur.ico} ${cur.txt}`}</span> <b>${n}/${gl.length} ${GD.open ? '▴' : '▾'}</b></button>`;
   if (GD.open && !up) h += gl.map((g, i) => `<button class="goal${g.ok ? ' ok' : i === GD.i ? ' now' : ''}${i === GD.fresh && GD.freshT > 0 ? ' fresh' : ''}" data-g="${i}"><i>${g.ok ? '✅' : g.ico}</i><span>${g.txt}</span>${g.need > 1 && !g.ok ? `<em>${g.have}/${g.need}</em>` : ''}</button>`).join('');
   if (up) h += `<button class="btn up" id="bUp">👑 ${K2('{n}단계 선포!', 'Proclaim stage {n}!', { n: st + 1 })}</button>`;
   else if (nx && GD.open) h += `<p class="gn">🔓 ${K2('마치면 {n}', 'Next: {n}', { n: nx[0] + ' ' + nx[1] })}</p>`;
