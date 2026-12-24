@@ -179,11 +179,13 @@ function qTool(id, x, y, dt) {
     else if (id === 'seed' && q.type === 'trees') { q.prog++; updQuestUI(); if (q.prog >= q.need) finishQuest(q, { x, y }); }
     else if (id === 'sun' && q.type === 'dark') finishQuest(q);
     else if (id === 'meteor' && q.type === 'smash' && hyp(q.mark.x - x, q.mark.y - y) < 60) finishQuest(q, { x, y });
-    else if (id === 'bolt' && q.type === 'lazy' && !q.p.gone && hyp(q.p.x - x, q.p.y - y) < q.r) { q.p.kneel = 0; q.p.air = true; q.p.soft = true; q.p.vz = 120; q.p.vx = q.p.vy = 0; q.p.lazy = false; q.p.task = null; finishQuest(q); }
+    else if (id === 'bolt' && q.type === 'lazy' && !q.p.gone && hyp(q.p.x - x, q.p.y - y) < q.r) wakeLazy(q);
     else if (id === 'bless' && q.type === 'bless' && hyp(q.p.x - x, q.p.y - y) < 66) { q.thx = T2('다 나았어요!', "I'm all better!"); finishQuest(q); }
   }
 }
 // 콕 두드려서 하는 소원 (바위, 낚시)
+// 게으름뱅이 깨우기: 옆에 번개를 치거나 비를 뿌리거나
+function wakeLazy(q) { const p = q.p; p.kneel = 0; p.air = p.soft = true; p.vz = 120; p.vx = p.vy = 0; p.lazy = false; p.task = null; finishQuest(q); }
 function tapQuest(sx, sy) {
   for (const q of W.quests) if (q.tap) {
     const s = toScreen(q.tap.x, q.tap.y, groundH(q.tap.x, q.tap.y) + 6); if (hyp(s.x - sx, s.y - sy) > 40) continue;

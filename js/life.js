@@ -359,6 +359,12 @@ function updatePerson(p, dt) {
     releaseTask(p); p.task = { type: 'flee' }; fleeFrom(p, wolf, dt, 31); return;
   }
   if (p.task && (p.task.type === 'flee' || p.task.type === 'fight')) p.task = null;
+  // 자다가 비를 맞고 깼다: 비구름을 피해 달아났다가, 마르면 다시 잔다
+  if (p.wet > 0) {
+    const c = W.cloud, near = c.a > .05 && hyp(p.x - c.x, p.y - c.y) < 95; p.wet = near ? Math.max(p.wet, 3) : p.wet - dt;
+    if (near) { releaseTask(p); p.task = { type: 'flee' }; fleeFrom(p, c, dt); return; }
+    if (isNight() && p.wet > 0) { p.moving = false; if (R() < dt * .3) say(p, pick([T2('에취!', 'Achoo!'), T2('으슬으슬', 'Brrr')]), 1.4); return; }
+  }
   // 밤 (잔치 중엔 안 잔다)
   if (isNight() && W.dance <= 0 && !hasLaw('night') && !(p.task && p.task.type === 'call')) {
     if (p.carry) { runTask(p, dt); return; }
