@@ -219,7 +219,7 @@ function render3D(dt) {
   // 소원: 바닥 고리, 목적지 깃발, 낚시찌
   let nq = 0;
   for (const q of W.quests) {
-    if (q.ring) { const m = w3.qring[nq++]; if (m) { const gh = groundH(q.ring.x, q.ring.y); m.visible = true; m.position.set(q.ring.x, Math.max(gh, WATER_Y) + 1.4, q.ring.y); m.scale.setScalar(q.r * (1 + Math.sin(T * 4) * .04)); m.material.opacity = .65 + Math.sin(T * 5) * .25; } }
+    if (q.ring && q.seen) { const m = w3.qring[nq++]; if (m) { const gh = groundH(q.ring.x, q.ring.y); m.visible = true; m.position.set(q.ring.x, Math.max(gh, WATER_Y) + 1.4, q.ring.y); m.scale.setScalar(q.r * (1 + Math.sin(T * 4) * .04)); m.material.opacity = .65 + Math.sin(T * 5) * .25; } }
     if (q.flag) { const f = q.ring, gh = groundH(f.x, f.y); setI(w3.box, nx++, f.x, gh, f.y, 1, 20, 1, 0, 0x7a4e2a); setI(w3.box, nx++, f.x + 5, gh + 13 + Math.sin(T * 5) * .4, f.y, 9, 6, .6, Math.sin(T * 4) * .2, 0xff5a3c); }
     if (q.type === 'fish') setI(w3.ball, nball++, q.tap.x, WATER_Y + (q.bite > 0 ? -1.3 : 1 + Math.sin(T * 3) * .4), q.tap.y, 2.4, 2.4, 2.4, 0, 0xff4a30);
   }

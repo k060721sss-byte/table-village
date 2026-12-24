@@ -94,7 +94,8 @@ function spawnQuest(type) {
     (W.st.q = W.st.q || {})[k] = 1; lastQ = k; W.quests.push(q); updQuestUI(); return q;
   }
 }
-const qPos = q => q.mark || (q.secret ? null : q.e || q.p);
+// 표시가 뜨는 곳: 눌러 보기 전에는 소원을 비는 사람, 눌러 본 뒤에는 옮길 것(양)
+const qPos = q => q.mark || (q.secret ? null : !q.seen && q.p && !q.p.gone ? q.p : q.e || q.p);
 function clearQ(q) {
   W.quests = W.quests.filter(o => o !== q); q.done = true;
   for (const p of [q.p, q.p2, q.e, ...(q.sus || [])]) if (p) { p.q = null; p.sick = false; }
@@ -200,7 +201,7 @@ function tapQuest(sx, sy) {
   return false;
 }
 function focusQuest(q, stay) {
-  const o = qPos(q) || q.p2; q.seen = true; if (q.max > 120) q.t = Math.max(q.t, 120); updQuestUI(); tip(QHOW[q.type], 5500); if (q.secret) { selectTool('hand', true); if (!stay) camHome(); return; }
+  q.seen = true; const o = qPos(q) || q.p2; if (q.max > 120) q.t = Math.max(q.t, 120); updQuestUI(); tip(QHOW[q.type], 5500); if (q.secret) { selectTool('hand', true); if (!stay) camHome(); return; }
   const need = { rain: 'rain', trees: 'seed', bless: 'bless', dark: 'sun', lazy: 'bolt', smash: 'meteor' }[q.type]; selectTool(need || 'hand', true); q.auto = need;
   if (o && !stay) camTo(o.x, o.y, .5);
 }
