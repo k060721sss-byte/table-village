@@ -114,11 +114,12 @@ function endAct(cancel) {
   }
   act = null;
 }
-/* 둘러보는 중: 화면을 움직이는 동안 글자와 단추가 물러나고(body.look), 그 뒤로도 잠깐은 새 일이 천천히 온다 */
+/* 둘러보는 중: 화면을 잡아 끄는 동안만 글자와 단추가 물러나고(body.look) 손을 떼면 바로 돌아온다. 휠·글쇠로는 흐려지지 않는다.
+   화면을 움직인 뒤로 잠깐은 새 일이 천천히 온다(paceMul) */
 let lookT = 0;
 const looked = () => { lookT = 14; };
 const paceMul = () => lookT > 0 ? .3 : 1;
-function updLook(dt) { if (lookT > 0) lookT -= dt; document.body.classList.toggle('look', lookT > 13 && !placing && !sheet && !cardOn); }
+function updLook(dt) { if (lookT > 0) lookT -= dt; document.body.classList.toggle('look', !placing && !sheet && !cardOn && !!(gest ? !gest.pan || gest.mv : act && act.type === 'pan' && act.moved)); }
 /* 카메라 조작 */
 function keepUnder(w0, sx, sy) { camApply(); const w1 = toWorld(sx, sy); if (w0.miss || w1.miss) return; C3.tx += w0.x - w1.x; C3.ty += w0.y - w1.y; camClamp(); }
 function zoomAt(sx, sy, f) { looked(); const w0 = toWorld(sx, sy); C3.dist *= f; camClamp(); keepUnder(w0, sx, sy); }
@@ -142,7 +143,7 @@ function moveGesture() {
   const ps = [...ptrs.values()];
   if (gest.pan) {
     const p = ps[0]; if (!p) return;
-    panBy(gest.lx, gest.ly, p.x, p.y);
+    panBy(gest.lx, gest.ly, p.x, p.y); gest.mv = true;
     gest.lx = p.x; gest.ly = p.y; return;
   }
   if (ps.length < 2) return; looked();

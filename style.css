@@ -41,7 +41,7 @@ button{font-family:inherit}
 @media (max-width:374px){#coinPill small{display:none}}
 
 /* 화면을 움직여 둘러보는 동안에는 글자와 단추가 물러난다 (input.js updLook) */
-#hud,#side,#quests,#dock{transition:opacity .5s}.look #hud,.look #side,.look #quests,.look #dock{opacity:.15;transition-duration:.2s}
+#hud,#side,#quests,#dock{transition:opacity .18s}.look #hud,.look #side,.look #quests,.look #dock{opacity:.15}
 
 /* 왼쪽: 목표 · 공사 · 기록 */
 #side{position:fixed;left:10px;top:calc(var(--hud,84px) + 4px);width:224px;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:6px}

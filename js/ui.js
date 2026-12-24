@@ -44,7 +44,7 @@ function selectTool(id, quiet) {
   if (!TOOL[id].el) return;
   if (id === 'law') { TOOL.law.el.classList.remove('new'); if (sheet && sheet.id === 'law') closeSheet(); else openLaw(); return; }
   const mark = () => TOOLS.forEach(t => { if (t.el) t.el.classList.toggle('on', t.id === tool); });
-  if (!quiet && id === tool) { tool = null; mark(); SFX.tick(); return; }
+  if (!quiet && id === tool && openTools().length > 1) { tool = null; mark(); SFX.tick(); return; }
   tool = id; mark(); TOOL[id].el.classList.remove('new');
   if (!quiet) { tip(TOOL[id].desc, 3200); SFX.tick(); }
 }
@@ -71,7 +71,7 @@ function updateHud() {
   setTxt($('#sMood'), `${moodIco(g.mood)} ${Math.round(g.mood)}`);
   $('#sMood').classList.toggle('hide', st < 6); $('#faithPill').classList.toggle('hide', st < 3); $('#popPill').classList.toggle('hide', !W.houses.length); // 쓸 데가 생길 때 하나씩 보여 준다
   setTxt($('#sSeason'), S.ico); $('#sSeason').title = `${S.name} · ${S.eff}`; $('#sSeason').classList.toggle('hide', st < 8);
-  $('#toolRow').classList.toggle('hide', st < 3 && !window.VISIT); $('#bBuild').classList.toggle('hide', st < 2 && !g.cnt.call && !W.houses.length); document.body.classList.toggle('early', st < 2);
+  $('#bBuild').classList.toggle('hide', st < 2 && !g.cnt.call && !W.houses.length); document.body.classList.toggle('early', st < 2);
   $('#fBar').style.width = (W.faith / maxFaith() * 100) + '%'; setTxt($('#fVal'), Math.floor(W.faith));
   TOOLS.forEach(t => t.el && t.el.classList.toggle('poor', W.faith < t.cost));
   setHtml($('#buffs'), g.buffs.filter(b => b.t > nowMs()).map(b => `<span class="pill buff">${b.ico} ×${b.m} <small>${dur(b.t - nowMs())}</small></span>`).join(''));
