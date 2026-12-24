@@ -246,14 +246,14 @@ function runTask(p, dt) {
     case 'forage': {
       const b = k.t;
       if (k.ph === 0) { if (!W.bushes.includes(b) || b.berries < 1) return releaseTask(p); if (moveTo(p, b.x - 5, b.y + 2, 24, dt)) k.ph = 1; }
-      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 1.4) { b.berries--; b.t = 0; p.carry = 'food'; k.ph = 2; if (C3.dist < C3.fitD * .45) SFX.pop(); } }
+      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 1.4) { b.berries--; b.t = 0; p.carry = 'food'; k.ph = 2; if (R() < .12) SFX.pop(); } }
       else ret();
       break;
     }
     case 'harvest': {
       const f = k.t;
       if (k.ph === 0) { if (!W.fields.includes(f) || !f.built) return releaseTask(p); if (moveTo(p, f.x + (p.id % 5 - 2) * 4, f.y + 2, 24, dt)) k.ph = 1; }
-      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 2) { p.carry = 'food'; k.ph = 2; if (C3.dist < C3.fitD * .45) SFX.pop(); } }
+      else if (k.ph === 1) { p.moving = false; k.w += dt; if (k.w > 2) { p.carry = 'food'; k.ph = 2; if (R() < .12) SFX.pop(); } }
       else ret();
       break;
     }
