@@ -57,7 +57,7 @@ NOTHIEF:5 · qPick:6 · farSpot:7 · QT:10 · JUDGE:71 · questT:77 · updQuests
 fireC:5 · fireX:5 · fireTex:5 · terMesh:5 · terGeo:5 · dmy:6 · col:6 · col2:6 · WHITE:7 · canvasTex:8 · blobTex:12 · lam:15 · mesh:16 · mkI:17 · setI:23 · doneI:28 · build3D:30 · updateHeights:121 · onTerrainRedraw:128 · updFireMap:129 · rr:138 · colCache:141 · rgba:142 · shTick:150 · render3D:151 · fxTick:358 · pin:370 · COIN_MAX:378 · drawMarks:379 · drawUI:401
 
 ## js/rule.js
-free:5 · bow:7 · pillar:12 · summon:15 · arrive:28 · hasLaw:35 · lawSlots:36 · LAW_COST:37 · openLaw:38 · proclaim:45 · decree:55 · lawT:60 · updRule:61 · pushSun:77 · sunAuto:81 · sunDone:82 · handPos:85 · handTex:90 · drawSunArc:98
+free:5 · bow:7 · pillar:12 · summon:15 · arrive:28 · hasLaw:35 · LAW_AT:36 · lawSlots:37 · LAW_COST:38 · openLaw:39 · proclaim:49 · decree:59 · lawT:64 · updRule:65 · pushSun:81 · sunAuto:85 · sunDone:86 · handPos:89 · handTex:94 · drawSunArc:102
 
 ## js/save.js
 SAVE_KEY:4 · b64:5 · unb64:6 · r1:7 · r2:7 · TILE_ENC:9 · snapshot:11 · fromV1:38 · upSt:48 · toV3:49 · restore:54 · saveGame:81 · loadSave:86 · saveAndExit:91 · clearSave:96 · saveT:97 · autosave:98

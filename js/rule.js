@@ -33,12 +33,16 @@ function arrive(p, k) {
 
 /* ───────── 법: 말 한마디면 온 마을이 그대로 한다 ───────── */
 const hasLaw = id => W.g.laws.includes(id);
-const lawSlots = () => ST() < 14 ? 1 : ST() < 25 ? 2 : ST() < 40 ? 3 : 4;
+const LAW_AT = [14, 25, 40]; // 이 단계마다 한 자리씩 는다
+const lawSlots = () => 1 + LAW_AT.filter(n => ST() >= n).length;
 const LAW_COST = 20;
 function openLaw() {
   openSheet('law', T2('⚖️ 법', '⚖️ Laws'), '<div class="info law"></div>', () => {
-    const st = ST(), l = LAWS.filter(o => o.st <= st).reverse(), nx = LAWS.find(o => o.st > st);
-    setHtml($('#shB .law'), `<p class="rd">${K2('정하면 그대로 된다. 지금 {a}/{b}개', 'What you say goes. {a}/{b} in force', { a: W.g.laws.length, b: lawSlots() })}${st < 40 ? ` <small>${K2('{n}단계에 한 자리 더', 'one more at stage {n}', { n: st < 14 ? 14 : st < 25 ? 25 : 40 })}</small>` : ''}</p>` + l.map(o => { const on = hasLaw(o.id); return `<div class="brow${on ? ' want' : ''}"><i class="bi">${o.ico}</i><div class="bt"><b>${o.name}</b><p>${o.eff}</p></div><div class="ba"><button class="act${on ? '' : ' new'}${!on && W.faith < LAW_COST ? ' poor' : ''}" data-law="${o.id}">${on ? T2('없던 일로', 'Repeal') : T2('선포', 'Declare')}${on ? '' : `<b class="pr">👑 ${LAW_COST}</b>`}</button></div></div>`; }).join('')
+    const st = ST(), g = W.g, l = LAWS.filter(o => o.st <= st).reverse().sort((a, b) => hasLaw(b.id) - hasLaw(a.id)), nx = LAWS.find(o => o.st > st);
+    const n = lawSlots(), left = n - g.laws.length, more = LAW_AT.find(s => s > st), old = LAWS.find(o => o.id === g.laws[0]); // 자리가 다 차면 새 법이 가장 오래된 법을 밀어낸다
+    const top = n === 1 ? T2('법은 한 번에 <b>하나만</b> 정할 수 있어요', 'You can have <b>only one</b> law at a time') : K2('법은 한 번에 <b>{n}개까지</b> 정할 수 있어요', 'You can have <b>up to {n}</b> laws at a time', { n });
+    const sub = left > 0 ? (n > 1 ? K2('지금 {a}개. {b}개 더 정할 수 있어요', '{a} in force. Room for {b} more', { a: g.laws.length, b: left }) : '') : K2('새로 정하면 「{n}」{n:은/는} 없어져요', 'A new law replaces “{n}”', { n: old ? old.name : '' });
+    setHtml($('#shB .law'), `<div class="lawTop"><p>${top}</p>${sub ? `<small>${sub}</small>` : ''}${more ? `<small>${K2('{n}단계가 되면 {a}개까지 정할 수 있어요', 'Up to {a} from stage {n}', { n: more, a: n + 1 })}</small>` : ''}</div>` + l.map(o => { const on = hasLaw(o.id); return `<div class="brow${on ? ' want' : ''}"><i class="bi">${o.ico}</i><div class="bt"><b>${o.name}</b>${on ? `<em class="lawOn">${T2('지금 법', 'In force')}</em>` : ''}<p>${o.eff}</p></div><div class="ba"><button class="act${on ? '' : ' new'}${!on && W.faith < LAW_COST ? ' poor' : ''}" data-law="${o.id}">${on ? T2('없던 일로', 'Repeal') : left > 0 ? T2('선포', 'Declare') : T2('바꾸기', 'Replace')}${on ? '' : `<b class="pr">👑 ${LAW_COST}</b>`}</button></div></div>`; }).join('')
       + (nx ? `<div class="brow lock"><i class="bi">🔒</i><div class="bt"><b>${nx.name}</b><p>${K2('{n}단계에 정할 수 있어요', 'From stage {n}', { n: nx.st })}</p></div></div>` : ''));
   });
 }
@@ -46,9 +50,9 @@ function proclaim(id) {
   const g = W.g, o = LAWS.find(l => l.id === id); if (!o) return;
   if (hasLaw(id)) { g.laws = g.laws.filter(l => l !== id); SFX.tick(); log(K2('법이 사라졌다: <b>{n}</b>', 'Repealed: <b>{n}</b>', { n: o.name }), '', 'unlaw' + id, 2); for (const p of W.people) if (free(p) && R() < .3) say(p, pick(L.unlaw), 1.8); econT = 0; return; }
   if (!spend(LAW_COST, 'law')) return;
-  g.laws.push(id); while (g.laws.length > lawSlots()) g.laws.shift();
+  g.laws.push(id); let gone = null; while (g.laws.length > lawSlots()) gone = LAWS.find(l => l.id === g.laws[0]), g.laws.shift();
   count('law'); econT = 0; closeSheet(); discover('law'); decree(1.6); SFX.bell();
-  toast(`${o.ico} <b>${o.name}</b><small>${o.eff}</small>`, 3000); log(K2('영주님이 법을 정하셨다: <b>{n}</b>', 'The lord has spoken: <b>{n}</b>', { n: o.name }), 'gold', null, 0, true);
+  toast(`${o.ico} <b>${o.name}</b><small>${o.eff}</small>${gone ? `<small>${K2('「{n}」{n:은/는} 없어졌다', '“{n}” is gone', { n: gone.name })}</small>` : ''}`, gone ? 3800 : 3000); log(K2('영주님이 법을 정하셨다: <b>{n}</b>', 'The lord has spoken: <b>{n}</b>', { n: o.name }), 'gold', null, 0, true);
   setTimeout(() => { let n = 0; for (const p of W.people) if (free(p) && n < 5 && R() < .6) { n++; say(p, pick(o.say), 2.6, true); } }, 1900); saveGame();
 }
 /* 온 마을이 엎드리는 순간 (법, 단계 선포) */
