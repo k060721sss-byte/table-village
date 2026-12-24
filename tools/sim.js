@@ -3,9 +3,9 @@
 globalThis.T2 = ko => ko;
 const D = require('../js/data.js');
 const { BLD, KINDS, GOALS, lvCap, costOf, newLv, incBase, houseTier, HOUSES, SEASONS, MAX_ST } = D;
-const RW = { req: 1.2, evt: 4.5, card: 2.2, gift: 4 }, CUT = { req: 1, evt: 4, card: 1 };
+const RW = { req: 2.6, evt: 9, card: 4, gift: 4 }, CUT = { req: 3, evt: 9, card: 3 };
 // 1분 플레이할 때 하는 일의 수
-const ACT = { req: 3, evt: .45, card: .5, gift: .2, relic: .16 };
+const ACT = { req: 1, evt: .17, card: .2, gift: .2, relic: .1 };
 
 function run(name, sessions, verbose, skill = 1) {
   let t = 0, st = 1, coin = 30, proj = null, relics = 0, cnt = {}, log = [], played = 0, mood = 60;

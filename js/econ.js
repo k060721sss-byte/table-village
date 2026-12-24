@@ -1,8 +1,8 @@
 /* 탁자위의 마을 — 살림: 세금 · 단계 · 공사(실제 시간) · 계절 · 하루 선물 · 자리 비운 동안 */
 'use strict';
 
-const RW = { req: 1.2, evt: 4.5, card: 2.2, gift: 4 };       // 보상 크기 (지금 수입의 몇 분어치)
-const CUT = { req: 1, evt: 4, card: 1 }, CUT_MAX = .3;      // 보상으로 줄어드는 공사 시간(분), 공사 하나에 최대 30%
+const RW = { req: 2.6, evt: 9, card: 2, gift: 4 };       // 보상 크기 (지금 수입의 몇 분어치)
+const CUT = { req: 3, evt: 9, card: 3 }, CUT_MAX = .3;      // 보상으로 줄어드는 공사 시간(분), 공사 하나에 최대 30%
 const nowMs = () => Date.now();
 const dayKey = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
 function newG() {
@@ -59,7 +59,7 @@ const totalInc = mul => { let s = 0; for (const b of allB()) if (b.built) s += i
 let incNow = 0;
 const I = () => Math.max(40, incNow); // 지금 분당 세금 (보상 계산 기준)
 const awayCap = () => hasBld('granary') ? 60 + 5 * lvOf('granary') : 30; // 자리 비운 동안 쌓이는 한도(분). 일부러 적게: 돌아와서 받는 재미보다 다시 짓는 재미가 먼저
-const bubSec = () => ST() < 3 ? 5 : ST() < 9 ? 9 : 16;
+const bubSec = () => ST() < 3 ? 6 : ST() < 9 ? 14 : 30, AUTO_SEC = 20; // 동전이 뜨는 데 걸리는 시간, 뜬 뒤 저절로 들어오기까지(초). 직접 걷으면 덤(연속·대박)만 더 붙는다
 const ripe = b => b.built && b.pend >= Math.max(1, incOf(b) / 60 * bubSec());
 
 let combo = 0, comboT = 0;
@@ -76,8 +76,8 @@ function collect(b, auto) {
     count('tax'); W.g.tot.tapN = (W.g.tot.tapN || 0) + 1; big ? SFX.jackpot() : SFX.coin(combo);
     if (R() < .08) { const p = nearest(W.people, b, p => !p.gone && !p.inside && p.age >= 1 && hyp(p.x - b.x, p.y - b.y) < 60); if (p) say(p, pick(L.tax), 1.8); }
     if (combo >= 5 && combo % 5 === 0) floatTxt(top.x, top.y - 26, K2('{n}연속!', '{n} combo!', { n: combo }), '#ffe07a', 18);
-  }
-  earn(v, top.x, top.y, big ? 10 : auto ? 2 : 4);
+  } else count('tax');
+  earn(v, top.x, top.y, big ? 10 : auto ? 1 : 4);
   if (!auto) floatTxt(top.x, top.y - 6, (big ? T2('대박! ', 'Jackpot! ') : '') + '+' + fmt(v), big ? '#ffd34a' : '#fff', big ? 24 : 15);
   return v;
 }
@@ -136,7 +136,7 @@ if (L1 !== L0) out.push(['🏠', HOUSES[L1][1], T2('집을 올리면 이 모습�
 function stageUp() {
   if (!canUp() || ST() >= MAX_ST) return;
   const g = W.g, prev = ST(); W.level++; g.cnt = {}; g.hist[ST()] = nowMs();
-  const st = ST(), gift = (st < 10 ? 1.5 : 3) * I(); GD.hush = 3.4; questT = Math.max(questT, 7); earn(gift, VW / 2, VH * .4, 14); W.faith = maxFaith(); mood(5);
+  const st = ST(), gift = (st < 10 ? 1.5 : 3) * I(); GD.hush = 3.4; questT = Math.max(questT, 25); earn(gift, VW / 2, VH * .4, 14); W.faith = maxFaith(); mood(5);
   const era = eraIdx(st) !== eraIdx(prev);
   SFX.fanfare(); W.flash = .3; decree(2.4); setTimeout(() => { fireworks(era ? 9 : 4); W.dance = Math.max(W.dance, 9); }, 2300);
   log(eraIdx(st) !== eraIdx(prev) ? K2('영주님 말씀대로, {v}{v:은/는} 이제 <b>{n}</b>이다!', '{v} is now a <b>{n}</b>!', { v: V.name, n: eraName(st) }) : K2('영주님이 <b>{n}단계</b>를 선포하셨다.', 'The lord proclaimed <b>stage {n}</b>.', { n: st }), 'gold');
@@ -174,12 +174,12 @@ function updEcon(dt) {
   for (const b of allB()) {
     if (b.pop > 0) b.pop -= dt;
     if (!b.built) { if (n >= b.t1) completeSite(b); continue; }
-    const v = incOf(b); if (v) { const mx = Math.max(b.pend, v * cap); b.pend = Math.min(mx, b.pend + v / 60 * dt); }
+    const v = incOf(b); if (v) { const mx = Math.max(b.pend, v * cap); b.pend = Math.min(mx, b.pend + v / 60 * dt); if (b.pend >= v / 60 * (bubSec() + AUTO_SEC) && b.pend >= 1 && R() < dt * .5) collect(b, true); }
   }
   if (g.proj && n >= g.proj.t1) finishProject();
   if (hasBld('fountain')) g.mood = Math.min(100, g.mood + dt * .02);
   else if (g.mood > 60) g.mood -= dt * .006; else if (g.mood < 40) g.mood += dt * .03;
-  if (g.gift < GIFT_LEN) { g.gift += dt; if (g.gift >= GIFT_LEN) { SFX.chime(); tip(T2('🎁 5분이 지났어요. 선물을 받으세요!', '🎁 5 minutes passed. Claim your gift!')); autoUpload(); } }
+  if (g.gift < GIFT_LEN) { g.gift += dt; if (g.gift >= GIFT_LEN) autoUpload(); }
   if (dayKey() !== g.lastDay) newDay(true);
 }
 function takeGift() {

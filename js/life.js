@@ -436,7 +436,8 @@ function updateAnimal(a, dt) {
       a.atk += dt;
       if (a.atk > .7) {
         a.atk = 0; a.eat = 4; a.target = null;
-        if (t.kind === 'p') kill(t, 'wolf'); else { t.gone = true; burst(t.x, t.y, 8, 'dust', () => ({ vx: rand(-30, 30), vy: rand(-15, 15), vz: rand(10, 40), max: .7, s: 2.5, c: 'rgba(255,255,255,.9)' })); }
+        if (a.q) { t.air = true; t.soft = true; t.vz = 120; t.vx = (t.x < a.x ? -1 : 1) * 70; t.vy = 0; releaseTask(t); if (t.kind === 'p') say(t, T2('엄마야!', 'Yikes!'), 1.6, true); } // 소원으로 온 늑대는 놀래기만 한다 (못 보고 지나쳐도 다치지 않게)
+        else if (t.kind === 'p') kill(t, 'wolf'); else { t.gone = true; burst(t.x, t.y, 8, 'dust', () => ({ vx: rand(-30, 30), vy: rand(-15, 15), vz: rand(10, 40), max: .7, s: 2.5, c: 'rgba(255,255,255,.9)' })); }
         if (R() < .5) SFX.howl();
       }
     } else a.atk = 0;

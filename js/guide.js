@@ -1,5 +1,6 @@
 /* 탁자위의 마을 — 길잡이: 이장이 '왜 필요한지' 말하고, 지금 할 일 하나만 보여 준다
-   원칙: 1) 한 번에 하나 2) 명령("눌러 보세요")보다 사정이 먼저 3) 못 하는 까닭도 알려 준다 (돈·공사·기다림) */
+   원칙: 1) 한 번에 하나 2) 명령("눌러 보세요")보다 사정이 먼저 3) 못 하는 까닭도 알려 준다 (돈·공사·기다림)
+         4) 먼저 말 걸지 않는다: 처음 몇 단계만, 둘러볼 틈을 준 뒤 한 번. 그 뒤로는 왼쪽 할 일을 눌러야 나온다 */
 'use strict';
 
 /* ───────── 이장이 하는 말 ───────── */
@@ -128,17 +129,18 @@ function stepOf(s, i) {
   if (t === 'clay') return Object.assign(o, stepFaith('human', TOOL.human.cost, T2('🧑 빈 땅을 누르면 한 명이 생겨요', '🧑 Tap empty ground to make one')));
   if (t === 'party') return Object.assign(o, stepFaith('party', TOOL.party.cost, T2('🎉 마을을 누르면 잔치가 열려요', '🎉 Tap the village to start the feast')));
   if (t === 'call') { o.ask = T2('두 사람이 눈을 떴다. 당신이 누군지 아직 모른다.', 'Two people woke up. They do not know who you are yet.'); o.solo = true; return Object.assign(o, { ready: true, how: T2('빈 땅을 콕 누르면 달려와요', 'Tap the empty ground and they come running'), at: { x: V.cx + 46, y: V.cy + 22 } }); }
-  if (t === 'tax') { const r = allB().filter(ripe)[0]; return Object.assign(o, { ready: !!r, lazy: true, at: (W.g.tot.tapN || 0) < 6 ? r : null, how: s.have > 2 ? T2('건물 위로 동전이 뜨면 쓱 문질러 한꺼번에 걷어요', 'When coins pop up, swipe across to collect them all') : T2('건물 위로 동전이 뜨면 눌러서 걷어요', 'When a coin pops up above a building, tap to collect it') }); }
+  if (t === 'tax') { const r = allB().filter(ripe)[0]; return Object.assign(o, { ready: !!r, lazy: true, at: (W.g.tot.tapN || 0) < 6 ? r : null, how: T2('가만히 있어도 들어와요. 건물 위 동전을 직접 문질러 걷으면 덤이 붙어요', 'They come in on their own. Swipe the coins yourself for a bonus') }); }
   if (t === 'req') {
     const q = W.quests[0]; if (!q) return Object.assign(o, { how: T2('곧 누군가 소원을 말할 거예요', 'Someone will make a wish soon') });
     o.ico = q.ico; o.ask = K2('소원이 들립니다. 「{t}」', 'I hear a wish: “{t}”', { t: q.txt }); return Object.assign(o, q.seen ? { ready: true, how: QHOW[q.type], at: q.secret ? null : q.e || q.tap || q.ring } : { ready: true, btn: T2('들어주기', 'Grant it'), run: () => focusQuest(q) });
   }
-  if (t === 'evt') return Object.assign(o, { how: T2('곧 탁자 위로 뭔가 떨어져요. 그때 톡톡 두드리면 돼요', 'Something will land on the table soon. Just tap it') });
+  if (t === 'evt') return Object.assign(o, { how: T2('가끔 탁자 위로 뭔가 떨어져요. 그때 톡톡 두드리면 돼요', 'Now and then something lands on the table. Just tap it') });
+  if (t === 'card' && W.card && !W.card.open) return Object.assign(o, { ready: true, btn: T2('들어 보기', 'Hear them out'), run: () => { const p = W.card && W.card.p; if (p) camTo(p.x, p.y, .5); openCard(); } });
   if (t === 'card') return Object.assign(o, { how: T2('곧 누군가 물으러 와요. 둘 중 하나만 고르면 돼요', 'Someone will come to ask. Just pick one of two') });
   if (t === 'relic') return Object.assign(o, { how: T2('소원과 탁자 사건에서 가끔 나와요. 하루에 하나는 꼭 와요', 'Wishes and events drop them sometimes. One comes every day') });
   return o;
 }
-const GD = { i: -1, st: 0, pin: 0, show: 0, key: '', at: 0, ok: '', fresh: -1, freshT: 0, hush: 0, auto: null }; // hush: 선포 연출 동안은 조용히
+const GD = { i: -1, st: 0, pin: 0, show: 0, key: '', at: 0, ok: '', fresh: -1, freshT: 0, hush: 0, auto: null, open: false, wait: 14, again: 0 }; // hush: 선포 연출 동안은 조용히
 /* 지금 할 일: 하던 것을 이어서(세금 걷기는 살 수 있는 게 생기면 비켜 준다), 아니면 바로 할 수 있는 것, 그것도 아니면 돈이 가장 덜 드는 것 */
 function nowStep() {
   if (window.VISIT || ST() >= MAX_ST) return null;
@@ -148,23 +150,27 @@ function nowStep() {
   if (cur && (GD.pin > 0 || (cur.ready && !cur.lazy))) return cur;
   return l.find(s => s.ready) || (cur && cur.c ? cur : l.filter(s => s.c).sort((a, b) => a.c - b.c)[0]) || cur || l[0] || null;
 }
-function pinGoal(i) { const s = goals()[i]; if (!s || s.ok) return; SFX.tick(); GD.i = i; GD.pin = 20; GD.show = 14; $('#tip').classList.remove('show'); hintT = 0; updGoals(); hintTick(0); }
+function pinGoal(i) { const s = goals()[i]; if (!s || s.ok) return; SFX.tick(); GD.i = i; GD.pin = 20; GD.show = 14; GD.wait = 1e9; $('#tip').classList.remove('show'); hintT = 0; updGoals(); hintTick(0); }
 
 /* ───────── 화면 ───────── */
 let hintAt = null, hintT = 0;
-const EASY = 8; // 이 단계까지는 길잡이가 늘 떠 있고, 그 뒤로는 할 일이 바뀔 때만 잠깐 나온다
+const EASY = 4; // 이 단계까지만 이장이 먼저 말을 건다. 할 일마다 한 번, 둘러볼 틈(GD.wait)을 준 뒤에
+function toggleGoals() { GD.open = !GD.open; if (GD.open && GD.i >= 0) pinGoal(GD.i); else { SFX.tick(); GD.show = 0; hintT = 0; updGoals(); } }
 function hintTick(dt) {
-  GD.pin -= dt; GD.show -= dt; GD.hush -= dt; GD.freshT -= dt; GD.at += dt; hintT -= dt; if (hintT > 0) return; hintT = .25; hintAt = null;
+  GD.pin -= dt; GD.hush -= dt; GD.freshT -= dt; GD.at += dt; hintT -= dt; if (hintT > 0) return; hintT = .25; hintAt = null;
   const st = ST(), box = $('#guide'); if (GD.st !== st) { GD.st = st; GD.i = -1; GD.pin = 0; }
-  const s = nowStep(), idle = W.clock - W.lastAct > 25, key = s ? st + '/' + s.i + (s.up ? 'up' : '') : ''; GD.i = s ? s.i : -1;
-  if (key !== GD.key) { GD.key = key; GD.at = 0; GD.show = 12; if (GD.auto && GD.auto === tool) selectTool('hand', true); GD.auto = null; }
-  const busy = !s || !started || sheet || placing || cardOn || (GD.pin <= 0 && (W.card || W.ev)) || GD.hush > 0 || W.clock < 2.5 || $('#tip').classList.contains('show'), on = !busy && (st <= EASY || GD.show > 0 || s.up || (idle && s.ready));
+  const s = nowStep(), still = W.clock - W.lastAct, key = s ? st + '/' + s.i + (s.up ? 'up' : '') : ''; GD.i = s ? s.i : -1;
+  if (key !== GD.key) { GD.key = key; GD.at = 0; GD.wait = st > EASY ? 1e9 : st === 1 && s && s.i === 0 ? 13 : 18; if (GD.pin <= 0) GD.show = 0; if (GD.auto && GD.auto === tool) selectTool('hand', true); GD.auto = null; }
+  const busy = !s || !started || sheet || placing || cardOn || (GD.pin <= 0 && ((W.card && W.card.open) || W.ev)) || GD.hush > 0 || W.clock < 2.5 || $('#tip').classList.contains('show');
+  // 할 틈을 주고, 화면을 만지는 중이면 기다린다. 처음 두 단계에서만 오래 멈춰 있으면 다시 말한다
+  if (!busy) { if (GD.show > 0) GD.show -= .25; else { GD.wait -= .25; if (GD.wait <= 0 && still > 4) { GD.show = 11; GD.wait = st <= 2 ? 45 : 1e9; } } }
+  const on = !busy && GD.show > 0;
   box.classList.toggle('hide', !on); document.body.classList.toggle('guideOn', on); if (!on) return;
   const p = s.solo ? null : chief();
   setTxt($('#gdI'), s.ico); setTxt($('#gdW'), p ? K2('이장 {n}', 'Elder {n}', { n: p.name }) : ''); setTxt($('#gdA'), s.ask); setTxt($('#gdH'), s.how || '');
   const b = $('#gdB'), money = s.c > W.g.coin; b.classList.toggle('hide', !s.btn); b.classList.toggle('poor', money); b.style.setProperty('--p', money ? clamp(W.g.coin / s.c, 0, 1) * 100 + '%' : '0%');
   setHtml(b, s.btn ? `${s.btn}${s.c ? `<small>🪙 ${fmt(s.c)}</small>` : ''}` : ''); GD.run = s.run; GD.s = s;
-  if (s.at && st <= EASY && GD.at > (st === 1 ? 0 : 2)) hintAt = s.at; // 스스로 해 볼 틈을 조금 준 다음 가리킨다
+  if (s.at && (st <= 2 || GD.pin > 0)) hintAt = s.at;
 }
 $('#gdB').addEventListener('click', () => { if (GD.run) { W.lastAct = W.clock; GD.run(); hintT = 0; if (GD.show < 6) GD.show = 6; } });
 $('#guide').addEventListener('click', e => { if (e.target.closest('#gdB')) return; const s = GD.s, o = s && (s.at || s.b); if (o && o.x !== undefined) camTo(o.x, o.y, .5); });
@@ -181,8 +187,9 @@ const PILLS = {
 };
 for (const id in PILLS) $('#' + id).addEventListener('click', () => { if (started) { SFX.tick(); tip(PILLS[id](), 5000); hintT = 0; } });
 function showHelp() {
-  const l = [['🪙', T2('세금을 걷는다', 'Collect taxes'), T2('건물 위에 동전이 뜨면 누르거나 문질러요', 'Tap or swipe the coins above buildings')], ['🔨', T2('짓고 올린다', 'Build and improve'), T2('집이 좋아지면 사람도 세금도 늘어요', 'Better houses bring more people and more taxes')],
-    ['✅', T2('할 일을 마친다', 'Finish the list'), T2('왼쪽 할 일을 누르면 왜, 어떻게 하는지 나와요', 'Tap an item on the left to see why and how')], ['👑', T2('다음 단계를 선포한다', 'Proclaim the next stage'), T2('단계마다 새 건물이나 명령이 생겨요. 끝은 35단계 탁자 왕국', 'Each stage brings something new. The last is stage 35, the Table Kingdom')],
+  const l = [['🪙', T2('세금을 걷는다', 'Collect taxes'), T2('저절로 들어와요. 건물 위 동전을 직접 문지르면 덤이 붙어요', 'They come in on their own. Swipe the coins yourself for a bonus')], ['🔨', T2('짓고 올린다', 'Build and improve'), T2('집이 좋아지면 사람도 세금도 늘어요', 'Better houses bring more people and more taxes')],
+    ['✅', T2('하고 싶을 때 할 일을 한다', 'Take your time'), T2('왼쪽 할 일을 누르면 왜, 어떻게 하는지 나와요. 급한 일은 없어요', 'Tap an item on the left to see why and how. Nothing is urgent')],
+    ['🙋', T2('소원을 듣는다', 'Hear wishes'), T2('사람 머리 위에 표시가 뜨면 눌러 보세요. 지나쳐도 괜찮아요', 'Tap the mark above someone to hear it. Skipping is fine')], ['👑', T2('다음 단계를 선포한다', 'Proclaim the next stage'), T2('단계마다 새 건물이나 명령이 생겨요. 끝은 35단계 탁자 왕국', 'Each stage brings something new. The last is stage 35, the Table Kingdom')],
     ['🌙', T2('꺼 두어도 된다', 'Leave whenever'), T2('공사는 계속되고 세금도 조금 쌓여요. 돌아오면 저절로 걷혀요', 'Construction goes on and a few taxes pile up. They collect themselves when you return')]];
   showCard(`<p class="kicker">${T2('어떻게 하는 거예요?', 'How does it work?')}</p><h2 class="ttl">${T2('영주가 하는 일', 'What a lord does')}</h2><ul class="news">${l.map(li).join('')}</ul><button class="btn" data-ok style="margin-top:14px">${T2('알겠다', 'I see')}</button>`);
 }
