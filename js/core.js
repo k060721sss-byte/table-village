@@ -124,6 +124,7 @@ const L = {
   chat: [T2('그거 들었어?', 'Did you hear?'), T2('진짜?', 'Really?'), T2('어제 고양이 봤어', 'I saw the cat yesterday'), T2('영주님 손 봤어? 엄청 커', "Seen the lord's hand? Huge"), T2('저 컵은 언제 치우지?', 'When will that mug be moved?'), T2('우리 탁자는 네모난 거 알아?', 'Did you know our world is a rectangle?'), T2('5분만 쉬자', "Let's rest 5 minutes"), T2('하하하', 'Hahaha')],
   dance: ['♪', '♬', T2('얼쑤!', 'Woohoo!'), T2('좋다~!', 'Yeah!'), T2('한 바퀴 더!', 'One more spin!')],
   tax: [T2('여기 세금이요', 'Here are my taxes'), T2('벌써요?', 'Already?'), T2('다 가져가세요…', 'Take it all…'), T2('영수증 주세요', 'Receipt, please')],
+  wake: [T2('앗 차가워!', 'Ack, cold!'), T2('일어났어요, 일어났어요!', "I'm up, I'm up!"), T2('자는데 비가…', 'Rain, while I sleep…'), T2('이불이 다 젖었네', 'My blanket is soaked')],
   rain: ['비다!', '농사 잘 되겠다', '시원하다~', '우산 없는데'],
   unlaw: [T2('휴…', 'Phew…'), T2('이제 막 익숙해졌는데', 'I was just getting used to it'), T2('다음 법은 뭘까', 'What will the next one be?')],
   dusk: [T2('벌써 밤이야?', 'Night already?'), T2('방금 점심 먹었는데', 'I just had lunch'), T2('해가 굴러갔어!', 'The sun rolled away!')],

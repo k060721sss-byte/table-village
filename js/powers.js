@@ -208,7 +208,11 @@ function updCloud(dt) {
   for (const t of W.trees) if (hyp(t.x - c.x, t.y - c.y) < r) { if (t.burning > 0 && R() < dt * 2) t.burning = 0; if (t.growth < 1) t.growth = Math.min(1, t.growth + dt * .12 * str); }
   for (const f of W.fields) if (f.built && hyp(f.x - c.x, f.y - c.y) < r + 10) { f.pend += incOf(f) / 60 * dt * 14 * str; qTool('rain', f.x, f.y, dt); }
   for (const h of W.houses) if (h.burning && hyp(h.x - c.x, h.y - c.y) < r + 6 && R() < dt * 2.5) { h.burning = false; log('비가 집의 불을 껐다.', 'good', 'hext', 8); }
-  for (const p of W.people) if (!p.gone && !p.inside && hyp(p.x - c.x, p.y - c.y) < r && R() < dt * .5) { say(p, pick(L.rain), 1.6); p.love = Math.min(1, p.love + .03); }
+  for (const p of W.people) if (!p.gone && !p.inside && !p.held && !p.air && p.task && p.task.type === 'sleep' && !p.moving && hyp(p.x - c.x, p.y - c.y) < r && (p.soak = (p.soak || 0) + dt * str) > .6) { // 자다가 비를 맞으면 벌떡 깬다
+    p.soak = 0; const q = p.q; if (q && q.type === 'lazy') { wakeLazy(q); continue; } if (q) continue;
+    p.task = null; p.wet = 6; p.sleepSpot = null; p.air = p.soft = true; p.vz = 100; p.vx = p.vy = 0; say(p, pick(L.wake), 1.8, true);
+  }
+  for (const p of W.people) if (!p.gone && !p.inside && hyp(p.x - c.x, p.y - c.y) < r && !p.wet && R() < dt * .5) { say(p, pick(L.rain), 1.6); p.love = Math.min(1, p.love + .03); }
 }
 
 /* ───────── 잔치 ───────── */
