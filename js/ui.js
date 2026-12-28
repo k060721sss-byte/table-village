@@ -162,7 +162,7 @@ function openMenu() {
   openSheet('menu', `${V.name}`, `<p class="mt">${K2('사람들은 당신을 <b>{t}</b>{t:이라/라} 부른다', 'They call you <b>{t}</b>', { t: qt(t) })}<small>${sub}</small></p>
     <p class="ms">${S.ico} <b>${S.name}</b> ${S.eff} <small>${K2('내일은 {n}', 'Tomorrow: {n}', { n: `${N.ico} ${N.name}` })}</small></p>
     <div class="grid"><div><b>${fmt(g.tot.coin)}</b><span>${T2('걷은 세금', 'Taxes')}</span></div><div><b>${g.tot.req}</b><span>${T2('들어준 소원', 'Wishes')}</span></div><div><b>${g.tot.evt}</b><span>${T2('탁자 사건', 'Events')}</span></div><div><b>${W.st.births}</b><span>${tr('태어난 아기')}</span></div><div><b>${W.st.throws}</b><span>${tr('던진 횟수')}</span></div><div><b>${g.stamps}</b><span>${T2('들른 날', 'Days visited')}</span></div></div>
-    <div class="mbtns">${v ? '' : `<button class="btn sub sm" data-m="save">${tr('💾 저장하고 나가기')}</button><button class="btn sub sm" data-m="share">${tr('📮 자랑하기')}</button><button class="btn sub sm" data-m="help">${T2('❓ 하는 법', '❓ How to play')}</button>`}
+    <div class="mbtns">${v ? '' : `<button class="btn sub sm" data-m="save">${tr('💾 저장하고 나가기')}</button><button class="btn sub sm" data-m="help">${T2('❓ 하는 법', '❓ How to play')}</button>`}
     ${SRV ? `<button class="btn sub sm" data-m="gal">${tr('🌍 구경하기')}</button>` : ''}<button class="btn sub sm" data-m="lang">${T2('🌐 English', '🌐 한국어')}</button>${v ? `<a class="btn sub sm" href="./">${tr('🏠 내 탁자로')}</a>` : ''}</div>
     ${v ? '' : `<button class="linkbtn" data-m="new">${tr('새 마을 만들기')}</button>`}`);
 }
@@ -181,7 +181,7 @@ $('#shB').addEventListener('click', e => {
   else if ((t = q('[data-law]'))) proclaim(t.dataset.law);
   else if (q('[data-move]')) startPlace(sheet.b.kind, sheet.b);
   else if ((t = q('[data-r]'))) { const r = RELIC[t.dataset.r]; $('#relD').innerHTML = `${r.ico} <b>${r.name}</b> ${r.desc}`; $('#shB').scrollTop = 0; SFX.tick(); }
-  else if ((t = q('[data-m]'))) ({ help: showHelp, save: saveAndExit, share: () => { closeSheet(); openShare(); }, gal: () => { closeSheet(); openGallery(); }, lang: () => { saveGame(); setLang(EN_ON ? 'ko' : 'en'); }, new: askNew })[t.dataset.m]();
+  else if ((t = q('[data-m]'))) ({ help: showHelp, save: saveAndExit, gal: () => { closeSheet(); openGallery(); }, lang: () => { saveGame(); setLang(EN_ON ? 'ko' : 'en'); }, new: askNew })[t.dataset.m]();
 });
 
 /* ───────── 카드 (단계 올림 · 돌아온 날 · 끝) ───────── */

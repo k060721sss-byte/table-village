@@ -112,7 +112,7 @@ function frame(now) {
   const dt = Math.min(.07, (now - last) / 1000); last = now; T = now / 1000;
   if (!paused) {
     stepCam(dt); camKeys(dt); updLook(dt);
-    if (started) { update(dt); autosave(dt); }
+    if (started) { update(dt); autosave(dt); autoUpload(dt); }
     else { updParts(dt); for (const s of W.shadows) s.x += s.v * dt * .5; if (W.dirty) renderTerrain(); }
     fxTick(dt);
     hudT -= dt; if (hudT <= 0) { hudT = .25; updateHud(); }

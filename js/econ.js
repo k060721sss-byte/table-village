@@ -184,7 +184,7 @@ function updEcon(dt) {
   const pk = ofKind('park').filter(b => b.built).length; if (pk) g.mood = Math.min(100, g.mood + dt * .02 * pk);
   if (hasBld('fountain')) g.mood = Math.min(100, g.mood + dt * .02);
   else if (g.mood > 60) g.mood -= dt * (hasBld('spa') ? .003 : .006); else if (g.mood < 40) g.mood += dt * .03;
-  if (g.gift < GIFT_LEN) { g.gift += dt; if (g.gift >= GIFT_LEN) autoUpload(); }
+  if (g.gift < GIFT_LEN) { g.gift += dt; }
   if (dayKey() !== g.lastDay) newDay(true);
 }
 function takeGift() {

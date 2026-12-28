@@ -12,7 +12,8 @@ Object.assign(EN, {
   '⚖️ 법을 정하고': '⚖️ Declare laws',
   '☀️ 해를 밀고': '☀️ Push the sun',
   '세상 시작하기': 'Begin the world',
-  '📮 내 탁자 자랑하기': '📮 Show off my table',
+  '내 마을도 2단계부터 저절로 올라와요.': 'Your village joins this list by itself from stage 2.',
+  '더 보기': 'Show more',
   '🏠 내 탁자로': '🏠 Back to my table',
   '딱 5분만 지켜봅시다. 아마도.': 'Just 5 minutes of watching. Probably.',
   '❤️ 좋아요': '❤️ Like',
@@ -23,7 +24,7 @@ Object.assign(EN, {
   '닫기': 'Close',
   '다른 탁자 구경하기': 'Visit other tables',
   '발전한 마을': 'Most grown',
-  '최근에 자랑한 마을': 'Newest',
+  '최근에 자란 마을': 'Recently grown',
   '불러오기에 실패했어요 · 새로고침': 'Failed to load · Reload',
 
   // ── 안내 · 팁
@@ -171,7 +172,7 @@ Object.assign(EN, {
   '🏠 내 탁자예요': '🏠 This is your table',
 
   // ── 자랑하기 · 구경하기
-  '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요. 다른 사람들의 구경하기 목록에도 올라가요.': 'Anyone with the link can visit your village. It will also appear in the list for others to visit.',
+  '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요.': 'Anyone with the link can visit your village.',
   '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.': 'Anyone with the link can visit your village exactly as it is now.',
   '탁자를 포장하는 중…': 'Wrapping up your table…',
   '🏝️ {g}의 탁자 「{v}」에 놀러 오세요 ({l} · 인구 {p}명)': '🏝️ Come visit {v} on {g}\'s table ({l} · population {p})',
@@ -180,7 +181,7 @@ Object.assign(EN, {
   '📋 링크를 복사했어요. 친구에게 붙여 넣어 보세요.': '📋 Link copied. Paste it to a friend.',
   '포장하다 실패했어요. 잠시 뒤 다시 눌러 주세요.': 'Wrapping failed. Please try again in a moment.',
   '불러오는 중…': 'Loading…',
-  '아직 아무도 탁자를 자랑하지 않았어요.': 'No one has shown off a table yet.',
+  '아직 아무 마을도 없어요.': 'No villages here yet.',
   '인구 {n}': 'pop. {n}',
   '목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.': 'Couldn\'t load the list. Please try again in a moment.',
   '그런 탁자는 없어요. 주인이 치웠나 봐요.': 'That table doesn\'t exist. The owner must have cleared it.',

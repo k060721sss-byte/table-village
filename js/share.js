@@ -1,6 +1,6 @@
 /* 탁자위의 마을 3D — 탁자 자랑하기 · 다른 탁자 구경하기
    - 링크 공유: 마을을 압축해 주소 뒤(#v=…)에 담는다. 서버가 없어도 된다.
-   - 서버(Supabase, js/config.js): 짧은 주소(?t=아이디), 구경하기 목록, 좋아요, 끝날 때마다 내 탁자 갱신 */
+   - 서버(Supabase, js/config.js): 짧은 주소(?t=아이디), 구경하기 목록, 좋아요. 마을은 2단계부터 저절로 목록에 올라간다 */
 'use strict';
 
 const CFG = window.TV_CONFIG || {};
@@ -29,9 +29,10 @@ async function rpc(fn, body) {
   if (!res.ok) throw new Error(`${fn} ${res.status}`);
   return res.json();
 }
-async function listTables(order) {
+const LIST_N = 40;
+async function listTables(order, from = 0) {
   const q = order === 'recent' ? 'updated_at.desc' : 'level.desc,pop.desc,updated_at.desc';
-  const res = await fetch(`${CFG.SUPA_URL.replace(/\/$/, '')}/rest/v1/table_list?select=id,god,name,level,pop,days,thumb,visits,likes&order=${q}&limit=40`, {
+  const res = await fetch(`${CFG.SUPA_URL.replace(/\/$/, '')}/rest/v1/table_list?select=id,god,name,level,pop,days,thumb,visits,likes&order=${q}&limit=${LIST_N}&offset=${from}`, {
     headers: hdr(),
   });
   if (!res.ok) throw new Error('list ' + res.status);
@@ -56,8 +57,10 @@ function thumbnail() {
 }
 
 /* ───────── 내 탁자 올리기 ───────── */
+const NO_NAME = '이름 없는 영주'; // 서버에는 늘 이대로 올리고, 보는 사람의 말로 바꿔 보여 준다
+const lordName = g => !g || g === NO_NAME ? tr(NO_NAME) : g;
 function godName() { return (store.get(GOD_KEY) || '').trim(); }
-function shareData() { const d = snapshot(); d.god = godName() || tr('이름 없는 영주'); return d; }
+function shareData() { const d = snapshot(); d.god = godName() || NO_NAME; return d; }
 async function uploadMine(withThumb = true) {
   if (!SRV || window.VISIT) return null;
   const d = shareData(), body = {
@@ -69,8 +72,13 @@ async function uploadMine(withThumb = true) {
   store.set(MYID_KEY, id);
   return id;
 }
-// 판이 끝날 때마다 (한 번이라도 자랑했으면) 서버의 내 탁자를 최신으로
-function autoUpload() { if (SRV && store.get(MYID_KEY) && !window.VISIT) uploadMine().catch(e => console.warn('탁자 올리기 실패', e)); }
+// 누르지 않아도 구경하기 목록에 올라간다: 들어와서 1분 뒤, 그 뒤로 5분마다. 막 시작한 빈 탁자(1단계)는 빼고, 진짜 사이트에서만
+const AUTO_UP = SRV && (/(^|\.)5bunman\.kr$/.test(location.hostname) || !!window.TV_AUTO);
+let upT = 60;
+function autoUpload(dt) {
+  if (!AUTO_UP || window.VISIT || W.wiped || (upT -= dt) > 0) return;
+  upT = 300; if (W.level >= 1) uploadMine().catch(e => console.warn('탁자 올리기 실패', e));
+}
 
 async function shareLink() {
   if (SRV) { const id = await uploadMine(); return `${location.origin}${location.pathname}?t=${id}`; }
@@ -83,7 +91,7 @@ function openShare() {
   if (window.VISIT) return;
   overlay('#galOv', false);
   $('#godName').value = godName();
-  $('#shMsg').textContent = tr(SRV ? '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요. 다른 사람들의 구경하기 목록에도 올라가요.' : '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.');
+  $('#shMsg').textContent = tr(SRV ? '링크를 받은 사람은 지금 이 마을에 놀러 올 수 있어요.' : '링크를 받은 사람은 지금 이 마을의 모습 그대로 놀러 올 수 있어요.');
   overlay('#shareOv', true);
 }
 async function doShare() {
@@ -101,24 +109,33 @@ async function doShare() {
 }
 
 /* ───────── 구경하기 목록 ───────── */
-async function openGallery(order = 'top') {
+// 이름을 적거나 고치면 목록의 내 마을에도 바로 바꿔 준다
+async function renameLord() {
+  const nm = $('#galName').value.trim().slice(0, 12); if (nm === godName()) return;
+  store.set(GOD_KEY, nm); if (!store.get(MYID_KEY) && !(AUTO_UP && W.level >= 1)) return;
+  try { await uploadMine(); if (!$('#galOv').classList.contains('hide')) openGallery($('#galOv [data-order].on').dataset.order); } catch (e) { console.warn('이름 바꾸기 실패', e); }
+}
+let galN = 0;
+async function openGallery(order = 'top', from = 0) {
   if (!SRV) return;
+  const run = ++galN;
   const ov = $('#galOv'), list = $('#galList'); overlay('#galOv', true);
-  $('#galShare').classList.toggle('hide', !!window.VISIT);
+  $('#galMe').classList.toggle('hide', !!window.VISIT); $('#galName').value = godName(); $('#galMore').classList.add('hide');
   ov.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b.dataset.order === order));
-  list.innerHTML = `<p class="empty">${tr('불러오는 중…')}</p>`;
+  if (!from) list.innerHTML = `<p class="empty">${tr('불러오는 중…')}</p>`;
   try {
-    const rows = await listTables(order), me = store.get(MYID_KEY);
-    list.innerHTML = rows.length ? '' : `<p class="empty">${tr('아직 아무도 탁자를 자랑하지 않았어요.')}</p>`;
+    const rows = await listTables(order, from), me = store.get(MYID_KEY); if (run !== galN) return;
+    if (!from) list.innerHTML = rows.length ? '' : `<p class="empty">${tr('아직 아무 마을도 없어요.')}</p>`;
     for (const r of rows) {
       const a = document.createElement('a'); a.className = 'gcard' + (r.id === me ? ' me' : ''); a.href = `?t=${encodeURIComponent(r.id)}`;
       const img = document.createElement('div'); img.className = 'gimg'; if (r.thumb && /^data:image\/jpeg;base64,/.test(r.thumb)) img.style.backgroundImage = `url("${r.thumb}")`;
       const lv = document.createElement('span'); lv.className = 'glv'; lv.textContent = `${K('{n}단계', { n: r.level + 1 })} ${eraName(r.level + 1)}`; img.appendChild(lv);
       const b = document.createElement('b'); b.textContent = r.name;
-      const s = document.createElement('small'); s.textContent = `${K('{n}의 탁자', { n: r.god })} · ${K('인구 {n}', { n: r.pop })} · 👀 ${r.visits} · ❤️ ${r.likes}`;
+      const s = document.createElement('small'); s.textContent = `${K('{n}의 탁자', { n: lordName(r.god) })} · ${K('인구 {n}', { n: r.pop })} · 👀 ${r.visits} · ❤️ ${r.likes}`;
       a.append(img, b, s); list.appendChild(a);
     }
-  } catch (e) { list.innerHTML = `<p class="empty">${tr('목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')}</p>`; }
+    const more = $('#galMore'); more.classList.toggle('hide', rows.length < LIST_N); more.onclick = () => { more.classList.add('hide'); openGallery(order, from + LIST_N); };
+  } catch (e) { if (run === galN) list.innerHTML = `<p class="empty">${tr('목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')}</p>`; }
 }
 
 /* ───────── 놀러 가기 (주소 읽기) ───────── */
@@ -131,9 +148,9 @@ async function readVisit() {
       if (!r) return { error: tr('그런 탁자는 없어요. 주인이 치웠나 봐요.') };
       const d = await unpack(r.data);
       if (q === store.get(MYID_KEY)) return { mine: true };
-      return { data: d, info: { god: r.god, name: r.name, id: r.id, likes: r.likes, visits: r.visits } };
+      return { data: d, info: { god: lordName(r.god), name: r.name, id: r.id, likes: r.likes, visits: r.visits } };
     }
-    if (h) { const d = await unpack(h); return { data: d, info: { god: d.god || tr('이름 없는 영주'), name: d.V.name } }; }
+    if (h) { const d = await unpack(h); return { data: d, info: { god: lordName(d.god), name: d.V.name } }; }
   } catch (e) { console.warn(e); return { error: tr('탁자를 펼치지 못했어요. 링크가 잘렸을 수 있어요.') }; }
   return null;
 }
@@ -156,6 +173,6 @@ function initShareUI() {
   $('#galClose').addEventListener('click', () => overlay('#galOv', false));
   document.querySelectorAll('#galOv [data-order]').forEach(b => b.addEventListener('click', () => openGallery(b.dataset.order)));
   document.querySelectorAll('[data-gallery]').forEach(b => { b.classList.toggle('hide', !SRV); b.addEventListener('click', () => openGallery()); });
-  document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', openShare));
+  $('#galName').addEventListener('change', renameLord);
   $('#vbLike').addEventListener('click', likeIt);
 }
