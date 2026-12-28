@@ -164,7 +164,7 @@ function render3D(dt) {
     sun.position.set(tx - 90 - (ph < .8 ? Math.cos(ph / .8 * Math.PI) : -Math.cos((ph - .8) / .2 * Math.PI)) * 440, 700, tz + 380); sun.target.position.set(tx, 0, tz); sun.target.updateMatrixWorld();
     const sc = sun.shadow.camera; if (sc.right !== sr) { sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.updateProjectionMatrix(); sun.shadow.normalBias = .25 + sr / 1100; }
   }
-  scene.background.setRGB(lerp(.15, .06, nf), lerp(.11, .06, nf), lerp(.085, .1, nf)); scene.fog.color.copy(scene.background);
+  scene.background.setRGB(lerp(.032, .004, nf), lerp(.013, .002, nf), lerp(.007, .002, nf)); scene.fog.color.copy(scene.background);
   const fl = .85 + Math.sin(T * 11) * .08 + Math.sin(T * 17) * .07;
   const cgh = groundH(V.cx, V.cy);
   campLight.position.set(V.cx, cgh + 14, V.cy); campLight.intensity = (.18 + nf * 3.5) * fl;

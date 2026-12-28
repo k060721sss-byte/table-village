@@ -63,7 +63,7 @@ const QT = {
   blackout: { at: 42, ico: '🔦', t: 70, make(q) { const b = W.blds.find(b => b.kind === 'power' && b.built); if (!b) return false; q.tap = b; q.mark = b; q.need = 5; q.hitR = 1; q.txt = T2('정전! 건전지 톡톡 두드리기', 'Blackout! Tap the batteries'); for (const p of W.people) if (free(p) && R() < .2) say(p, pick([T2('누가 불 껐어?', 'Who turned it off?'), T2('앞이 안 보여!', "I can't see!")]), 2, true); q.fin = () => { W.flash = .4; SFX.chime(); }; } },
   paper: { at: 45, ico: '📄', t: 80, make(q) { const p = qPick(); if (!p) return false; q.p = p; q.ring = p; q.r = 22; q.txt = K2('{n}의 서류에 도장 찍기', "Stamp {n}'s papers", { n: p.name }); q.say = pick([T2('도장만 받으면 됩니다', 'I just need one stamp'), T2('세 번째 줄 서는 중이에요', 'This is my third line')]); q.thx = T2('드디어!', 'At last!'); } },
   tourist: { at: 46, ico: '🧳', t: 80, make(q) {
-    const h = W.blds.find(b => b.kind === 'hotel' && b.built), p = qPick(); if (!h || !p || hyp(p.x - h.x, p.y - h.y) < 110) return false; q.p = p; q.e = p; q.ring = { x: h.x, y: Math.min(W.BH - 14, h.y + bR('hotel') + 14) }; q.r = 40; q.flag = true;
+    const h = W.blds.find(b => b.kind === 'hotel' && b.built), p = qPick(); if (!h || !p || hyp(p.x - h.x, p.y - h.y) < 110) return false; q.p = p; q.e = p; q.ring = { x: h.x, y: Math.min(W.BH - 14, h.y + bR('hotel') + 14) }; q.r = 54; q.flag = true;
     q.txt = T2('길 잃은 손님을 우유갑 호텔로', 'Take the lost visitor to the milk hotel'); q.say = T2('창틀에서 왔는데 여기가 어디죠?', 'I am from the windowsill. Where am I?'); q.thx = T2('우유 냄새! 맞게 왔네요', 'That milk smell! This is it'); } },
   wolf: { at: 16, ico: '🐺', t: 75, make(q) {
     const left = R() < .5, a = newAnimal('wolf', left ? 14 : W.BW - 14, clamp(V.cy + rand(-90, 90), 20, W.BH - 20)); a.q = q; W.animals.push(a); q.e = a; SFX.howl(); q.txt = T2('늑대 던져 버리기', 'Throw the wolf away'); } },
@@ -199,6 +199,8 @@ function qTool(id, x, y, dt) {
 // 게으름뱅이 깨우기: 옆에 번개를 치거나 비를 뿌리거나
 function wakeLazy(q) { const p = q.p; p.kneel = 0; p.air = p.soft = true; p.vz = 120; p.vx = p.vy = 0; p.lazy = false; p.task = null; finishQuest(q); }
 function tapQuest(sx, sy) {
+  // 모이라는 깃발은 건물이나 사람에 가려 있어도 눌린다
+  if (tool === 'hand') for (const q of W.quests) if (q.seen && (q.type === 'gather' || q.type === 'photo')) { const w = groundAt(sx, sy); if (!w.miss && hyp(w.x - q.ring.x, w.y - q.ring.y) < 26) { summon({ x: q.ring.x, y: q.ring.y }); return true; } }
   for (const q of W.quests) if (q.tap) {
     const s = toScreen(q.tap.x, q.tap.y, groundH(q.tap.x, q.tap.y) + (q.type === 'blackout' ? 26 : 6)); if (hyp(s.x - sx, s.y - sy) > (q.type === 'blackout' ? 60 : 40)) continue;
     if (q.type === 'blackout') { q.prog++; q.tap.pop = .3; SFX.slap(); burst(q.tap.x, q.tap.y, 8, 'spark', () => ({ z: rand(20, 50), vx: rand(-60, 60), vy: rand(-30, 30), vz: rand(20, 90), g: 300, max: .5, c: '#ffe07a', s: 1.6 })); floatTxt(s.x, s.y - 20, pick([T2('탁!', 'Thump!'), T2('퍽!', 'Bang!'), '⚡']), '#fff', 20); if (q.prog >= q.need) finishQuest(q); else updQuestUI(); }
