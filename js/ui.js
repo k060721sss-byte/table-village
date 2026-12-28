@@ -44,7 +44,7 @@ function selectTool(id, quiet) {
   if (!TOOL[id].el) return;
   if (id === 'law') { TOOL.law.el.classList.remove('new'); if (sheet && sheet.id === 'law') closeSheet(); else openLaw(); return; }
   const mark = () => TOOLS.forEach(t => { if (t.el) t.el.classList.toggle('on', t.id === tool); });
-  if (!quiet && id === tool && openTools().length > 1) { tool = null; mark(); SFX.tick(); return; }
+  if (!quiet && id === tool) { tool = null; mark(); SFX.tick(); return; }
   tool = id; mark(); TOOL[id].el.classList.remove('new');
   if (!quiet) { tip(TOOL[id].desc, 3200); SFX.tick(); }
 }

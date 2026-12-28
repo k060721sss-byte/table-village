@@ -128,7 +128,7 @@ function stepOf(s, i) {
   if (t === 'sun') return Object.assign(o, stepFaith('sun', TOOL.sun.cost, QHOW.dark));
   if (t === 'clay') return Object.assign(o, stepFaith('human', TOOL.human.cost, T2('🧑 빈 땅을 누르면 한 명이 생겨요', '🧑 Tap empty ground to make one')));
   if (t === 'party') return Object.assign(o, stepFaith('party', TOOL.party.cost, T2('🎉 마을을 누르면 잔치가 열려요', '🎉 Tap the village to start the feast')));
-  if (t === 'call') { o.ask = T2('두 사람이 눈을 떴다. 당신이 누군지 아직 모른다.', 'Two people woke up. They do not know who you are yet.'); o.solo = true; return Object.assign(o, { ready: true, how: T2('빈 땅을 콕 누르면 달려와요', 'Tap the empty ground and they come running'), at: { x: V.cx + 46, y: V.cy + 22 } }); }
+  if (t === 'call') { o.ask = T2('두 사람이 눈을 떴다. 당신이 누군지 아직 모른다.', 'Two people woke up. They do not know who you are yet.'); o.solo = true; return Object.assign(o, { ready: true, how: tool === 'hand' ? T2('빈 땅을 콕 누르면 달려와요', 'Tap the empty ground and they come running') : T2('아래 ✋ 손을 켜고 빈 땅을 콕 누르면 달려와요', 'Turn on the ✋ hand below, then tap the empty ground'), at: tool !== 'hand' ? null : { x: V.cx + 46, y: V.cy + 22 } }); }
   if (t === 'tax') { const r = allB().filter(ripe)[0]; return Object.assign(o, { ready: !!r, lazy: true, at: (W.g.tot.tapN || 0) < 6 ? r : null, how: T2('가만히 있어도 들어와요. 건물 위 동전을 직접 문질러 걷으면 덤이 붙어요', 'They come in on their own. Swipe the coins yourself for a bonus') }); }
   if (t === 'req') {
     const q = W.quests[0]; if (!q) return Object.assign(o, { how: T2('곧 누군가 소원을 말할 거예요', 'Someone will make a wish soon') });
