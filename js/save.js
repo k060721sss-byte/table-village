@@ -98,3 +98,12 @@ let saveT = 15;
 function autosave(dt) { saveT -= dt; if (saveT <= 0) { saveT = 15; saveGame(); } }
 addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 addEventListener('pagehide', () => saveGame());
+// 5분만 계정에서 다른 기기의 마을을 받아 왔을 때 (메인 사이트 저장소의 account.js가 localStorage를 바꾼 뒤 보냄)
+document.addEventListener('acct:changed', e => {
+  if ((e.detail && !e.detail.includes('table-village')) || window.VISIT) return;
+  try { found = JSON.parse(localStorage.getItem('tv_disc_v1') || '{}') || {}; } catch (_) { found = {}; }
+  const d = loadSave();
+  if (!W || (d && started && d.created === W.created && (d.total || 0) <= Math.round(W.total + W.clock - (W.savedClock || 0)))) return; // 지금 하던 마을 그대로
+  if (started) { W.wiped = true; location.reload(); } // wiped: 나가면서 옛 마을로 덮어쓰지 않게
+  else { newGame(); showStart(); }
+});
