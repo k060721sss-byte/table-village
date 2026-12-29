@@ -115,7 +115,7 @@ body.early #zoomReset{display:none!important}
   #tools{min-height:70px}#guide{gap:8px;padding:8px 9px 9px 10px}#guide i{font-size:23px}#guide p{font-size:14px}#guide em{font-size:12px}#guide .btn{font-size:14px;padding:8px 10px}}
 body.permitOn #tip,body.placing #tip,body.placing #tools,body.placing #permit,body.placing #evBar{display:none}
 body.placing #side,body.placing #quests{opacity:.35;pointer-events:none}
-body.visiting .own,body.visiting #coinPill{display:none!important}
+body.visiting .own,body.visiting #coinPill,body.visiting #faithPill,body.visiting #buffs,body.visiting #toolRow{display:none!important}
 body.visiting #side{margin-top:46px}
 #relPop{position:fixed;left:50%;top:27%;z-index:29;pointer-events:none;transform:translate(-50%,-50%);width:min(84vw,300px);background:#fffaf0;border-radius:22px;padding:16px 18px;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.3),0 0 0 5px #ffd34a;display:flex;flex-direction:column;gap:4px;align-items:center}
 #relPop i{font-style:normal;font-size:52px;line-height:1.1}#relPop b{font-size:20px;font-weight:400}#relPop span{font-family:var(--hand);font-weight:700;font-size:18px;line-height:1.25}#relPop small{color:#a07a20;font-size:13px}

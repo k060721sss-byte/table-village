@@ -42,9 +42,10 @@ function pickB(sx, sy) {
 function beginAct(sx, sy) {
   if (sheet) closeSheet();
   if (placing) { const w = groundAt(sx, sy); if (w.miss) return; const near = hyp(w.x - placing.x, w.y - placing.y) < bR(placing.kind) + 26; act = near ? { type: 'place', dx: placing.x - w.x, dy: placing.y - w.y } : { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false, put: w }; return; }
+  if (window.VISIT) { act = { type: 'pan', sx, sy, lx: sx, ly: sy, moved: false, hi: pickS(sx, sy) }; return; } // 남의 마을: 둘러보기와 인사만
   if (tapEvent(sx, sy)) { act = { type: 'ev', lx: sx, ly: sy }; return; }
-  if (!window.VISIT && tapPin(sx, sy)) { W.lastAct = W.clock; W.idleWarned = false; return; }
-  if (!window.VISIT) { const c = pickCoin(sx, sy); if (c) { W.lastAct = W.clock; W.idleWarned = false; collect(c); if (!(tool === 'rain' && c.kind === 'field')) { act = { type: 'coins', sx, sy, b: c }; return; } } // 비를 내리려고 밭을 누르면 동전도 걷고 비도 내린다
+  if (tapPin(sx, sy)) { W.lastAct = W.clock; W.idleWarned = false; return; }
+  { const c = pickCoin(sx, sy); if (c) { W.lastAct = W.clock; W.idleWarned = false; collect(c); if (!(tool === 'rain' && c.kind === 'field')) { act = { type: 'coins', sx, sy, b: c }; return; } } // 비를 내리려고 밭을 누르면 동전도 걷고 비도 내린다
     if (tapQuest(sx, sy)) { W.lastAct = W.clock; return; } }
   const w = groundAt(sx, sy); if (w.miss) return;
   const mr = W.memoR;
@@ -112,8 +113,9 @@ function endAct(cancel) {
   if (act.type === 'rain') W.cloud.on = false;
   if (act.type === 'sun') { if (act.mv < 4) sunAuto(); sunDone(); }
   if (act.type === 'pan' && !act.moved && !cancel) {
-    if (act.put && placing) movePlace(act.put.x, act.put.y);
-    else if (act.poke) { const b = window.VISIT ? null : pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else if (tool === 'hand') summon(act.poke); }
+    if (act.hi) greetGuest(act.hi);
+    else if (act.put && placing) movePlace(act.put.x, act.put.y);
+    else if (act.poke) { const b = pickB(act.sx, act.sy); if (b && !b.built) tapSite(b); else if (b) { if (b.pend >= 1 && ripe(b)) collect(b); openInfo(b); } else if (tool === 'hand') summon(act.poke); }
   }
   act = null;
 }

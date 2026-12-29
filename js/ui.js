@@ -28,7 +28,7 @@ function discover(id) {
 }
 
 /* ───────── 도구 줄 ───────── */
-const openTools = () => TOOLS.filter(t => t.at <= ST());
+const openTools = () => window.VISIT ? [] : TOOLS.filter(t => t.at <= ST()); // 남의 마을에서는 구경만 한다
 function buildTools() {
   const row = $('#toolRow'); row.innerHTML = ''; TOOLS.forEach(t => { t.el = null; });
   openTools().forEach((t, i) => {
@@ -37,6 +37,7 @@ function buildTools() {
     b.addEventListener('click', e => { selectTool(t.id); if (e.detail) b.blur(); }); // 마우스로 누른 뒤 검은 테두리가 남지 않게
     row.appendChild(b); t.el = b;
   });
+  if (window.VISIT) { tool = null; return; }
   if (tool && !TOOL[tool].el) tool = 'hand';
   if (tool === 'law') tool = 'hand'; if (tool) selectTool(tool, true);
 }

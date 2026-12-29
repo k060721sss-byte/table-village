@@ -38,8 +38,8 @@ Object.assign(EN, {
 
   // ── 사람 이야기 (연대기)
   '<b>{a}{a:과/와} {b}</b>{b:이/가} 탁자 위에서 눈을 떴다.': '<b>{a} and {b}</b> opened their eyes on the table.',
-  '<b>{n}</b>의 탁자에 놀러 왔다. 여기서 한 일은 저장되지 않는다.': 'You are visiting <b>{n}</b>\'s table. Nothing you do here is saved.',
-  '👀 남의 탁자예요. 무엇을 해도 주인의 마을은 바뀌지 않아요.': '👀 This is someone else\'s table. Nothing you do changes the owner\'s village.',
+  '<b>{n}</b>의 탁자에 놀러 왔다.': 'You are visiting <b>{n}</b>\'s table.',
+  '👀 남의 마을이라 구경만 할 수 있어요. 사람을 누르면 인사해요.': '👀 This is someone else\'s village, so just look around. Tap people to say hello.',
   '늑대 한 마리가 커피에 빠졌다.': 'A wolf fell into the coffee.',
   '양 한 마리가 커피에 빠졌다.': 'A sheep fell into the coffee.',
   '<b>{n}</b>{n:이/가} 하늘을 날고도 살아남았다. 전설이 되었다.': '<b>{n}</b> flew through the sky and survived. A legend was born.',

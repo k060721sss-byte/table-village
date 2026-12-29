@@ -159,8 +159,10 @@ function enterVisit(info) {
   $('#vbName').textContent = `${K('{n}의 탁자', { n: info.god })} ${qt(info.name)}`;
   $('#visitBar').classList.remove('hide');
   $('#vbLike').classList.toggle('hide', !(SRV && info.id));
-  document.body.classList.add('visiting');
+  document.body.classList.add('visiting'); buildTools();
 }
+// 구경 중에 사람을 콕 누르면 손을 흔들며 인사한다 (들거나 던지지는 못한다)
+function greetGuest(e) { if (e.kind !== 'p') return; if (free(e)) e.cheer = 1.2; SFX.tick(); say(e, tr(pick(['손님이다!', '어느 마을에서 오셨어요?', '우리 영주님 친구인가 봐', '어서 오세요~'])), 2.2, true); }
 async function likeIt() {
   const v = window.VISIT; if (!v || !v.id || v.liked) return;
   v.liked = true; $('#vbLike').classList.add('done');

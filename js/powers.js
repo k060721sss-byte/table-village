@@ -3,6 +3,7 @@
 
 /* ───────── 명령 ───────── */
 function grab(e) {
+  if (window.VISIT) return;
   e.held = true; e.air = false; e.daze = 0; e.kneel = 0; e.inside = false; releaseTask(e); if (e.q) qGrab(e);
   e.z = 22; SFX.grab();
   if (e.kind === 'p') {
@@ -24,6 +25,7 @@ function plantSeed(x, y) {
   if (R() < .5) tone(rand(900, 1300), .05, 'sine', .05);
 }
 function doPower(id, w) {
+  if (window.VISIT) return;
   W.lastAct = W.clock; W.idleWarned = false;
   if (id === 'bless') { bless(w.x, w.y); qTool('bless', w.x, w.y); return; }
   if (id === 'party') return party();

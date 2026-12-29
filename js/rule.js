@@ -13,6 +13,7 @@ const pillar = (x, y, s = 20, c = '#ffe9a0', max = 1.3) => part('pillar', x, y, 
 
 /* ───────── 부르기: 빈 땅을 누르면 달려와 엎드린다 ───────── */
 function summon(w) {
+  if (window.VISIT) return;
   W.lastAct = W.clock; W.idleWarned = false; W.handAt = { x: w.x, y: w.y, t: .7 };
   part('ring', w.x, w.y, { max: .7, s: 34, c: 'rgba(255,240,190,.9)', grow: true }); part('ring', w.x, w.y, { max: .6, s: 4, c: 'rgba(255,255,255,.8)' }); SFX.call();
   if (!onBoard(w.x, w.y, 4)) return 0;

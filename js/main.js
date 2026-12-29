@@ -7,9 +7,9 @@ function startGame() {
   $('#start').classList.add('hide');
   const greet = (l, n = 3) => { const ps = W.people.filter(p => !p.gone && p.age >= 1); setTimeout(() => { for (let k = 0; k < Math.min(n, ps.length); k++) say(pick(ps), pick(l), 2.6, true); }, 900); };
   if (window.VISIT) { // 남의 탁자 구경
-    log(K('<b>{n}</b>의 탁자에 놀러 왔다. 여기서 한 일은 저장되지 않는다.', { n: VISIT.god }), 'gold');
+    log(K('<b>{n}</b>의 탁자에 놀러 왔다.', { n: VISIT.god }), 'gold');
     greet(['손님이다!', '어느 마을에서 오셨어요?', '우리 영주님 친구인가 봐', '어서 오세요~']);
-    setTimeout(() => tip('👀 남의 탁자예요. 무엇을 해도 주인의 마을은 바뀌지 않아요.', 5200), 2500);
+    setTimeout(() => tip('👀 남의 마을이라 구경만 할 수 있어요. 사람을 누르면 인사해요.', 5200), 2500);
   } else if (W.sessions > 1) { // 이어서 보기
     const moved = W.g.moved, o = catchUp(); delete W.g.moved;
     greet(['영주님이 돌아오셨다!', '오랜만이에요!', '하늘이 다시 밝아졌어', '보고 싶었어요']);
