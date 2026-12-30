@@ -202,7 +202,7 @@ addEventListener('blur', () => keys.clear());
 function camHome() { camTween = { t: 0, from: { ...C3 }, to: { tx: W.BW / 2, ty: W.BH / 2 + 10, dist: C3.fitD, pitch: .98, yaw: 0 }, dur: .9 }; }
 $('#zoomReset').addEventListener('click', camHome);
 $('#memo').addEventListener('click', () => $('#memo').classList.add('hide'));
-$('#snd').addEventListener('click', () => { AU.on = !AU.on; localStorage.setItem('tv_snd', AU.on ? '1' : '0'); $('#snd').textContent = AU.on ? '🔊' : '🔇'; auInit(); if (AU.master) AU.master.gain.value = AU.on ? .55 : 0; });
+$('#snd').addEventListener('click', () => { AU.on = !AU.on; localStorage.setItem('tv_snd', AU.on ? '1' : '0'); $('#snd').textContent = AU.on ? '🔊' : '🔇'; iosMedia(); auInit(); if (AU.master) AU.master.gain.value = AU.on ? .55 : 0; });
 $('#snd').textContent = AU.on ? '🔊' : '🔇';
 addEventListener('resize', () => layout());
 document.addEventListener('visibilitychange', () => {
