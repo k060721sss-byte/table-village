@@ -152,8 +152,30 @@ if (EN_ON && window.EN_DATA) {
 
 /* ───────── 오디오 ───────── */
 const AU = { ctx: null, on: localStorage.getItem('tv_snd') !== '0' };
+// 아이폰 무음 스위치를 켜도 소리 나게: 웹 소리는 기본이 '벨소리' 취급이라 무음 모드에 막힌다.
+// 요즘 iOS는 audioSession을 'playback'(음악·영상 취급)으로 두면 되고, 그게 없는 옛 iOS만 소리 없는 <audio>를 계속 튼다(잠금 화면 위젯이 떠서 꼭 필요할 때만).
+// 게임에서 소리를 끄면 'ambient'로 내려 다른 앱 음악을 끊지 않는다. 터치 안에서 불려야 해서 터치·소리 단추 때마다 맞춘다.
+const IOS_DEV = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let iosHum = null;
+function iosMedia() {
+  if (!IOS_DEV || document.hidden) return;
+  const off = !AU.on;
+  if (navigator.audioSession) { try { navigator.audioSession.type = off ? 'ambient' : 'playback'; } catch (e) {} return; }
+  if (off) { if (iosHum) iosHum.pause(); return; }
+  if (!iosHum) {
+    const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));   // 0.5초 무음 WAV (8kHz·8bit)
+    w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+    iosHum = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+    iosHum.loop = true; iosHum.setAttribute('playsinline', ''); iosHum.setAttribute('x-webkit-airplay', 'deny');
+  }
+  if (iosHum.paused) iosHum.play().catch(() => {});
+}
+['touchend', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, iosMedia, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden && iosHum) iosHum.pause(); });
 function auInit() {
-  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  if (AU.ctx) { if (AU.ctx.state !== 'running') AU.ctx.resume(); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
   const a = AU.ctx = new C();
   AU.master = a.createGain(); AU.master.gain.value = AU.on ? .55 : 0; AU.master.connect(a.destination);
