@@ -17,7 +17,16 @@ const b64u = u8 => b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/
 const unb64u = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
 async function streamBytes(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function pack(obj) { return b64u(await streamBytes(new TextEncoder().encode(JSON.stringify(obj)), new CompressionStream('deflate-raw'))); }
-async function unpack(s) { return JSON.parse(new TextDecoder().decode(await streamBytes(unb64u(s), new DecompressionStream('deflate-raw')))); }
+// 남이 만든 데이터는 화면에 HTML로 들어가므로, 글자와 칸 이름에서 태그가 될 수 있는 기호를 모양만 비슷한 글자로 바꾼다 (연대기의 <b>만 남긴다)
+const SAFE_CH = { '<': '＜', '>': '＞', '&': '＆', '"': '”', "'": '’', '`': '‘' };
+const safeStr = s => s.replace(/[<>&"'`]/g, c => SAFE_CH[c]).replace(/＜(\/?)b＞/g, '<$1b>');
+function safeData(v) {
+  if (typeof v === 'string') return safeStr(v);
+  if (Array.isArray(v)) return v.map(safeData);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => k !== '__proto__').map(([k, x]) => [safeStr(k), safeData(x)]));
+  return v;
+}
+async function unpack(s) { return safeData(JSON.parse(new TextDecoder().decode(await streamBytes(unb64u(s), new DecompressionStream('deflate-raw'))))); }
 
 /* ───────── 서버 ───────── */
 // 새 publishable 키(sb_publishable_…)는 apikey 머리말에만, 옛 anon 키(eyJ…)는 Authorization에도 넣는다
@@ -144,7 +153,7 @@ async function readVisit() {
   const h = location.hash.startsWith('#v=') ? location.hash.slice(3) : null;
   try {
     if (q && SRV) {
-      const r = await rpc('visit_table', { p_id: q });
+      const r = safeData(await rpc('visit_table', { p_id: q }));
       if (!r) return { error: tr('그런 탁자는 없어요. 주인이 치웠나 봐요.') };
       const d = await unpack(r.data);
       if (q === store.get(MYID_KEY)) return { mine: true };
