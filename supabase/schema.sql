@@ -26,6 +26,8 @@ alter table public.tables enable row level security;
 -- 구경하기 목록 (data·token_hash 는 빼고)
 create or replace view public.table_list as
   select id, god, name, level, pop, days, thumb, visits, likes, updated_at from public.tables;
+-- Supabase는 새 표·뷰에 모든 권한을 저절로 주므로, 먼저 거두고 읽기만 준다 (안 그러면 누구나 목록을 지울 수 있다)
+revoke all on public.table_list, public.tables from public, anon, authenticated;
 grant select on public.table_list to anon;
 
 -- 저장 (처음이면 새로 만들고, 다음부터는 같은 token 일 때만 고친다). 탁자 id 를 돌려준다
